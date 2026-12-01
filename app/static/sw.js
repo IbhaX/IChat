@@ -1,4 +1,4 @@
-const VERSION = 'ichat-v8-brand3';
+const VERSION = 'ichat-v9-livelogo';
 const SHELL = [
   '/',
   '/chat',
