@@ -134,6 +134,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Browser-facing missing pages use the common single-file IbhaX dossier.
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import FileResponse as DossierFileResponse
+
+@app.exception_handler(StarletteHTTPException)
+async def _dossier_http_error(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and request.method in ("GET", "HEAD") and not request.url.path.startswith(("/api/", "/v1/", "/media/", "/static/")) and "text/html" in request.headers.get("accept", ""):
+        return DossierFileResponse("/var/www/ibhax-404/index.html", status_code=404, headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"})
+    from fastapi.exception_handlers import http_exception_handler
+    return await http_exception_handler(request, exc)
+
 class PageGZipMiddleware:
     """Gzip HTML pages, static assets and SEO files only.
 
@@ -417,3 +428,15 @@ async def apple_touch_icon() -> Response:
 @app.get("/healthz")
 async def healthz() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/sso/logout-frame", include_in_schema=False)
+async def sso_logout_frame():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse("""<!doctype html><script>
+    (async function(){
+      var t=localStorage.getItem('nova_user_token')||'';
+      try{await fetch('/v1/auth/logout',{method:'POST',headers:t?{'Authorization':'Bearer '+t}:{}})}catch(e){}
+      localStorage.removeItem('nova_user_token');localStorage.removeItem('nova_user');
+      parent.postMessage({type:'ibhax-logout-complete',service:'ichat'},'https://ibhax.com');
+    })();</script>""",headers={"Cache-Control":"no-store"})

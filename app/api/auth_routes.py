@@ -27,6 +27,81 @@ from app.services.auth import (PLAN_LIMITS, authenticate, auth_required,
 # referral code when configured.
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
+def _ibhax_sso_identity(request: Request) -> dict | None:
+    import os, json, base64, hashlib
+    secret = get_settings().ibhax_sso_secret
+    token = request.cookies.get("ibhax_sso", "")
+    if not secret or "." not in token:
+        return None
+    raw, sig = token.rsplit(".", 1)
+    expected = base64.urlsafe_b64encode(
+        hmac.new(secret.encode(), raw.encode(), hashlib.sha256).digest()
+    ).rstrip(b"=").decode("ascii")
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
+        from datetime import datetime, timezone
+        now = int(datetime.now(timezone.utc).timestamp())
+        if payload.get("iss") != "https://ibhax.com" or int(payload.get("exp", 0)) < now:
+            return None
+        if payload.get("email_verified") is not True or not payload.get("email") or not payload.get("sub"):
+            return None
+        return payload
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return None
+
+
+async def _assert_central_session(request: Request) -> None:
+    """Require the central iAuth session to remain active before issuing an app session."""
+    token = request.cookies.get("ibhax_sso", "")
+    if not token:
+        raise HTTPException(401, "IbhaX identity session missing")
+    import httpx
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            result = await client.post("http://127.0.0.1:8007/api/v1/introspect", json={"token": token})
+        if result.status_code != 200:
+            raise HTTPException(401, "IbhaX identity session expired or revoked")
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, "Central identity service unavailable") from exc
+
+
+@router.post("/sso")
+async def sso_exchange(request: Request) -> dict[str, Any]:
+    """Exchange the parent-domain identity cookie for this app's own session."""
+    from sqlalchemy import func, select
+    claims = _ibhax_sso_identity(request)
+    if claims:
+        await _assert_central_session(request)
+    if not claims:
+        raise HTTPException(status_code=401, detail="IbhaX session missing or expired")
+    email = str(claims["email"]).strip().lower()
+    factory = get_session_factory()
+    async with factory() as session:
+        user = (await session.execute(
+            select(User).where(func.lower(User.email) == email)
+        )).scalar_one_or_none()
+        if user is None:
+            # A verified central IbhaX identity is trusted for SSO provisioning;
+            # local referral-code gates apply only to direct public registration.
+            username = await _username_for(session, email)
+            from app.services.auth import hash_password
+            from app.services.auth import hash_password
+            user = User(username=username, email=email,
+                        password_hash=hash_password(secrets.token_urlsafe(32)),
+                        display_name=str(claims.get("name") or username)[:128],
+                        role="admin" if email in get_settings().admin_emails else "user")
+            session.add(user)
+            await session.flush()
+        if user.disabled:
+            raise HTTPException(status_code=403, detail="Account disabled")
+        # Preserve a pre-existing local admin; a fresh SSO account is always a basic user.
+        token = await issue_token(session, user)
+        await session.commit()
+        return {"user": _public_user(user), "token": token, "sso": True}
+
+
 
 class RegisterBody(BaseModel):
     username: str = Field(min_length=3, max_length=64)

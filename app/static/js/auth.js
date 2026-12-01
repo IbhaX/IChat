@@ -43,6 +43,9 @@
     },
     async logout(){
       try{await fetch(API_BASE+'/v1/auth/logout',{method:'POST',headers:headers()});}catch(_){}
+      try{localStorage.removeItem('nova_user_token');localStorage.removeItem('nova_user');}catch(_){}
+      location.assign('https://ibhax.com/sso/logout?return='+encodeURIComponent('https://ibhax.com/'));
+      return;
       localStorage.removeItem('nova_user_token');localStorage.removeItem('nova_user');
       toLogin();
     },
@@ -117,7 +120,16 @@
     nav.appendChild(box);
   }
 
-  fetch(API_BASE+'/v1/auth/me',{headers:headers()})
+  const bootstrapSSO=async()=>{
+    if(localStorage.getItem('nova_user_token'))return;
+    try{
+      const r=await fetch(API_BASE+'/v1/auth/sso',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+      if(!r.ok)return;
+      const d=await r.json();
+      if(d.token){localStorage.setItem('nova_user_token',d.token);localStorage.setItem('nova_user',JSON.stringify(d.user||{}));}
+    }catch(_){}
+  };
+  bootstrapSSO().then(()=>fetch(API_BASE+'/v1/auth/me',{headers:headers()}))
     .then(r=>r.ok?r.json():null)
     .then(d=>{
       if(!d){reveal();return;}

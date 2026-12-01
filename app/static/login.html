@@ -19,6 +19,7 @@
   .login-card .sub{color:var(--text-3);font-size:var(--t-sm);margin-bottom:22px}
   .login-card .label{display:block;margin-bottom:12px}
   .login-card .ui-input{width:100%;margin-top:4px}
+  .google-auth-btn{position:relative;display:flex!important;align-items:center;justify-content:center;gap:13px;width:100%;min-height:56px;margin:14px 0 0;padding:0 20px;border:1px solid rgba(190,198,220,.28)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(37,42,56,.98),rgba(17,21,33,.98))!important;color:#f7f8fc!important;font:650 15px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:.005em;text-decoration:none!important;box-shadow:0 9px 26px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.09);transition:transform .18s,border-color .18s,box-shadow .18s,background .18s;cursor:pointer;white-space:nowrap}.google-auth-btn:hover{transform:translateY(-1px);border-color:rgba(168,174,255,.65)!important;background:linear-gradient(145deg,#30364a,#1b2031)!important;box-shadow:0 12px 30px rgba(0,0,0,.32),0 0 0 3px rgba(124,108,255,.09),inset 0 1px rgba(255,255,255,.12)}.google-auth-btn:active{transform:scale(.99)}.google-auth-btn:focus-visible{outline:3px solid #aaa2ff;outline-offset:3px}.google-auth-btn .google-mark{width:23px;height:23px;flex:0 0 23px}.google-auth-btn .google-divider{height:25px;width:1px;background:rgba(190,198,220,.28)}.google-auth-btn .google-label{overflow:hidden;text-overflow:ellipsis}.google-auth-btn[aria-busy=true]{opacity:.7;pointer-events:none}@media(max-width:480px){.google-auth-btn{min-height:54px;font-size:14px;border-radius:13px!important;gap:11px}}
   #loginErr{color:var(--error);font-size:var(--t-xs);min-height:16px;margin:10px 0 2px}
   .login-switch{margin-top:16px;font-size:var(--t-xs);color:var(--text-3);text-align:center}
   .login-switch button{background:none;border:0;color:var(--accent);cursor:pointer;
@@ -61,8 +62,9 @@
       <span class="t-xs tx-3">or</span>
       <div style="flex:1;height:1px;background:var(--border)"></div>
     </div>
-    <div id="g_btn" style="display:flex;justify-content:center"></div>
+    <a id="g_btn" class="google-auth-btn" href="https://ibhax.com/sso/login?next=https%3A%2F%2Fichat.ibhax.com%2Fchat"><span class="google-mark-wrap"><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.66 5.94c4.48-4.14 7.12-10.24 7.12-17.59z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.86l-7.66-5.94c-2.13 1.43-4.86 2.28-8.24 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="google-divider" aria-hidden="true"></span><span class="google-label">Continue with Google</span></a>
   </div>
+  <a class="ui-btn" href="https://ibhax.com/sso/login?next=https%3A%2F%2Fichat.ibhax.com%2Fchat" style="display:block;width:100%;margin-top:12px;text-align:center">Use IbhaX passkey · Fingerprint or PIN</a>
   <p class="login-switch">
     <span class="login-only">No account yet?
       <button type="button" id="toReg">Create one</button></span>
@@ -110,34 +112,10 @@
       location.href=next();
     }catch(x){err.textContent=x.message||'Sign-in failed';btn.disabled=false;}
   };
-  // Google Identity Services - one-tap sign-in when GOOGLE_CLIENT_ID is set.
-  let googleOn=false;
+  // Google and passkey authentication are handled by the standalone IbhaX identity service.
   function initGoogle(clientId){
-    googleOn=true;
-    const s=document.createElement('script');
-    s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;
-    s.onload=()=>{
-      google.accounts.id.initialize({client_id:clientId,
-        callback:async resp=>{
-          err.textContent='';
-          try{
-            const d=await v1Api('/v1/auth/google',{method:'POST',
-              body:JSON.stringify({credential:resp.credential,
-                referral_code:document.getElementById('u_ref').value.trim()})});
-            USER_TOKEN=d.token;localStorage.setItem('nova_user_token',d.token);
-            localStorage.setItem('nova_user',JSON.stringify(d.user||{}));
-            location.href=next();
-          }catch(x){err.textContent=x.message||'Google sign-in failed';}
-        }});
-      const gHost=document.getElementById('g_btn'),
-            gPad=parseFloat(getComputedStyle(card).paddingLeft)*2,
-            gAvail=gHost.clientWidth||(card.clientWidth-gPad)||340;
-      google.accounts.id.renderButton(gHost,
-        {theme:'filled_black',size:'large',
-         width:Math.max(200,Math.min(340,Math.floor(gAvail))),shape:'pill'});
-      document.getElementById('gWrap').style.display='';
-    };
-    document.head.appendChild(s);
+    if(!clientId)return;
+    document.getElementById('gWrap').style.display='';
   }
   // Referral gate on? Show + require the code field in register mode.
   v1Api('/v1/auth/me').then(d=>{

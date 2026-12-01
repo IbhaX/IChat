@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     # Comma-separated emails always granted the admin role — assigned on
     # registration and promoted on login. Env var: ADMIN_EMAILS.
     admin_emails: str = ""
+    ibhax_sso_secret: str = ""
     # When true, /v1 app endpoints require a user session token issued by
     # /v1/auth/login. Env var: NOVA_AUTH_REQUIRED (bool).
     auth_required: bool = Field(default=True,

@@ -60,7 +60,19 @@ async def enqueue(
     )
     session.add(job)
     await session.flush()
+    _kick_worker(kind)
     return job
+
+
+def _kick_worker(kind: str) -> None:
+    """Hand the job to the Celery worker (the DB row stays the source of
+    truth; the 30s beat sweep also catches anything missed)."""
+    try:
+        from app.celery_app import CELERY_JOB_KINDS, kick
+        if kind in CELERY_JOB_KINDS:
+            kick(countdown=3)   # small delay: the caller commits right after
+    except Exception:
+        pass
 
 
 async def request_cancel(session: AsyncSession, *, job_id: Optional[str] = None,
