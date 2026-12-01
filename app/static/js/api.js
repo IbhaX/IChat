@@ -5,12 +5,20 @@
   window.API_BASE=localStorage.getItem('gateway_url')||'';
   window.ADMIN_TOKEN=sessionStorage.getItem('admin_token')||'';
 
-  window.USER_TOKEN=localStorage.getItem('nova_user_token')||'';
+  // Read the token live: the IbhaX SSO exchange (auth.js) may store it AFTER
+  // this script has loaded, so a one-time snapshot sends an empty token, gets
+  // a 401 and bounces a signed-in user back to /login.
+  Object.defineProperty(window,'USER_TOKEN',{configurable:true,
+    get(){try{return localStorage.getItem('nova_user_token')||'';}catch(_){return '';}},
+    set(_v){/* storage in localStorage is the source of truth */}});
   window.apiHeaders=(admin)=>admin
-    ?{'X-Admin-Token':ADMIN_TOKEN,'X-User-Token':USER_TOKEN,'Content-Type':'application/json'}
-    :{'X-User-Token':USER_TOKEN,'Content-Type':'application/json'};
+    ?{'X-Admin-Token':ADMIN_TOKEN,'X-User-Token':window.USER_TOKEN,'Content-Type':'application/json'}
+    :{'X-User-Token':window.USER_TOKEN,'Content-Type':'application/json'};
+  // auth.js publishes NovaAuthReady (SSO bootstrap); wait for it before any call.
+  const authReady=()=>Promise.resolve(window.NovaAuthReady).catch(()=>{});
 
   window.v1Api=async(path,opts={})=>{
+    await authReady();
     const r=await fetch(API_BASE+path,{...opts,headers:{...apiHeaders(false),...(opts.headers||{})}});
     if(r.status===204)return null;
     const j=await r.json().catch(()=>({}));
@@ -20,6 +28,7 @@
   };
 
   window.adminApi=async(path,opts={})=>{
+    await authReady();
     const r=await fetch(API_BASE+path,{...opts,headers:{...apiHeaders(true),...(opts.headers||{})}});
     if(r.status===204)return null;
     const j=await r.json().catch(()=>({}));

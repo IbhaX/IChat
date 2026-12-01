@@ -129,7 +129,25 @@
       if(d.token){localStorage.setItem('nova_user_token',d.token);localStorage.setItem('nova_user',JSON.stringify(d.user||{}));}
     }catch(_){}
   };
-  bootstrapSSO().then(()=>fetch(API_BASE+'/v1/auth/me',{headers:headers()}))
+  const ssoReady=bootstrapSSO();
+  window.NovaAuthReady=ssoReady;   // api.js awaits this before any API call
+  // Safety net for code that calls fetch() directly with a token captured
+  // before the SSO exchange finished: hold /v1/* calls until the exchange is
+  // done and swap in the freshly stored token.
+  const _fetch=window.fetch.bind(window);
+  window.fetch=async function(input,init){
+    const url=typeof input==='string'?input:(input&&input.url)||'';
+    if(/\/v1\//.test(url)&&!/\/v1\/auth\/(sso|login|register|google)/.test(url)){
+      await ssoReady;
+      const tok=localStorage.getItem('nova_user_token')||'';
+      if(tok&&init&&init.headers){
+        const h=new Headers(init.headers);
+        if(!h.get('X-User-Token')){h.set('X-User-Token',tok);init={...init,headers:h};}
+      }else if(tok&&!init&&typeof input!=='string'){/* Request object: leave as is */}
+    }
+    return _fetch(input,init);
+  };
+  ssoReady.then(()=>fetch(API_BASE+'/v1/auth/me',{headers:headers()}))
     .then(r=>r.ok?r.json():null)
     .then(d=>{
       if(!d){reveal();return;}
