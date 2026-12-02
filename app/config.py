@@ -114,6 +114,10 @@ class Settings(BaseSettings):
     research_snapshot_dir: str = "research"          # under <data_dir>/
     research_fetch_ttl_default_s: int = 86_400       # 24 h for unclassified pages
     research_worker_enabled: bool = True             # in-process job worker
+    # Run every chat generation in the Celery "chat" worker (web only tails
+    # the frames). False = in-process (tests, dev without Redis). The route
+    # also falls back to in-process when the broker is unreachable.
+    chat_worker_enabled: bool = True
     research_worker_poll_s: float = 1.0
     research_job_lease_s: int = 30                   # worker lease / heartbeat
     research_sandbox_timeout_s: int = 30

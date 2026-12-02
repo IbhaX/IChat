@@ -11,6 +11,9 @@ os.environ["ADMIN_TOKEN"] = "test-admin"
 # Tests exercise /v1 anonymously; auth enforcement is covered explicitly.
 os.environ.setdefault("NOVA_AUTH_REQUIRED", "false")
 # Referral gating is opt-in per test via monkeypatch; never inherit .env's.
+# Chat runs in-process in tests; the worker path is covered with a
+# local dispatcher in test_worker_runs.py.
+os.environ["CHAT_WORKER_ENABLED"] = "false"
 os.environ["REFERRAL_CODE"] = ""
 os.environ["GOOGLE_CLIENT_ID"] = ""
 os.environ["PROVIDERS_YAML"] = str(Path(__file__).parent.parent / "providers.yaml")

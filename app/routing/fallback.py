@@ -1,5 +1,4 @@
-"""Model resolution: map a requested model to an ordered candidate list
-of (provider, provider_model) pairs."""
+"""Ordered provider/model fallback resolution."""
 
 from __future__ import annotations
 
@@ -7,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Provider
 from app.providers.registry import load_fallback_chains
+from app.routing import free_policy
 
 
 async def resolve_candidates(
@@ -17,16 +17,25 @@ async def resolve_candidates(
     """Return ordered (provider, model) candidates.
 
     `available` maps provider name -> (Provider, known model ids).
+
+    ``auto:free`` only ever resolves to free models; the other ``auto*``
+    aliases keep paid-first routing but skip paid models on free-tier
+    providers (see ``app.routing.free_policy``).
     """
     if requested.startswith("auto"):
-        chain = load_fallback_chains().get(requested) or load_fallback_chains().get(
-            "auto", []
-        )
+        chains = load_fallback_chains()
+        chain = chains.get(requested) or chains.get(
+            free_policy.FREE_ALIAS if requested == free_policy.FREE_ALIAS
+            else "auto", []
+        ) or chains.get("auto", [])
+        strict = free_policy.enforce_for(requested)
         out: list[tuple[Provider, str]] = []
         for name in chain:
             if name not in available:
                 continue
             provider, models = available[name]
+            models = (free_policy.free_models(provider, list(models)) if strict
+                      else free_policy.usable_models(provider, list(models)))
             for m in models:
                 out.append((provider, m))
         return out

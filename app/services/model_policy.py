@@ -53,6 +53,7 @@ _PREFERRED: dict[str, tuple[str, ...]] = {
 }
 
 _ALIAS_ROLE = {
+    "auto:free": "general",
     "auto:coding": "coding",
     "auto:fast": "fast",
     "auto:reason": "reasoning",

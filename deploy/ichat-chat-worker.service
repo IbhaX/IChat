@@ -1,0 +1,24 @@
+[Unit]
+Description=iChat - Celery chat worker (every AI generation)
+After=network.target redis-server.service ichat.service
+Wants=redis-server.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/ichat
+EnvironmentFile=-/root/ichat/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=C_FORCE_ROOT=true
+# Many concurrent chats share one engine: size the DB pool for that.
+Environment=DB_POOL_SIZE=15
+Environment=DB_MAX_OVERFLOW=25
+# Threads pool + one shared event loop (see app/celery_app.py). Chats are
+# I/O-bound, so 32 threads serve 32 concurrent generations.
+ExecStart=/root/ichat/venv/bin/python -m celery -A app.celery_app worker -Q chat --pool=threads --concurrency=32 --loglevel=INFO -n chat@%%h
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

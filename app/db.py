@@ -27,7 +27,18 @@ def get_engine() -> AsyncEngine:
 
             db_path = url.split("///")[-1]
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        _engine = create_async_engine(url, echo=False, pool_pre_ping=True)
+        pool_kw: dict = {}
+        if not url.startswith("sqlite"):
+            # The chat worker runs dozens of generations on one engine;
+            # DB_POOL_SIZE / DB_MAX_OVERFLOW size the pool for that.
+            import os as _os
+
+            if _os.getenv("DB_POOL_SIZE"):
+                pool_kw["pool_size"] = int(_os.environ["DB_POOL_SIZE"])
+            if _os.getenv("DB_MAX_OVERFLOW"):
+                pool_kw["max_overflow"] = int(_os.environ["DB_MAX_OVERFLOW"])
+        _engine = create_async_engine(
+            url, echo=False, pool_pre_ping=True, **pool_kw)
 
         if url.startswith("sqlite"):
 

@@ -172,7 +172,8 @@ def test_tool_loop_answer_is_replayed_in_deltas(monkeypatch):
     from app.api import openai_routes
     from app.main import app
 
-    monkeypatch.setattr(openai_routes, "_REPLAY_DELAY_S", 0)
+    from app.services import chat_runner
+    monkeypatch.setattr(chat_runner, "_REPLAY_DELAY_S", 0)
 
     async def wants_tools(*a, **kw):
         return True

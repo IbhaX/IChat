@@ -641,5 +641,6 @@ providers:
 
 fallback:
   auto: [groq, openrouter, mistral, nvidia, gemini, cerebras, sambanova, deepseek, huggingface, siliconflow, requesty, modelscope, zhipu, inception, nous-research, deepinfra, hyperbolic, fireworks, nebius, cloudflare, typhoon, stepfun, baichuan, hunyuan, doubao, novita, friendliai, sealion, ollama-cloud, cohere, ai-horde]
+  "auto:free": [groq, openrouter, mistral, nvidia, gemini, cerebras, sambanova, huggingface, siliconflow, requesty, modelscope, zhipu, inception, nous-research, deepinfra, hyperbolic, fireworks, nebius, cloudflare, typhoon, stepfun, baichuan, hunyuan, doubao, novita, friendliai, sealion, ollama-cloud, cohere, ai-horde]
   "auto:coding": [groq, openrouter, mistral, nvidia, cerebras, deepseek, gemini, sambanova, siliconflow, zhipu, inception, requesty, cloudflare, cohere]
   "auto:fast": [groq, openrouter, nvidia, cerebras, inception, gemini, cloudflare, mistral, fireworks, cohere]
