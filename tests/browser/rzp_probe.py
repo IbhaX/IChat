@@ -1,5 +1,8 @@
-import os, time
+import os
+import time
+
 from playwright.sync_api import sync_playwright
+
 BASE="http://localhost:5000"
 def rzp_frame(page):
     for f in page.frames:

@@ -25,7 +25,7 @@ def _sse_line(content: str) -> bytes:
     import json
     body = json.dumps({"choices": [{"delta": {"content": content}}]},
                       ensure_ascii=False)
-    return f"data: {body}\n\n".encode("utf-8")
+    return f"data: {body}\n\n".encode()
 
 
 async def _chunks(parts: list[bytes]) -> AsyncIterator[bytes]:
@@ -573,7 +573,7 @@ def test_tc_id_02_fields_survive_raw_event_without_task() -> None:
 
 
 def test_tc_id_03_ledger_roundtrip_preserves_producer_identity(
-        patched_factory: Any, session: Any) -> None:
+        patched_factory: Any, session: Any) -> None:  # noqa: F811
     """TC-ID-03 — Purpose: persisted events list back with producer identity
     (event_id/run_id/seq/task links) and a separate storage cursor ledger_seq.
 
@@ -661,7 +661,7 @@ def _dossier_fake(calls: list[dict[str, Any]]) -> Any:
 
 
 def test_tc_dos_01_deep_run_gets_resolved_subject_and_full_report(
-        session_factory: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+        session_factory: Any, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
     """TC-DOS-01 — Purpose: a life-history request runs the deep engine with
     the resolved subject, visible history, and returns the full report.
 

@@ -110,7 +110,7 @@ def test_empty_tool_loop_answer_retries_without_tools(
                 SimpleNamespace(name="p"), SimpleNamespace(label="k"), "m")
 
     class _FS:
-        async def __aenter__(self) -> "_FS":
+        async def __aenter__(self) -> _FS:
             return self
 
         async def __aexit__(self, *exc: Any) -> None:

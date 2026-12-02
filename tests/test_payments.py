@@ -397,6 +397,7 @@ def _register_as_admin(c, username: str) -> str:
 
     async def _promote() -> None:
         from sqlalchemy import update
+
         from app.db import get_session_factory
         from app.models import User
         async with get_session_factory()() as s:

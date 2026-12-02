@@ -8,7 +8,6 @@ post-filtered.
 
 from __future__ import annotations
 
-import time
 from types import SimpleNamespace
 from typing import Any
 
@@ -16,7 +15,6 @@ import pytest
 
 from app.services import astra_memory as am
 from app.services import memory_graph as mg
-
 
 # ------------------------------------------------------------- fake Astra
 

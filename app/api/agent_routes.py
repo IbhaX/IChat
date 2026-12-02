@@ -16,8 +16,12 @@ if TYPE_CHECKING:
     from app.gateway import Gateway
 
 from app.api.deps import (
-    optional_user, require_admin, require_user,
-    require_user_or_admin, subject_for)
+    optional_user,
+    require_admin,
+    require_user,
+    require_user_or_admin,
+    subject_for,
+)
 from app.db import get_session
 from app.models import AgentConfig
 from app.schemas import AgentChatRequest, AgentCreate, AgentOut, AgentUpdate

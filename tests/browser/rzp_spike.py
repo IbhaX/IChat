@@ -1,5 +1,6 @@
 """Razorpay checkout iframe automation spike."""
-import json, sys, time
+import time
+
 import requests
 from playwright.sync_api import sync_playwright
 

@@ -169,9 +169,7 @@ def test_tool_loop_answer_is_replayed_in_deltas(monkeypatch):
     from fastapi.testclient import TestClient
 
     import app.services.tools as tools_mod
-    from app.api import openai_routes
     from app.main import app
-
     from app.services import chat_runner
     monkeypatch.setattr(chat_runner, "_REPLAY_DELAY_S", 0)
 

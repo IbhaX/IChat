@@ -276,6 +276,7 @@ def _pc_env() -> dict:
 
 def test_reply_to_markdown_renders_fenced_envelope():
     import json
+
     from app.response_protocol import reply_to_markdown
     fenced = "```nova-response\n" + json.dumps(_pc_env()) + "\n```"
     md = reply_to_markdown(fenced)
@@ -289,6 +290,7 @@ def test_reply_to_markdown_renders_fenced_envelope():
 
 def test_reply_to_markdown_renders_bare_and_quoted_envelope():
     import json
+
     from app.response_protocol import reply_to_markdown
     bare = "nova-response " + json.dumps(_pc_env())
     assert "nova-response" not in reply_to_markdown(bare)
@@ -300,6 +302,7 @@ def test_reply_to_markdown_renders_bare_and_quoted_envelope():
 
 def test_reply_to_markdown_keeps_surrounding_prose():
     import json
+
     from app.response_protocol import reply_to_markdown
     fenced = "```nova-response\n" + json.dumps(_pc_env()) + "\n```"
     md = reply_to_markdown("Here you go:\n" + fenced + "\nDone.")

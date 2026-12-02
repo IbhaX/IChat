@@ -1,5 +1,5 @@
-import json, sys, time
-import requests
+import time
+
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:5000"

@@ -57,7 +57,7 @@ PLAIN_CODE_MD = (
 def _sse_frame(content: str) -> bytes:
     body = json.dumps({"choices": [{"delta": {"content": content}}]},
                       ensure_ascii=False)
-    return f"data: {body}\n\n".encode("utf-8")
+    return f"data: {body}\n\n".encode()
 
 
 class ScriptedGateway:

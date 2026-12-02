@@ -150,7 +150,9 @@ async def test_run_agent_retries_tool_blob(monkeypatch) -> None:
     monkeypatch.setattr(agents_mod, "get_memory_text", no_memory)
 
     cfg = _agent({"tools": ["web_search"]}, enable_tools=True)
-    cfg.model = "m"; cfg.temperature = None; cfg.max_tokens = None
+    cfg.model = "m"
+    cfg.temperature = None
+    cfg.max_tokens = None
     out = await agents_mod.run_agent(SimpleNamespace(), cfg, "hi", [])
     assert out == "The real answer."
     assert fake.prompts == ["hi", agents_mod._TOOL_BLOB_RETRY]
@@ -168,13 +170,15 @@ async def test_run_agent_blob_fallback_when_retry_also_blobs(monkeypatch) -> Non
     monkeypatch.setattr(agents_mod, "get_memory_text", no_memory)
 
     cfg = _agent({"tools": ["web_search"]}, enable_tools=True)
-    cfg.model = "m"; cfg.temperature = None; cfg.max_tokens = None
+    cfg.model = "m"
+    cfg.temperature = None
+    cfg.max_tokens = None
     out = await agents_mod.run_agent(SimpleNamespace(), cfg, "hi", [])
     assert out == agents_mod._TOOL_BLOB_FALLBACK
 
 
 class _FakeSession:
-    async def __aenter__(self) -> "_FakeSession":
+    async def __aenter__(self) -> _FakeSession:
         return self
 
     async def __aexit__(self, *exc: Any) -> None:

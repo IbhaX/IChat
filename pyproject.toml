@@ -50,6 +50,11 @@ ignore = [
     "B008",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# Hand-run Playwright probe/spike scripts, not part of the pytest suite:
+# check correctness (F) only, not style.
+"tests/browser/*" = ["E", "I", "UP", "B", "SIM", "W"]
+
 [tool.mypy]
 python_version = "3.11"
 plugins = ["pydantic.mypy"]

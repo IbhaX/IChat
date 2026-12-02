@@ -254,8 +254,9 @@ async def _exa_api_key() -> str:
     if _EXA_KEY_CACHE:
         return _EXA_KEY_CACHE
     try:
-        from app.db import get_session_factory
         from sqlalchemy import select
+
+        from app.db import get_session_factory
         from app.models import Setting
         async with get_session_factory()() as s:
             row = (await s.execute(
@@ -398,7 +399,6 @@ def _media_dir() -> Any:
     """``data/media`` under the project root — created lazily."""
     global _MEDIA_DIR
     if _MEDIA_DIR is None:
-        from pathlib import Path
 
         from app.config import get_settings
 
@@ -540,21 +540,21 @@ async def _rss_feed(url: str, limit: int = 10) -> str:
     items: list[tuple[str, str, str]] = []
     for it in root.iter("item"):                       # RSS 2.0
         t = (it.findtext("title") or "").strip()
-        l = (it.findtext("link") or "").strip()
+        href = (it.findtext("link") or "").strip()
         d = (it.findtext("pubDate") or it.findtext("date") or "").strip()
-        items.append((t, l, d))
+        items.append((t, href, d))
     if not items:
         for e in root.iter(f"{atom}entry"):            # Atom
             t = (e.findtext(f"{atom}title") or "").strip()
             link = e.find(f"{atom}link")
-            l = link.get("href", "") if link is not None else ""
+            href = link.get("href", "") if link is not None else ""
             d = (e.findtext(f"{atom}updated")
                  or e.findtext(f"{atom}published") or "").strip()
-            items.append((t, l, d))
+            items.append((t, href, d))
     feed_title = (root.findtext(".//title") or url).strip()
     lines = [f"# {feed_title}"]
-    lines += [f"• {t or '(untitled)'}\n  {l}  {d}".rstrip()
-              for t, l, d in items[:min(limit, 30)]]
+    lines += [f"• {t or '(untitled)'}\n  {href}  {d}".rstrip()
+              for t, href, d in items[:min(limit, 30)]]
     return "\n".join(lines) or "(empty feed)"
 
 
@@ -1139,8 +1139,8 @@ def _emit_tool_result(
 
 async def execute_observed_tool(
     name: str, args: dict[str, Any], *,
-    emit: Emit,
-    parent_task_id: Optional[str] = None,
+    emit: Callable[[dict[str, Any]], None],
+    parent_task_id: str | None = None,
     actor: str = "",
 ) -> str:
     """Validate, execute and observe one named tool call.

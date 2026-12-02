@@ -217,7 +217,7 @@ def _tool_names(agent_cfg: AgentConfig) -> list[str]:
 
 
 async def get_memory_text(query: str = "", conversation_id: str | None = None,
-                          user: "Any | None" = None) -> str:
+                          user: Any | None = None) -> str:
     """Fetch persistent + vector memories for system-prompt injection.
 
     Tenant-scoped: an authenticated user sees only their own persistent
@@ -365,7 +365,7 @@ async def run_agent(
     *, custom_instructions: str = "", conversation_id: str | None = None,
     emit: Callable[[dict[str, Any]], None] | None = None,
     model_override: str | None = None,
-    user: "Any | None" = None,
+    user: Any | None = None,
 ) -> str:
     """Run an agent natively through pydantic-ai.
 
@@ -453,7 +453,7 @@ async def stream_agent(
     *, custom_instructions: str = "", conversation_id: str | None = None,
     emit: Callable[[dict[str, Any]], None] | None = None,
     model_override: str | None = None,
-    user: "Any | None" = None,
+    user: Any | None = None,
 ) -> AsyncIterator[bytes]:
     """Stream an agent reply via pydantic-ai's native streaming.
 

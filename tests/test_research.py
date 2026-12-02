@@ -293,8 +293,9 @@ def _fake_session():
 
 def _failover_calls(monkeypatch, status):
     import asyncio
-    from app.gateway import GatewayExhausted
+
     import app.agents.model as model_mod
+    from app.gateway import GatewayExhausted
 
     calls: list[str] = []
 

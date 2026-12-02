@@ -86,6 +86,7 @@ def _register(c: TestClient, username: str) -> str:
 
 async def _set_role(username: str, role: str) -> None:
     from sqlalchemy import update
+
     from app.db import get_session_factory
     from app.models import User
     async with get_session_factory()() as s:

@@ -1,7 +1,9 @@
 """Drive Razorpay test checkout for a subscription.
 Usage: E2E_TOKEN=... E2E_CARD=5555555555554444 E2E_PLAN_IDX=0 python rzp_drive.py
 E2E_METHOD=card|upi"""
-import os, sys, time
+import os
+import time
+
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:5000"

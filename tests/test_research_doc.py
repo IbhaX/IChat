@@ -4,10 +4,8 @@ import asyncio
 
 import pytest
 
-from app.services.research_composer import (
-    compose_document, markdown_to_document)
-from app.services.research_doc import (
-    BlockType, ResearchDocument, validate_document)
+from app.services.research_composer import compose_document, markdown_to_document
+from app.services.research_doc import BlockType, validate_document
 
 MD = """## Overview
 
@@ -88,9 +86,11 @@ def test_ensure_structure_fills_toc_numbers_and_cover() -> None:
 
 
 def test_validate_document_rejects_bad_payload() -> None:
-    with pytest.raises(Exception):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
         validate_document({"chapters": [{"title": 42}]})  # title must be str
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         validate_document({"title": 5})
 
 

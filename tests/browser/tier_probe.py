@@ -1,7 +1,10 @@
 """Entitlement probe: hits gated surfaces with a user token, prints PASS/FAIL
 against the expected matrix for the account's plan.
 Usage: E2E_TOKEN=... EXPECT=free|basic|plus|pro|ultra python tier_probe.py"""
-import json, os, sys, urllib.request
+import json
+import os
+import sys
+import urllib.request
 
 BASE = "http://localhost:5000"
 TOK = os.environ["E2E_TOKEN"]
