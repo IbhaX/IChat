@@ -67,13 +67,20 @@ class Settings(BaseSettings):
     connect_timeout_s: float = 15.0
     stream_idle_timeout_s: float = 90.0
     # Bail to the next key/provider if the first SSE chunk takes too long.
-    first_chunk_timeout_s: float = 20.0
+    first_chunk_timeout_s: float = 15.0
     # Bail to the next key/provider if a non-streaming attempt takes too long.
-    attempt_timeout_s: float = 30.0
+    attempt_timeout_s: float = 25.0
     # Hard wall-clock cap on time-to-first-response: when this budget is
     # spent, no new provider/key attempt is started and in-flight waits are
-    # clamped, so a busy upstream cannot park a request indefinitely.
-    response_deadline_s: float = 30.0
+    # clamped, so a busy upstream cannot park a request indefinitely. It must
+    # be several attempt timeouts long, or one slow provider eats the whole
+    # budget and the rest of the fallback chain is never reached.
+    response_deadline_s: float = 120.0
+    # Providers treated as paid (tried before free ones on auto routes).
+    # Comma-separated names; env var NOVA_PAID_PROVIDERS. When unset, a
+    # provider is paid if providers.yaml gives it `pricing.tier: paid` or a
+    # non-zero per-token price.
+    paid_providers: str = Field(default="", validation_alias="NOVA_PAID_PROVIDERS")
 
     model_cache_ttl_s: int = 3600
     circuit_breaker_failures: int = 5

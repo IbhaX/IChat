@@ -601,6 +601,21 @@ async def orchestrate(
                                                 "returning best partial")
 
     if not final.text.strip():
+        # Every step failed: one plain, tool-free completion across all
+        # providers (paid first, then free) before giving up.
+        from app.services.reliable import rescue_answer
+
+        rescued = await rescue_answer(
+            gateway, list(history or []) + [{"role": "user", "content": question}],
+            question=question, emit=emit)
+        if rescued:
+            trace.record("done", "orchestrator",
+                         "steps failed — answered by direct fallback",
+                         status="ok")
+            return OrchestrationResult(
+                answer=rescued, intent=ir.intent.value, strategy=plan.strategy,
+                steps=ordered, trace=trace.as_dicts(), degraded=True,
+                meta={"run_id": run_id, "failures": []})
         # Last resort: honest partial — what completed, what failed.
         trace.record("done", "orchestrator", "all steps failed — partial response",
                      status="fail")

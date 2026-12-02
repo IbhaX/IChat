@@ -338,10 +338,33 @@ class Gateway:
 
     # ---------- candidate iteration ----------
 
+    PAID_ALIAS = "auto:paid"
+
+    def is_paid(self, provider: Provider) -> bool:
+        """Paid providers are tried before free ones on auto routes."""
+        configured = {n.strip() for n in
+                      (self.settings.paid_providers or "").split(",") if n.strip()}
+        if configured:
+            return provider.name in configured
+        pricing = provider.pricing or {}
+        if str(pricing.get("tier") or "").lower() == "paid":
+            return True
+        if str(pricing.get("tier") or "").lower() == "free":
+            return False
+        try:
+            return (float(pricing.get("input_per_mtok") or 0) > 0
+                    or float(pricing.get("output_per_mtok") or 0) > 0)
+        except (TypeError, ValueError):
+            return False
+
     async def _attempts(
         self, session: AsyncSession, requested: str
     ) -> list[tuple[Provider, str]]:
         catalog = await self.provider_catalog(session)
+        if requested == self.PAID_ALIAS:
+            # Paid-only pass: the auto chain restricted to paid providers.
+            cands = await resolve_candidates(session, "auto", catalog)
+            return [(p, m) for p, m in cands if self.is_paid(p)]
         return await resolve_candidates(session, requested, catalog)
 
     @staticmethod
@@ -408,6 +431,18 @@ class Gateway:
             session, request_id, t0, payload, plan,
             emit, tried, attempts, budget, attempt_timeout=attempt_timeout,
         )
+        if inner is None and requested.startswith("auto") \
+                and t0 + self.settings.response_deadline_s - time.monotonic() > 10:
+            # Free tiers flake constantly: release cooldowns and sweep the
+            # whole plan once more before giving up.
+            await self._second_sweep_reset(session, emit)
+            plan2 = await self._plan_attempts(session, requested, candidates)
+            if plan2:
+                inner = await self._chat_sweep(
+                    session, request_id, t0, payload, plan2,
+                    emit, set(), getattr(self, "_last_attempts", 0), budget,
+                    attempt_timeout=attempt_timeout,
+                )
         if inner is not None:
             await self._sticky_set(session, requested, inner[1], inner[3])
             return inner
@@ -522,11 +557,13 @@ class Gateway:
                 continue
             min_fail = min(k.consecutive_failures or 0 for k in healthy)
             scored.append((min_fail, chain_idx, p, models))
-        # Strict chain order — the configured fallback order is the policy.
-        # Providers
-        # with no live key are already filtered above; consecutive-failure
-        # counts only decide which key within a provider is tried first.
-        scored.sort(key=lambda t: t[1])
+        # Chain order is the policy, except that on auto routes paid
+        # providers go first and free ones follow (stable within each
+        # tier). Providers with no live key are already filtered above.
+        if requested.startswith("auto"):
+            scored.sort(key=lambda t: (0 if self.is_paid(t[2]) else 1, t[1]))
+        else:
+            scored.sort(key=lambda t: t[1])
 
         plan: list[tuple[Provider, list[str]]] = []
         for _f, _i, p, models in scored:

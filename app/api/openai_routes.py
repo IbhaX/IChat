@@ -19,6 +19,7 @@ from app.gateway import Gateway, GatewayExhausted
 from app.logging_config import new_request_id
 from app.models import ApiKey, Provider
 from app.response_protocol import protocol_descriptor, structured_system_prompt
+from app.services.reliable import answer_or_last_resort
 from app.services.model_policy import (
     chat_or_auto,
     chat_stream_or_auto,
@@ -791,6 +792,25 @@ async def chat_completions(
             }
             return f"data: {_json.dumps(chunk)}\n\n".encode()
 
+        async def _awaiting(coro, box: dict):
+            """Run ``coro`` while forwarding activity events and SSE
+            heartbeats, so proxies (Cloudflare cuts idle streams at ~100s)
+            keep the connection open during a long fallback sweep."""
+            t = asyncio.create_task(coro)
+            idle = 0.0
+            while not (t.done() and events.empty()):
+                try:
+                    ev = await asyncio.wait_for(events.get(), timeout=0.25)
+                except (asyncio.TimeoutError, TimeoutError):
+                    idle += 0.25
+                    if idle >= 10:
+                        idle = 0.0
+                        yield b": keepalive\n\n"
+                    continue
+                idle = 0.0
+                yield _meta(ev)
+            box["v"] = t.result()
+
         async def gen():
             try:
                 async for chunk in _gen():
@@ -808,19 +828,30 @@ async def chat_completions(
                 yield _meta(ev)
             res = task.result()
             if route == "orchestrate":
-                from app.services.reliable import last_resort_answer
-
                 if isinstance(res, Exception) or res is None:
                     failures = [str(res)[:200]] if isinstance(res, Exception) \
                         else ["No orchestration result was returned"]
                     degraded = True
-                    answer = last_resort_answer(last_user, failures=failures)
+                    _box: dict = {}
+                    async for _c in _awaiting(answer_or_last_resort(
+                        gateway, payload.get("messages") or [], last_user,
+                        emit=metered_emit, failures=failures), _box):
+                        yield _c
+                    answer, _rescued = _box["v"]
+                    if _rescued:
+                        failures = []
                     trace: list[dict] = []
                 else:
                     meta = getattr(res, "meta", {}) or {}
-                    answer = getattr(res, "answer", "") or last_resort_answer(
-                        last_user,
-                        failures=[str(f) for f in meta.get("failures", [])])
+                    answer = getattr(res, "answer", "")
+                    if not answer:
+                        _box: dict = {}
+                        async for _c in _awaiting(answer_or_last_resort(
+                            gateway, payload.get("messages") or [], last_user,
+                            emit=metered_emit,
+                            failures=[str(f) for f in meta.get("failures", [])]), _box):
+                            yield _c
+                        answer, _r = _box["v"]
                     trace = getattr(res, "trace", [])
                     failures = [str(f)[:200] for f in meta.get("failures", []) if f]
                     degraded = bool(getattr(res, "degraded", False) or failures)
@@ -857,12 +888,18 @@ async def chat_completions(
                 return
             if route == "research":
                 if isinstance(res, Exception) or res is None:
-                    from app.services.reliable import last_resort_answer
-
-                    answer = last_resort_answer(
-                        last_user, failures=[str(res)[:200]])
+                    _box: dict = {}
+                    async for _c in _awaiting(answer_or_last_resort(
+                        gateway, payload.get("messages") or [], last_user,
+                        emit=metered_emit, failures=[str(res)[:200]]), _box):
+                        yield _c
+                    answer, _rescued = _box["v"]
+                    while not events.empty():
+                        yield _meta(events.get_nowait())
                     yield _meta({"event": "research_done",
-                                 "text": "Research failed — partial answer"})
+                                 "text": ("Research unavailable — answered directly"
+                                          if _rescued else
+                                          "Research failed — partial answer")})
                     for piece in _stream_pieces(answer):
                         chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
                         yield f"data: {_json.dumps(chunk)}\n\n".encode()
@@ -896,12 +933,18 @@ async def chat_completions(
                 return
             if route == "tools":
                 if isinstance(res, Exception) or not isinstance(res, dict):
-                    from app.services.reliable import last_resort_answer
-
-                    answer = last_resort_answer(
-                        last_user, failures=[str(res)[:200]])
+                    _box: dict = {}
+                    async for _c in _awaiting(answer_or_last_resort(
+                        gateway, payload.get("messages") or [], last_user,
+                        emit=metered_emit, failures=[str(res)[:200]]), _box):
+                        yield _c
+                    answer, _rescued = _box["v"]
+                    while not events.empty():
+                        yield _meta(events.get_nowait())
                     yield _meta({"event": "warn",
-                                 "text": "Tool run failed — partial answer"})
+                                 "text": ("Tools unavailable — answered directly"
+                                          if _rescued else
+                                          "Tool run failed — partial answer")})
                     for piece in _stream_pieces(answer):
                         chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
                         yield f"data: {_json.dumps(chunk)}\n\n".encode()
@@ -935,6 +978,14 @@ async def chat_completions(
                     except Exception as e:
                         yield _meta({"event": "error",
                                      "text": f"Retry failed: {str(e)[:120]}"})
+                    if not text.strip():
+                        _box: dict = {}
+                        async for _c in _awaiting(answer_or_last_resort(
+                            gateway, payload.get("messages") or [], last_user,
+                            emit=metered_emit,
+                            failures=["Every model returned an empty answer"]), _box):
+                            yield _c
+                        text, _r = _box["v"]
                     while not events.empty():
                         yield _meta(events.get_nowait())
                 if last_user:
@@ -950,14 +1001,26 @@ async def chat_completions(
                 yield f"data: {_json.dumps(chunk)}\n\ndata: [DONE]\n\n".encode()
                 return
             if not isinstance(res, tuple):
-                from app.services.reliable import user_facing_error
-
                 _log.warning("chat stream failed to open conv=%s: %s",
                              conv_id, type(res).__name__, exc_info=res
                              if isinstance(res, BaseException) else None)
-                err = {"error": {"message": user_facing_error(res),
-                                 "type": "gateway_exhausted", "code": 503}}
-                yield f"data: {_json.dumps(err)}\n\ndata: [DONE]\n\n".encode()
+                _box: dict = {}
+                async for _c in _awaiting(answer_or_last_resort(
+                    gateway, payload.get("messages") or [], last_user or "",
+                    emit=metered_emit, failures=[str(res)[:200]]), _box):
+                    yield _c
+                answer, _rescued = _box["v"]
+                while not events.empty():
+                    yield _meta(events.get_nowait())
+                if _rescued and last_user:
+                    _remember(gateway, conv_id, last_user, answer,
+                              owner_id=_user.id if _user else None)
+                for piece in _stream_pieces(answer):
+                    chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
+                    yield f"data: {_json.dumps(chunk)}\n\n".encode()
+                    await asyncio.sleep(_REPLAY_DELAY_S)
+                chunk = {"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
+                yield f"data: {_json.dumps(chunk)}\n\ndata: [DONE]\n\n".encode()
                 return
             stream, provider, key, model = res
             yield _meta({

@@ -58,6 +58,7 @@ _ALIAS_ROLE = {
     "auto:reason": "reasoning",
     "auto:reasoning": "reasoning",
     "auto:smart": "reasoning",
+    "auto:paid": "general",
 }
 
 
@@ -101,7 +102,13 @@ def stage_models(requested: str | None, *, role: str = "general") -> list[str]:
         r = _ALIAS_ROLE.get(m) or role  # bare "auto" -> caller's role
     else:
         r = role
-    return preferred_models(r) + ["auto"]
+    prefs = preferred_models(r)
+    if os.environ.get(f"NOVA_MODEL_{r.upper()}") or os.environ.get(
+            "NOVA_INTERNAL_MODEL"):
+        return prefs + ["auto"]           # explicit operator list wins
+    # Paid providers first (fails fast when none is configured), then the
+    # role's preferred free models, then the full auto sweep.
+    return ["auto:paid"] + prefs + ["auto"]
 
 
 async def chat_resp(gateway: Any, session: Any,

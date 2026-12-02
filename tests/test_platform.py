@@ -175,14 +175,16 @@ def test_last_resort_answer_honest():
 def test_stage_models_prefers_strong_concrete_first():
     from app.services.model_policy import stage_models
     cands = stage_models("auto")
+    assert cands[0] == "auto:paid"             # paid providers first
     assert cands[-1] == "auto"                 # backstop last
-    assert all("/" in c for c in cands[:-1])   # concrete provider/model first
+    assert all("/" in c for c in cands[1:-1])  # then concrete provider/model
 
 
 def test_stage_models_roles_and_explicit():
     from app.services.model_policy import stage_models
-    assert stage_models("auto:coding")[0].startswith("groq/")
-    assert stage_models("auto", role="reasoning")[0] == "groq/openai/gpt-oss-120b"
+    assert stage_models("auto:coding")[0] == "auto:paid"
+    assert stage_models("auto:coding")[1].startswith("groq/")
+    assert stage_models("auto", role="reasoning")[1] == "groq/openai/gpt-oss-120b"
     assert stage_models("ollama/llama3.2:1b") == ["ollama/llama3.2:1b"]
 
 
@@ -194,8 +196,8 @@ def test_stage_models_env_override(monkeypatch):
 
 def test_research_stage_roles():
     from app.services.research import _stage_model
-    assert _stage_model("planner", "auto")[0] == "groq/openai/gpt-oss-120b"
-    assert _stage_model("checker", "auto")[0] == "groq/openai/gpt-oss-20b"
+    assert _stage_model("planner", "auto")[1] == "groq/openai/gpt-oss-120b"
+    assert _stage_model("checker", "auto")[1] == "groq/openai/gpt-oss-20b"
     assert _stage_model("synth", "ollama/x") == ["ollama/x"]  # explicit wins
 
 
