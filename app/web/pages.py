@@ -27,6 +27,10 @@ _SVG_DATA_ICON = re.compile(
     re.IGNORECASE)
 
 
+_LEGACY_THEME_CSS = re.compile(
+    r'<link rel="stylesheet" href="/static/css/theme\.css(?:\?v=[\w.]+)?">')
+
+
 _THEME_BOOTSTRAP = re.compile(
     r"<script>document\.documentElement\.dataset\.theme="
     r"localStorage\.getItem\('ui-theme'\)\|\|'(?:dark|stage)';?</script>"
@@ -84,10 +88,12 @@ def render_page(
     partial = static_dir / 'partials' / 'ui.html'
     if partial.is_file():
         markup = markup.replace('</head>', partial.read_text(encoding='utf-8') + '</head>', 1)
-    markup = markup.replace(
-        '<link rel="stylesheet" href="/static/css/theme.css?v=2">',
+    # Every page links the legacy theme.css (some with a ?v= cache tag):
+    # swap it for the theme registry + shared UI styles.
+    markup = _LEGACY_THEME_CSS.sub(
         '<link rel="stylesheet" href="/static/css/themes.css">'
         '<link rel="stylesheet" href="/static/css/ui.css">',
+        markup, count=1,
     )
     markup = _ASSET_ATTRIBUTE.sub(
         lambda match: (

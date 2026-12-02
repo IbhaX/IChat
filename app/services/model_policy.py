@@ -107,6 +107,10 @@ def stage_models(requested: str | None, *, role: str = "general") -> list[str]:
     if os.environ.get(f"NOVA_MODEL_{r.upper()}") or os.environ.get(
             "NOVA_INTERNAL_MODEL"):
         return prefs + ["auto"]           # explicit operator list wins
+    if r == "fast":
+        # Formatting / classification / memory chores run on every message;
+        # free fast models are fine there, so don't spend paid credit.
+        return prefs + ["auto"]
     # Paid providers first (fails fast when none is configured), then the
     # role's preferred free models, then the full auto sweep.
     return ["auto:paid"] + prefs + ["auto"]

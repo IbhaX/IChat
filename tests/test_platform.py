@@ -197,7 +197,7 @@ def test_stage_models_env_override(monkeypatch):
 def test_research_stage_roles():
     from app.services.research import _stage_model
     assert _stage_model("planner", "auto")[1] == "groq/openai/gpt-oss-120b"
-    assert _stage_model("checker", "auto")[1] == "groq/openai/gpt-oss-20b"
+    assert _stage_model("checker", "auto")[0] == "groq/openai/gpt-oss-20b"
     assert _stage_model("synth", "ollama/x") == ["ollama/x"]  # explicit wins
 
 
@@ -213,6 +213,8 @@ async def test_internal_chat_falls_through_candidates(session, monkeypatch):
         async def chat(self, s, p, on_event=None):
             if p["model"] == "bad/m1":
                 raise RuntimeError("provider down")
+            if p["model"] == "auto:paid":
+                raise RuntimeError("no paid provider configured")
             if p["model"] == "auto":
                 raise RuntimeError("should not reach auto")
             return ({"choices": [{"message": {"content": "ok"}}],

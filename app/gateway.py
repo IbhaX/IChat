@@ -427,7 +427,8 @@ class Gateway:
                       "text": f"All keys cooling — retrying in ~{wait_s}s"})
                 await asyncio.sleep(wait_s + 1)
                 plan = await self._plan_attempts(session, requested, candidates)
-            if not plan and wait_s is not None and remaining > 2:
+            if (not plan and wait_s is not None and remaining > 2
+                    and requested.startswith("auto")):
                 # Dead end: every candidate key is cooling for minutes. A
                 # bounded retry beats an error — release cooldowns once and
                 # re-plan; the response deadline still caps the cost.
@@ -449,18 +450,6 @@ class Gateway:
             session, request_id, t0, payload, plan,
             emit, tried, attempts, budget, attempt_timeout=attempt_timeout,
         )
-        if inner is None and requested.startswith("auto") \
-                and t0 + self.settings.response_deadline_s - time.monotonic() > 10:
-            # Free tiers flake constantly: release cooldowns and sweep the
-            # whole plan once more before giving up.
-            await self._second_sweep_reset(session, emit)
-            plan2 = await self._plan_attempts(session, requested, candidates)
-            if plan2:
-                inner = await self._chat_sweep(
-                    session, request_id, t0, payload, plan2,
-                    emit, set(), getattr(self, "_last_attempts", 0), budget,
-                    attempt_timeout=attempt_timeout,
-                )
         if inner is not None:
             await self._sticky_set(session, requested, inner[1], inner[3])
             return inner
@@ -890,7 +879,8 @@ class Gateway:
                       "text": f"All keys cooling — retrying in ~{wait_s}s"})
                 await asyncio.sleep(wait_s + 1)
                 plan = await self._plan_attempts(session, requested, candidates)
-            if not plan and wait_s is not None and remaining > 2:
+            if (not plan and wait_s is not None and remaining > 2
+                    and requested.startswith("auto")):
                 # Dead end: every candidate key is cooling for minutes. A
                 # bounded retry beats an error — release cooldowns once and
                 # re-plan; the response deadline still caps the cost.

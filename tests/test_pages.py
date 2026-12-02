@@ -132,7 +132,7 @@ def test_web_manifest() -> None:
     client = TestClient(app)
     response = client.get('/site.webmanifest')
     assert response.status_code == 200
-    assert response.json()['name'] == 'IbhaX'
+    assert response.json()['name'] == 'iChat'
 
 
 def test_pages_are_gzipped_but_api_is_not() -> None:

@@ -85,8 +85,12 @@ def _fetch_docs(col_name: str, tenant: str, limit: int) -> list[dict[str, Any]]:
 
 def _cosine_edges(vecs: list[list[float]], ids: list[str],
                   top_k: int, threshold: float) -> list[dict[str, Any]]:
-    """Top-K cosine-similarity neighbors per node via numpy matmul."""
-    import numpy as np
+    """Top-K cosine-similarity neighbors per node (numpy when available,
+    pure Python otherwise - numpy is not a declared dependency)."""
+    try:
+        import numpy as np
+    except ImportError:
+        return _cosine_edges_py(vecs, ids, top_k, threshold)
 
     m = np.asarray(vecs, dtype=np.float32)
     norms = np.linalg.norm(m, axis=1)
@@ -113,6 +117,37 @@ def _cosine_edges(vecs: list[list[float]], ids: list[str],
                 "a": ids[i], "b": ids[int(j)],
                 "weight": round(w, 4), "kind": "similarity",
             })
+    return edges
+
+
+def _cosine_edges_py(vecs: list[list[float]], ids: list[str],
+                     top_k: int, threshold: float) -> list[dict[str, Any]]:
+    """Pure-Python twin of :func:`_cosine_edges` (same pruning rules)."""
+    import math
+
+    unit = []
+    for v in vecs:
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        unit.append([x / n for x in v])
+    edges: list[dict[str, Any]] = []
+    seen: set[frozenset[str]] = set()
+    k = min(top_k, len(ids) - 1)
+    if k <= 0:
+        return edges
+    for i, a in enumerate(unit):
+        scored = sorted(
+            ((sum(x * y for x, y in zip(a, b)), j)
+             for j, b in enumerate(unit) if j != i),
+            reverse=True)[:k]
+        for w, j in scored:
+            if w < threshold:
+                continue
+            key = frozenset((ids[i], ids[j]))
+            if key in seen:
+                continue
+            seen.add(key)
+            edges.append({"a": ids[i], "b": ids[j],
+                          "weight": round(w, 4), "kind": "similarity"})
     return edges
 
 
