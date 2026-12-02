@@ -251,3 +251,22 @@ def test_falls_back_in_process_when_worker_unreachable(worker_route):
         r = c.post("/v1/chat/completions", json=body)
     assert r.status_code == 200
     assert _text(r.text) == "hello from worker"
+
+
+def test_redis_read_timeout_does_not_abort_tail():
+    """A client-side read timeout racing the blocking XREAD means 'no new
+    frames yet' - it must not kill the browser's stream."""
+    import asyncio as _asyncio
+
+    from redis.exceptions import TimeoutError as RedisTimeout
+
+    from app.services.worker_runs import RedisStore
+
+    class Boom:
+        async def xread(self, *a, **k):
+            raise RedisTimeout("Timeout reading from socket")
+
+    store = RedisStore("redis://127.0.0.1:6379/15")
+    store._r = lambda: Boom()  # type: ignore[method-assign]
+    items, cursor = _asyncio.run(store.read("r1", "5-0", 5000))
+    assert items == [] and cursor == "5-0"

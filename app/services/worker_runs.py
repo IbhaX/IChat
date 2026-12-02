@@ -95,7 +95,12 @@ class RedisStore:
         lid = id(asyncio.get_running_loop())
         c = self._clients.get(lid)
         if c is None:
-            c = aioredis.Redis.from_url(self.url, decode_responses=False)
+            # Read timeout well above BLOCK_MS so a blocking XREAD normally
+            # returns before the client gives up on the socket.
+            c = aioredis.Redis.from_url(
+                self.url, decode_responses=False,
+                socket_timeout=BLOCK_MS / 1000 + 10,
+                socket_connect_timeout=5, health_check_interval=30)
             self._clients[lid] = c
         return c
 
@@ -114,8 +119,22 @@ class RedisStore:
 
     async def read(self, run_id: str, cursor: str,
                    block_ms: int) -> tuple[list[bytes], str]:
-        res = await self._r().xread(
-            {self._k(run_id, "f"): cursor}, count=200, block=max(1, block_ms))
+        from redis.exceptions import ConnectionError as RedisConnError
+        from redis.exceptions import TimeoutError as RedisTimeout
+
+        try:
+            res = await self._r().xread(
+                {self._k(run_id, "f"): cursor}, count=200,
+                block=max(1, block_ms))
+        except (TimeoutError, asyncio.TimeoutError, RedisTimeout):
+            # The client's read timeout can fire at the same moment the
+            # blocking XREAD expires on the server. That only means "no
+            # new frames yet" - never let it abort the client's stream.
+            return [], cursor
+        except RedisConnError:
+            # Dropped connection: redis-py reconnects on the next call.
+            await asyncio.sleep(0.5)
+            return [], cursor
         items: list[bytes] = []
         for _key, entries in res or []:
             for eid, fields in entries:
