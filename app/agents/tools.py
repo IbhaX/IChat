@@ -8,6 +8,8 @@ hand-rolled tool-call loops.
 
 from __future__ import annotations
 
+from app.services.activity import args_text
+
 import time
 from collections.abc import Callable
 from typing import Any, Literal
@@ -119,7 +121,7 @@ class RegistryToolset(AbstractToolset[AgentDeps]):
         ctx.deps.emit_event({
             "event": "tool", "kind": "tool", "status": "running",
             "title": f"{label}…", "tool": name,
-            "args": {k: str(v)[:120] for k, v in tool_args.items()},
+            "args": args_text({k: str(v)[:120] for k, v in tool_args.items()}),
             **scope,
         })
         started = time.perf_counter()

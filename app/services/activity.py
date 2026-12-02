@@ -115,10 +115,26 @@ def _clip(text: Any, n: int = 160) -> str:
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
+def args_text(args: Any) -> str:
+    """Tool arguments as readable text: ``query="x", max_results="5"``.
+    Accepts the dict some emitters send as well as a preformatted string."""
+    if args is None or args == "":
+        return ""
+    if isinstance(args, str):
+        return args
+    if isinstance(args, dict):
+        return ", ".join(f"{k}={json.dumps(v if isinstance(v, (str, int, float, bool)) or v is None else str(v), ensure_ascii=False)}"
+                         for k, v in args.items())
+    try:
+        return json.dumps(args, ensure_ascii=False, default=str)
+    except Exception:
+        return str(args)
+
+
 def _tool_fields(ev: dict[str, Any]) -> tuple[str, str, str]:
     """Extract (tool_name, args_preview) from a tool event."""
     name = str(ev.get("tool") or "")
-    args = str(ev.get("args") or "")
+    args = args_text(ev.get("args"))
     text = str(ev.get("text") or "")
     if not name:
         m = re.match(r"^[🔧🛠]\s*([A-Za-z_][\w]*)", text)

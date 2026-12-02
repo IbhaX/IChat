@@ -74,6 +74,19 @@
   /* "max_results='5', query='x'" → "x": show the one argument a human
      cares about; fall back to the raw string. */
   const KEY_ARGS = ['query', 'q', 'url', 'path', 'expression', 'code', 'prompt', 'text'];
+  /* Tool args may arrive as an object ({query: "x"}) or a preformatted
+     string; String(object) would render "[object Object]". */
+  function argText(a) {
+    if (a == null || a === '') return '';
+    if (typeof a === 'string') return a;
+    if (typeof a === 'object' && !Array.isArray(a)) {
+      try {
+        return Object.keys(a).map(k => k + '=' + JSON.stringify(
+          typeof a[k] === 'object' && a[k] !== null ? JSON.stringify(a[k]) : a[k])).join(', ');
+      } catch (_) { /* fall through */ }
+    }
+    try { return JSON.stringify(a); } catch (_) { return String(a); }
+  }
   function prettyArgs(targs) {
     const s = String(targs || '');
     for (const k of KEY_ARGS) {
@@ -113,7 +126,7 @@
       kind = 'plan'; status = 'running'; group = true;
       title = clip(text || ('state → ' + (ev.state || '')));
     } else if (event === 'tool') {
-      let tname = String(ev.tool || ''), targs = String(ev.args || '');
+      let tname = String(ev.tool || ''), targs = argText(ev.args);
       if (!tname) {
         const m = text.match(/^[🔧🛠]\s*([A-Za-z_][\w]*)/);
         if (m) {
@@ -141,7 +154,7 @@
       kind = 'run'; status = 'queued'; group = true;
       title = clip(text || (actor ? actor + ' queued' : 'Step queued'));
     } else if (event === 'tool_start') {
-      let tname = String(ev.tool || ''), targs = String(ev.args || '');
+      let tname = String(ev.tool || ''), targs = argText(ev.args);
       const tk = TOOL_KIND[tname] || ['run', 'Running ' + (tname || 'tool')];
       kind = tk[0];
       title = targs ? tk[1] + ': ' + clip(prettyArgs(targs), 90) : tk[1];
