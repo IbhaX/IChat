@@ -731,7 +731,8 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
             text = ""
             for c in res.get("choices", []):
                 text += (c.get("message") or {}).get("content") or ""
-            if not text.strip():
+            from app.services.tools import _sanitize_final_text as _sft
+            if not (_sft(text) or "").strip():
                 # Free models sometimes end a tool loop with no content
                 # (only tool calls). One plain, tool-free completion is
                 # far better than an empty bubble.
@@ -747,7 +748,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 except Exception as e:
                     yield _meta({"event": "error",
                                  "text": f"Retry failed: {str(e)[:120]}"})
-                if not text.strip():
+                if not (_sft(text) or "").strip():
                     _box = {}
                     async for _c in _awaiting(answer_or_last_resort(
                             gateway, payload.get("messages") or [], last_user,
@@ -824,6 +825,35 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 yield _meta(events.get_nowait())
         while not events.empty():
             yield _meta(events.get_nowait())
+        from app.services.tools import _sanitize_final_text as _sft
+        if not (_sft(reply) or "").strip():
+            # The stream finished without any visible text (e.g. a thinking
+            # model that only produced hidden reasoning). Never leave an
+            # empty bubble: answer through the fallback chain instead.
+            yield _meta({"event": "retry",
+                         "text": f"{model} returned an empty answer — "
+                                 "trying other models"})
+            _box = {}
+            async for _c in _awaiting(answer_or_last_resort(
+                    gateway, payload.get("messages") or [], last_user or "",
+                    emit=metered_emit,
+                    failures=[f"{model} returned an empty answer"]), _box):
+                yield _c
+            reply, _rescued = _box["v"]
+            while not events.empty():
+                yield _meta(events.get_nowait())
+            if structured:
+                yield _meta({"event": "replace_content", "content": reply})
+            else:
+                for piece in _stream_pieces(reply):
+                    chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
+                    yield f"data: {_json.dumps(chunk)}\n\n".encode()
+                    await asyncio.sleep(_REPLAY_DELAY_S)
+            if last_user and _rescued:
+                _remember(gateway, conv_id, last_user, reply,
+                          owner_id=owner_id)
+            yield b"data: [DONE]\n\n"
+            return
         if structured:
             # Tokens were already shown, so enforcement here swaps the
             # finished message via a replace_content event.

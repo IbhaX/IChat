@@ -92,3 +92,14 @@ def test_paid_tier_detection(monkeypatch):
     assert not gw.is_paid(prov("groq", input_per_mtok=0.0))
     gw.settings = SimpleNamespace(paid_providers="groq, mistral")
     assert gw.is_paid(prov("groq")) and not gw.is_paid(prov("deepseek", input_per_mtok=1))
+
+
+def test_empty_completion_detection():
+    from app.gateway import _is_empty_completion
+
+    assert _is_empty_completion({"choices": [{"message": {"content": ""}}]})
+    assert _is_empty_completion(
+        {"choices": [{"message": {"content": None, "reasoning": "..."}}]})
+    assert not _is_empty_completion({"choices": [{"message": {"content": "Hi"}}]})
+    assert not _is_empty_completion(
+        {"choices": [{"message": {"content": None, "tool_calls": [{"id": "1"}]}}]})

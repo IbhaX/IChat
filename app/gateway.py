@@ -79,6 +79,24 @@ def _result_text(result: dict[str, Any]) -> str | None:
     return text[:8000] or None
 
 
+def _is_empty_completion(result: dict[str, Any]) -> bool:
+    """True when a completion has neither visible text nor tool calls."""
+    choices = (result or {}).get("choices") or []
+    if not choices:
+        return True
+    for c in choices:
+        msg = (c or {}).get("message") or {}
+        if msg.get("tool_calls") or msg.get("function_call"):
+            return False
+        content = msg.get("content")
+        if isinstance(content, list):
+            content = "".join(
+                str(p.get("text") or "") for p in content if isinstance(p, dict))
+        if isinstance(content, str) and content.strip():
+            return False
+    return True
+
+
 def _stream_delta_text(chunk: bytes) -> str:
     """Concatenated delta.content from an SSE chunk (best-effort)."""
     out = []
@@ -810,6 +828,18 @@ class Gateway:
                         emit({"event": "fail",
                               "text": f"{provider.name} error: {str(e)[:80]}"})
                         continue
+                    if _is_empty_completion(result):
+                        # A 200 with no text and no tool calls is not an
+                        # answer (e.g. a thinking model that spent its
+                        # output on hidden reasoning). Treat it as a model
+                        # fault: the key is fine, try the next model.
+                        last_err = ProviderError(
+                            f"{provider.name} · {model} returned an empty answer",
+                            retryable=True)
+                        emit({"event": "fail",
+                              "text": f"{provider.name} · {model} returned an "
+                                      "empty answer — next model"})
+                        break
                     usage = result.get("usage") or {}
                     tin = usage.get("prompt_tokens", 0)
                     tout = usage.get("completion_tokens", 0)
