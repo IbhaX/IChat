@@ -258,6 +258,9 @@ def test_redis_read_timeout_does_not_abort_tail():
     frames yet' - it must not kill the browser's stream."""
     import asyncio as _asyncio
 
+    import pytest
+
+    pytest.importorskip("redis")
     from redis.exceptions import TimeoutError as RedisTimeout
 
     from app.services.worker_runs import RedisStore
