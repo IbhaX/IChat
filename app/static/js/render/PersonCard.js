@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PersonCard — renders the `person_card` component type as a dossier.
+   PersonCard - renders the `person_card` component type as a dossier.
 
    Data: {name, description?, extract?, thumbnail?, url?, source?, qid?,
           facts?: [{group?, label, value}], socials?: [{label, url}]}
@@ -47,7 +47,7 @@
     return grid.childNodes.length ? grid : null;
   }
 
-  /* Dossier sections — facts grouped under titled dividers. Ungrouped
+  /* Dossier sections - facts grouped under titled dividers. Ungrouped
      facts keep the flat grid so model-emitted cards still render. */
   function sectionsNode(facts) {
     if (!Array.isArray(facts) || !facts.length) return null;
@@ -84,7 +84,7 @@
     return wrap.childNodes.length ? wrap : null;
   }
 
-  /* Social handle chips — real URLs only. */
+  /* Social handle chips - real URLs only. */
   function socialsNode(socials) {
     if (!Array.isArray(socials) || !socials.length) return null;
     const row = el("div", { class: "nova-person-socials" });
@@ -116,7 +116,7 @@
     return link;
   }
 
-  /* Models emit person_card with only a name/description — URLs, photos
+  /* Models emit person_card with only a name/description - URLs, photos
      and facts must never be invented, so missing fields are filled from
      the Wikipedia/Wikidata-backed /v1/person/lookup service after mount. */
   function enrich(data, wrap, avatar, body, fileEl) {
@@ -246,7 +246,7 @@
   /* ---- person_carousel: dossier cards for every matching profile ----
      Data: {people: [{name, description?, extract?, thumbnail?, url?,
      source?, facts?, socials?}]}. Compact mini-dossiers in a snap-scroll
-     strip — the full dossier stays for single-subject person_card. */
+     strip - the full dossier stays for single-subject person_card. */
 
   function miniCard(p) {
     const card = el("div", { class: "nova-person np-mini" });

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Cards — specialized card renderers.
+   Cards - specialized card renderers.
 
    - MetricCard: important numerical info with optional trend.
    - SearchResultCard: search result cards (title, desc, source, link, favicon).
@@ -40,7 +40,7 @@
           (up ? "▲" : "▼") + " " + Math.abs(dn) + (d.delta_unit || "%"));
         val.append(" ", delta);
       } else {
-        // Non-numeric delta ("vs JSON", "est.") — show as a muted note, not NaN%.
+        // Non-numeric delta ("vs JSON", "est.") - show as a muted note, not NaN%.
         val.append(" ", el("span", { class: "nova-metric-delta", style: "color:var(--text-3)" },
           String(d.delta)));
       }

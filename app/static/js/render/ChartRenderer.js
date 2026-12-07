@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ChartRenderer — data visualizations via Chart.js (lazy-loaded CDN).
+   ChartRenderer - data visualizations via Chart.js (lazy-loaded CDN).
 
    Supports: bar, line, pie, donut, area, scatter.
    - Selects chart type from data structure when not explicit.
    - Titles, labels, legends, tooltips, responsive resizing.
    - Fallback table if chart rendering fails or Chart.js is unavailable.
-   - Never invents missing data — renders exactly what is supplied.
+   - Never invents missing data - renders exactly what is supplied.
    ========================================================================== */
 (function () {
   "use strict";

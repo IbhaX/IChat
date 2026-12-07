@@ -1,4 +1,4 @@
-"""/admin management API — provider + key CRUD, key testing, stats."""
+"""/admin management API - provider + key CRUD, key testing, stats."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ from app.schemas import (
 from app.services.keys import add_key
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
-# Read-only dashboard data — any signed-in user (admin token, gateway key,
+# Read-only dashboard data - any signed-in user (admin token, gateway key,
 # or open mode too). Writes and settings stay on `router` behind require_admin.
 user_router = APIRouter(
     prefix="/admin", dependencies=[Depends(require_user_or_admin)])
@@ -72,7 +72,7 @@ async def _provider(session: AsyncSession, name: str) -> Provider:
 
 
 def _utc(dt: datetime | None) -> datetime | None:
-    """DB timestamps are stored naive-UTC — attach the zone so serialized
+    """DB timestamps are stored naive-UTC - attach the zone so serialized
     ISO strings carry an offset. A bare ``2026-11-23 08:00:00`` is parsed
     as *local* time by browsers, which mis-compares cooldowns and shifts
     every displayed timestamp by the client's UTC offset."""
@@ -435,23 +435,46 @@ async def _ping_key(gateway: Gateway, k: ApiKey, adapters: dict) -> dict:
     }
 
     def fail(error: str, **kw) -> dict:
-        return {**base, "ok": False, "error": error[:300],
-                "status_code": kw.get("status_code"), "latency_ms": kw.get("latency_ms"),
-                "model_used": kw.get("model_used")}
+        return {**base, "ok": False, "skipped": bool(kw.get("skipped", False)),
+                "error": error[:500], "status_code": kw.get("status_code"),
+                "latency_ms": kw.get("latency_ms"), "model_used": kw.get("model_used")}
 
     if provider is None:
         return fail("provider missing")
+    if not k.enabled:
+        return fail("key is disabled", skipped=True)
+    if not provider.enabled:
+        return fail("provider is disabled", skipped=True)
     model = (provider.default_models or [None])[0]
     if model is None:
-        return fail("provider has no default model to test")
+        return fail("no test model configured; refresh the provider model list", skipped=True)
     try:
         raw_key = decrypt_key(k.encrypted_key)
     except ValueError:
-        return fail("cannot decrypt — ENCRYPTION_KEY changed; re-enter the key")
+        return fail("cannot decrypt - ENCRYPTION_KEY changed; re-enter the key")
     adapter = adapters.get(provider.id)
     if adapter is None:
         adapter = build_adapter(provider)
         adapters[provider.id] = adapter
+    # AI Horde is a volunteer queue: a chat-completion probe can wait for a
+    # worker for minutes. Validate its live OpenAI-compatible model catalogue
+    # instead; this is a provider-availability check, not a generation test.
+    if provider.adapter == "ai_horde":
+        t0 = time.monotonic()
+        try:
+            models = await asyncio.wait_for(
+                adapter.list_models(gateway.client, raw_key), timeout=12
+            )
+            if not models:
+                return fail("AI Horde model catalogue is unavailable", status_code=503,
+                            latency_ms=(time.monotonic() - t0) * 1000)
+            return {**base, "ok": True, "status_code": 200,
+                    "latency_ms": (time.monotonic() - t0) * 1000,
+                    "model_used": f"catalogue reachable · {len(models)} models"}
+        except Exception as e:
+            return fail("AI Horde catalogue check failed: " + str(e),
+                        status_code=getattr(e, "status_code", None),
+                        latency_ms=(time.monotonic() - t0) * 1000)
     t0 = time.monotonic()
     try:
         await asyncio.wait_for(
@@ -459,15 +482,25 @@ async def _ping_key(gateway: Gateway, k: ApiKey, adapters: dict) -> dict:
                 gateway.client, raw_key,
                 {"model": model,
                  "messages": [{"role": "user", "content": "hi"}],
-                 "max_tokens": 1, "stream": False},
+                 "max_tokens": 16 if provider.name == "ai-horde" else 2,
+                 "stream": False},
             ),
-            timeout=30,
+            timeout=45 if provider.name == "nvidia" else 30,
         )
     except asyncio.TimeoutError:
         return fail("timed out after 30s", latency_ms=(time.monotonic() - t0) * 1000,
                     model_used=model)
     except Exception as e:
-        return fail(str(e), status_code=getattr(e, "status_code", None),
+        status = getattr(e, "status_code", None)
+        message = str(e)
+        if status == 401:
+            if provider.name == "gemini":
+                message = "Google rejected this API key (401). Generate a valid Gemini API key in Google AI Studio and replace this stored key."
+            elif provider.name == "openrouter":
+                message = "OpenRouter rejected this account/key (401: User not found). Verify the key belongs to an active OpenRouter account, then replace it."
+            else:
+                message = f"{provider.display_name} rejected this API key (401). Verify the key and replace it if needed."
+        return fail(message, status_code=status,
                     latency_ms=(time.monotonic() - t0) * 1000, model_used=model)
     return {**base, "ok": True, "status_code": 200,
             "latency_ms": (time.monotonic() - t0) * 1000, "model_used": model}
@@ -509,7 +542,8 @@ async def test_all_keys(
     return KeyBulkTestResult(
         tested=len(items),
         ok=sum(1 for i in items if i.ok),
-        failed=sum(1 for i in items if not i.ok),
+        failed=sum(1 for i in items if not i.ok and not i.skipped),
+        skipped=sum(1 for i in items if i.skipped),
         results=items,
     )
 
@@ -546,7 +580,8 @@ async def test_raw_keys(
                         gateway.client, raw_key,
                         {"model": model,
                          "messages": [{"role": "user", "content": "hi"}],
-                         "max_tokens": 1, "stream": False},
+                         "max_tokens": 16 if provider.name == "ai-horde" else 2,
+                         "stream": False},
                     ),
                     timeout=30,
                 )
@@ -678,7 +713,7 @@ async def create_memory(
     content = (body.get("content") or "").strip()
     if not content:
         raise HTTPException(400, "content required")
-    # owner_id comes from verified auth only — an "owner_id"/"user_id"
+    # owner_id comes from verified auth only - an "owner_id"/"user_id"
     # key in the request body is ignored, never trusted.
     m = Memory(content=content, source=body.get("source", "user"),
                owner_id=_memory_owner_id(user))
@@ -695,7 +730,7 @@ async def delete_memory(
     from app.models import Memory
 
     # id + owner in the same predicate: a memory owned by another user
-    # resolves to 404 — no existence leak, no cross-tenant delete.
+    # resolves to 404 - no existence leak, no cross-tenant delete.
     m = (
         await session.execute(
             select(Memory).where(
@@ -715,14 +750,14 @@ async def memory_graph(user: User | None = Depends(require_user_or_admin)) -> di
     Read-only, user-level (same as /admin/stats): returns the *caller's*
     stored memories plus conversation chains and labeled vector-similarity
     edges. The Astra scan is filtered by tenant inside the query and the
-    result cache is keyed per-tenant. The scan + matmul is synchronous —
+    result cache is keyed per-tenant. The scan + matmul is synchronous -
     run it off the event loop."""
     import asyncio
 
     from app.services import astra_memory
     from app.services import memory_graph as mg
 
-    # Plan gate: plus+. user=None means ADMIN_TOKEN or no-auth local mode —
+    # Plan gate: plus+. user=None means ADMIN_TOKEN or no-auth local mode -
     # both fully entitled. Signed-in users are checked against their tier.
     if user is not None and not entitled(user, "memory_explorer"):
         from app.services import entitlements
@@ -859,7 +894,7 @@ async def recent_requests(
 # ---------- user management ----------
 
 class UserUpdateIn(BaseModel):
-    """Admin user-management payload — plan and/or access toggle."""
+    """Admin user-management payload - plan and/or access toggle."""
     plan: str | None = None
     disabled: bool | None = None
 
@@ -877,7 +912,7 @@ def _user_out(u: User) -> dict[str, Any]:
 @user_router.get("/users")
 async def list_users(
         session: AsyncSession = Depends(get_session)) -> list[dict[str, Any]]:
-    """Every registered account — the dashboard's user-management table."""
+    """Every registered account - the dashboard's user-management table."""
     rows = (await session.execute(
         select(User).order_by(User.id))).scalars().all()
     return [_user_out(u) for u in rows]
@@ -891,7 +926,7 @@ async def update_user(
     """Upgrade/downgrade a user's plan or toggle their access.
 
     Admin-only (router dependency). A plan change takes effect on the
-    user's next request — entitlements read ``user.plan`` live."""
+    user's next request - entitlements read ``user.plan`` live."""
     from app.services import payments
     u = await session.get(User, uid)
     if u is None:
@@ -915,7 +950,7 @@ async def update_user(
 async def delete_user(
         uid: int, request: Request, mode: str = "soft",
         session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
-    """Delete a user — ``mode=soft`` (default) disables the account, marks
+    """Delete a user - ``mode=soft`` (default) disables the account, marks
     it deleted and revokes every session token (recoverable via PATCH
     ``disabled:false``); ``mode=hard`` removes the row permanently.
     Tokens cascade-delete; owned resources are left with NULL owners."""

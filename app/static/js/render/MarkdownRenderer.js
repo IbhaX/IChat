@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MarkdownRenderer — ChatGPT-style markdown rendering.
+   MarkdownRenderer - ChatGPT-style markdown rendering.
 
    - Uses marked + DOMPurify + highlight.js when CDNs are loaded.
    - Robust custom fallback (no external deps) so content always renders.
    - Renders inline + display math via KaTeX when available.
-   - upgrade(root): post-processes a rendered DOM subtree — converts bare
+   - upgrade(root): post-processes a rendered DOM subtree - converts bare
      <pre><code> blocks into full CodeRenderer blocks, bare <table> elements
      into interactive TableRenderer tables, and decodes legacy fenced langs
      (table/cards/carousel/json/markdown) into structured components.
@@ -124,7 +124,7 @@
   function render(text) {
     if (text == null) return "";
     if (typeof text !== "string") text = String(text);
-    // Join table rows the model wrapped across lines before any parsing —
+    // Join table rows the model wrapped across lines before any parsing -
     // otherwise neither marked nor the fallback can see them as tables.
     text = normalizeTableRows(text);
     const { text: stashed, math } = renderMath(text);
@@ -150,7 +150,7 @@
   function specialFence(lang, code) {
     const L = (lang || "").toLowerCase();
     const txt = code.trim();
-    // No language tag: guess from content — markdown table -> TableRenderer,
+    // No language tag: guess from content - markdown table -> TableRenderer,
     // JSON object/array -> JsonViewer. Otherwise it's a normal code block.
     if (!L) {
       if (parseMdTable(txt)) return Nova.TableRenderer.render(parseMdTable(txt));
@@ -199,7 +199,7 @@
       }
     }
     if (L === "markdown" || L === "md") {
-      // The model fenced a whole markdown document — render it as markdown
+      // The model fenced a whole markdown document - render it as markdown
       // rather than as a code block (common LLM quirk).
       const wrap = Nova.el("div", { class: "nova-prose" });
       wrap.innerHTML = render(txt);

@@ -1,19 +1,19 @@
-/* NovaMotion — shared GSAP motion layer for every app page.
+/* NovaMotion - shared GSAP motion layer for every app page.
    Load AFTER gsap.min.js. All helpers no-op when GSAP is missing or
    prefers-reduced-motion is set, so calls are always safe to make.
 
    Presets keep one motion language: durations, easings, staggers.
    Usage:
-     NovaMotion.enter(el)                      — one-shot entrance
-     NovaMotion.stagger(els)                   — staggered entrance
-     NovaMotion.watch(host, selector, opts)    — animate nodes as appended
-     NovaMotion.menu(el, open)                 — dropdown open/close
-     NovaMotion.dialog(el)                     — modal entrance
-     NovaMotion.press(scope)                   — button press feedback (once)
-     NovaMotion.lift(el)                       — hover lift (fine pointers)
-     NovaMotion.count(el, to)                  — animated number
-     NovaMotion.pageIn(el)                     — page/shell entrance
-     NovaMotion.veil(el, open)                 — overlay fade + panel pop
+     NovaMotion.enter(el)                      - one-shot entrance
+     NovaMotion.stagger(els)                   - staggered entrance
+     NovaMotion.watch(host, selector, opts)    - animate nodes as appended
+     NovaMotion.menu(el, open)                 - dropdown open/close
+     NovaMotion.dialog(el)                     - modal entrance
+     NovaMotion.press(scope)                   - button press feedback (once)
+     NovaMotion.lift(el)                       - hover lift (fine pointers)
+     NovaMotion.count(el, to)                  - animated number
+     NovaMotion.pageIn(el)                     - page/shell entrance
+     NovaMotion.veil(el, open)                 - overlay fade + panel pop
 */
 (function () {
   'use strict';
@@ -21,9 +21,9 @@
   var rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   var fineQuery = window.matchMedia('(pointer: fine)');
 
-  /* Duration scale — snappy for micro-interactions, generous for scenes. */
+  /* Duration scale - snappy for micro-interactions, generous for scenes. */
   var D = { tick: .12, fast: .2, med: .35, slow: .55, page: .7 };
-  /* Easing scale — soft-out for entrances, expo for emphasis, no bounce spam. */
+  /* Easing scale - soft-out for entrances, expo for emphasis, no bounce spam. */
   var E = {
     out: 'power3.out',
     soft: 'power2.out',
@@ -83,7 +83,7 @@
   /* Watch a container: every appended node matching selector gets an
      entrance once. `filter` can veto nodes (e.g. hydration replays).
      Returns a disconnect function. Streaming edits inside existing
-     nodes do NOT retrigger — only childList additions do. */
+     nodes do NOT retrigger - only childList additions do. */
   function watch(host, selector, opts) {
     if (!ok() || !host || typeof MutationObserver === 'undefined') {
       return function () {};
@@ -105,7 +105,7 @@
         });
       });
       if (!fresh.length) return;
-      /* Cap batch work — long hydration lists only animate the tail. */
+      /* Cap batch work - long hydration lists only animate the tail. */
       var animate = o.max && fresh.length > o.max ? fresh.slice(-o.max) : fresh;
       if (o.onEach) animate.forEach(function (n) { o.onEach(n); });
       if (o.batch && animate.length > 1) stagger(animate, o);
@@ -156,7 +156,7 @@
     }
   }
 
-  /* Delegated press feedback — attach once to a scope (default body):
+  /* Delegated press feedback - attach once to a scope (default body):
      any matching button/pressable squashes slightly on pointerdown.
      Selector is deliberately narrow: explicit .ui-btn / .lp-btn / role=button. */
   var pressed = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
@@ -183,7 +183,7 @@
     }, true);
   }
 
-  /** Hover lift for cards — desktop pointers only, subtle by design. */
+  /** Hover lift for cards - desktop pointers only, subtle by design. */
   function lift(el, opts) {
     if (!ok() || !fine() || !el || (pressed && pressed.has(el))) return;
     if (pressed) pressed.add(el);
@@ -204,7 +204,7 @@
       .forEach(function (el) { lift(el, opts); });
   }
 
-  /** Animated number counter — used for dashboard stats. */
+  /** Animated number counter - used for dashboard stats. */
   function count(el, to, opts) {
     if (!el) return;
     if (!ok()) { el.textContent = String(to); return; }
@@ -239,7 +239,7 @@
   }
 
   /* Typing-indicator dots: keeps the DOM the app already emits
-     (.typing > i×3) but replaces CSS steps with a GSAP loop — smoother. */
+     (.typing > i×3) but replaces CSS steps with a GSAP loop - smoother. */
   var typingSeen = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   function typing(row) {
     var dots = row && row.querySelectorAll ? row.querySelectorAll('.typing i, .nova-typing i') : [];
@@ -255,7 +255,7 @@
       ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .12 });
   }
 
-  /** Shake — error/denied feedback on an element. */
+  /** Shake - error/denied feedback on an element. */
   function shake(el) {
     if (!ok() || !el) return;
     gsap().fromTo(el, { x: 0 },
@@ -263,7 +263,7 @@
         keyframes: [{ x: -7 }, { x: 6 }, { x: -4 }, { x: 3 }, { x: 0 }] });
   }
 
-  /** Attention pulse — e.g. live-status dot while a run streams. */
+  /** Attention pulse - e.g. live-status dot while a run streams. */
   function pulse(el, opts) {
     if (!ok() || !el) return null;
     var o = opts || {};
@@ -274,7 +274,7 @@
   }
 
   /** Flip-helper: animate element between two layout states safely.
-      Uses GSAP core only (no Flip plugin) — measures + inverts delta. */
+      Uses GSAP core only (no Flip plugin) - measures + inverts delta. */
   function flipTo(el, mutate, opts) {
     if (!ok() || !el) { if (mutate) mutate(); return; }
     var first = el.getBoundingClientRect();
@@ -292,7 +292,7 @@
   }
 
   /* Auto-init: press feedback for .ui-btn/.lp-btn everywhere, no per-page
-     wiring needed. Safe double-call — press() dedupes via WeakSet. */
+     wiring needed. Safe double-call - press() dedupes via WeakSet. */
   function auto() { press(document); }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', auto);

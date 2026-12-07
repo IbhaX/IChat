@@ -206,7 +206,7 @@ def test_greeting_autoplay_on_empty_scene(session_factory):
             s.add(room)
             await s.commit()
             rid = room.id
-        gw = _FakeGW()  # no scripted replies — greeting must not call the model
+        gw = _FakeGW()  # no scripted replies - greeting must not call the model
         frames = await _collect(roleplay.turn_stream(
             gw, session_factory, rid, kind="talk", text="hello"))
         end = next(f for f in frames if f["event"] == "char_end")

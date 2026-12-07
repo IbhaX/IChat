@@ -27,7 +27,7 @@ def test_small_talk_detected(text: str) -> None:
 @pytest.mark.parametrize("text", [
     "hi, compare python and go for backend services",
     "what is SQLite WAL mode?",
-    "thanks — now give me a table of the top 5 GPUs",
+    "thanks - now give me a table of the top 5 GPUs",
     "explain how streaming works",
     "hello can you research the latest LLM benchmarks",
     "",

@@ -2,7 +2,7 @@
 
 The route used to flush a usage row on the request session (taking
 SQLite's single write lock) and then hand generation to a *second*,
-job-owned session. The request session stayed open — lock held — for the
+job-owned session. The request session stayed open - lock held - for the
 whole stream, so the first gateway write on the job session (sticky route,
 key stats) failed with ``database is locked`` and the user got no answer.
 """

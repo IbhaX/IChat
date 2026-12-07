@@ -1,4 +1,4 @@
-"""/v1/person — person card lookup for the chat UI."""
+"""/v1/person - person card lookup for the chat UI."""
 
 from __future__ import annotations
 

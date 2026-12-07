@@ -1,4 +1,4 @@
-"""Worlds layer — catalogue, entry, world state, choices, blueprint."""
+"""Worlds layer - catalogue, entry, world state, choices, blueprint."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def test_world_patch_merges_not_replaces():
     with TestClient(app) as c:
         room = c.post("/v1/roleplay/worlds/last-human/enter", json={}).json()
         rid = room["id"]
-        # patch only location — events/rules must survive
+        # patch only location - events/rules must survive
         r = c.patch(f"/v1/roleplay/rooms/{rid}",
                     json={"world": {"location": "The Underdeck"}})
         assert r.status_code == 200
@@ -134,3 +134,29 @@ def test_relationship_add_via_world_patch():
         r = c.patch(f"/v1/roleplay/rooms/{rid}",
                     json={"world": {"relationships": "bogus"}})
         assert r.json()["world"]["relationships"] == [rel]
+
+
+def test_existing_blank_world_character_is_hydrated_without_overwriting_custom_fields():
+    import asyncio
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from app.models import Base, Character
+    from app.services.worlds import _ensure_characters, get_template
+
+    async def go():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        factory = async_sessionmaker(engine, expire_on_commit=False)
+        async with factory() as session:
+            row = Character(name="ORACLE-7", description="My custom description")
+            session.add(row); await session.commit()
+            seed = get_template("last-human")["characters"]
+            ids = await _ensure_characters(session, seed, None)
+            await session.commit()
+            refreshed = await session.get(Character, row.id)
+            assert ids[0] == row.id
+            assert refreshed.description == "My custom description"
+            assert refreshed.personality and refreshed.speaking_style
+            assert refreshed.tagline and refreshed.background
+        await engine.dispose()
+    asyncio.run(go())

@@ -1,4 +1,4 @@
-"""Razorpay checkout — order creation + signature verification contracts."""
+"""Razorpay checkout - order creation + signature verification contracts."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from app.services import payments
 
 
 class _FakeOrderClient:
-    """Stand-in for razorpay.Client — records the payload, returns an order."""
+    """Stand-in for razorpay.Client - records the payload, returns an order."""
 
     last_payload: dict[str, Any] = {}
     fail: Exception | None = None
@@ -326,8 +326,8 @@ def test_entitlements_endpoint():
 def test_verify_subscription_grants_plan_to_signed_in_user(monkeypatch):
     """Regression: verified sub payment must persist the tier on the user.
 
-    Covers the full grant path — signature check, Razorpay notes fetch,
-    session-factory write — which previously 500'd on a bare
+    Covers the full grant path - signature check, Razorpay notes fetch,
+    session-factory write - which previously 500'd on a bare
     sessionmaker used as an async context manager."""
     import asyncio
 

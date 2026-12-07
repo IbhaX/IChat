@@ -2,7 +2,7 @@
 
 Every pydantic-ai agent call flows through ``gateway.chat`` /
 ``gateway.chat_stream``, so provider routing, key rotation, cooldowns and
-the auto-failover policy stay in exactly one place — the adapter gets all
+the auto-failover policy stay in exactly one place - the adapter gets all
 of it for free.
 """
 
@@ -183,7 +183,7 @@ class GatewayStreamedResponse(StreamedResponse):
     async def _get_event_iterator(
         self,
     ) -> AsyncIterator[ModelResponseStreamEvent]:
-        # Deltas must flow through ``_parts_manager`` — it registers
+        # Deltas must flow through ``_parts_manager`` - it registers
         # parts and returns the PartStart/PartDelta events to yield.
         # pydantic-ai's stream wrapper emits the closing PartEndEvent
         # for still-open parts itself.
@@ -259,7 +259,7 @@ class GatewayChatModel(Model):
                   "presence_penalty", "frequency_penalty"):
             if model_settings is None:
                 continue
-            # ModelSettings is a TypedDict — it arrives as a plain dict at
+            # ModelSettings is a TypedDict - it arrives as a plain dict at
             # runtime, so getattr() would silently drop every setting.
             v = (model_settings.get(k)
                  if isinstance(model_settings, Mapping)
@@ -308,7 +308,7 @@ class GatewayChatModel(Model):
                 if self._emit:
                     self._emit({"event": "note",
                                 "text": f"{model} wrote the tool call as text "
-                                        "— running it"})
+                                        "- running it"})
         for tc in tool_calls:
             fn = tc.get("function") or {}
             if fn.get("name"):

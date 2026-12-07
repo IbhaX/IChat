@@ -1,8 +1,8 @@
-"""Skill registry — reusable capability modules agents can attach.
+"""Skill registry - reusable capability modules agents can attach.
 
 A skill is a named, versioned bundle of instructions (and any tools it
 requires) that can be grafted onto any agent's system prompt. Agents own
-*reasoning and role*; skills own *reusable method* — search strategy,
+*reasoning and role*; skills own *reusable method* - search strategy,
 verification checklists, report formats. Skills are not tied to a single
 agent and are discovered through this registry.
 """
@@ -35,7 +35,7 @@ SKILLS: tuple[SkillDef, ...] = (
         instructions=(
             "## SKILL: Web research\n"
             "- Decompose the need into 2-4 distinct short queries; never repeat a phrasing.\n"
-            "- Open (fetch) the top result pages — snippets are leads, not evidence.\n"
+            "- Open (fetch) the top result pages - snippets are leads, not evidence.\n"
             "- Prefer primary/official sources; record title + URL for everything used.\n"
             "- Stop when the question is answered or after the tool budget; report what was not found."
         ),
@@ -50,7 +50,7 @@ SKILLS: tuple[SkillDef, ...] = (
             "## SKILL: Verification\n"
             "- Every factual claim needs a source; grade each source (primary/secondary/tertiary).\n"
             "- Cross-check the load-bearing claims against a second independent source.\n"
-            "- Mark claims as verified / partially verified / unverified — never blur them.\n"
+            "- Mark claims as verified / partially verified / unverified - never blur them.\n"
             "- Present contradictions with the strongest case each side has."
         ),
     ),
@@ -87,7 +87,7 @@ SKILLS: tuple[SkillDef, ...] = (
         domains=("engineering",),
         instructions=(
             "## SKILL: Architecture review\n"
-            "- Evaluate against stated scale, team, and ops constraints — not abstract best practices.\n"
+            "- Evaluate against stated scale, team, and ops constraints - not abstract best practices.\n"
             "- Name the failure mode each component introduces.\n"
             "- Data flow, consistency boundaries, and blast radius before diagrams.\n"
             "- Prefer fewer moving parts; justify each one."
@@ -113,7 +113,7 @@ SKILLS: tuple[SkillDef, ...] = (
         domains=("data", "engineering"),
         instructions=(
             "## SKILL: SQL tuning\n"
-            "- Check NULL semantics (joins, NOT IN, aggregates) — they change results silently.\n"
+            "- Check NULL semantics (joins, NOT IN, aggregates) - they change results silently.\n"
             "- Prefer set operations over row-by-row constructs.\n"
             "- Consider index usage for WHERE/JOIN columns on large tables.\n"
             "- Verify the query shape against the expected result, not just that it runs."
@@ -127,7 +127,7 @@ SKILLS: tuple[SkillDef, ...] = (
         instructions=(
             "## SKILL: Security review\n"
             "- Check: injection, auth/authz gaps, SSRF, secrets handling, input validation, dependency risk.\n"
-            "- Rate severity by exploitability x blast radius — not by category.\n"
+            "- Rate severity by exploitability x blast radius - not by category.\n"
             "- Give concrete minimal fixes; note what could not be assessed.\n"
             "- Flag missing controls (rate limits, audit logs) as findings too."
         ),
@@ -149,7 +149,7 @@ SKILLS: tuple[SkillDef, ...] = (
 
 _BY_NAME: dict[str, SkillDef] = {s.name: s for s in SKILLS}
 _DYNAMIC: dict[str, SkillDef] = {}
-# Packaged third-party skills (anthropics/skills bundle) — resolved after
+# Packaged third-party skills (anthropics/skills bundle) - resolved after
 # user-defined dynamics, before built-ins.
 _PACKAGED: dict[str, SkillDef] = {}
 
@@ -158,7 +158,7 @@ def load_packaged_skills() -> int:
     """Register the bundled anthropics/skills catalog into ``_PACKAGED``.
 
     Idempotent. ``requires_tools`` entries are validated against the tool
-    registry — unknown names are dropped rather than dangling."""
+    registry - unknown names are dropped rather than dangling."""
     import json
     from pathlib import Path
 
@@ -173,12 +173,12 @@ def load_packaged_skills() -> int:
         res = s.get("resources")
         res_dir = data_dir / res if res else None
         if res_dir and res_dir.is_dir():
-            # The SKILL.md assumes Claude-Code file access — remap it to
+            # The SKILL.md assumes Claude-Code file access - remap it to
             # this app's python_exec surface so scripts actually run.
             instructions += (
                 "\n\n## SKILL RESOURCES (this app)\n"
-                f"This skill's bundled files — helper scripts, templates, "
-                f"and reference docs — are on disk at:\n  {res_dir}\n"
+                f"This skill's bundled files - helper scripts, templates, "
+                f"and reference docs - are on disk at:\n  {res_dir}\n"
                 "- To run a bundled script, call the `python_exec` tool "
                 "with code such as:\n"
                 "  `import subprocess, sys; subprocess.run("
@@ -253,7 +253,7 @@ def attach_instructions(
 ) -> str:
     """Append skill instruction blocks to a system prompt.
 
-    Skills are additive and domain-agnostic at this layer — the caller
+    Skills are additive and domain-agnostic at this layer - the caller
     decides compatibility (the expert registry already declares it).
     """
     blocks = [

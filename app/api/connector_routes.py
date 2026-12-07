@@ -1,8 +1,8 @@
-"""Connectors API — per-user external-service credentials.
+"""Connectors API - per-user external-service credentials.
 
 Connectors are strictly user-scoped: each signed-in account stores its own
 tokens (Fernet-encrypted at rest) and connector tools resolve the calling
-user's config at run time. Raw secret values never leave the server — list
+user's config at run time. Raw secret values never leave the server - list
 responses carry field hints (…1234) only.
 """
 
@@ -23,7 +23,7 @@ def _user_or_401(user: User | None) -> User:
     if user is None:
         raise HTTPException(
             status_code=401,
-            detail={"error": {"message": "Sign in to manage connectors — "
+            detail={"error": {"message": "Sign in to manage connectors - "
                               "credentials are per-account, not shared.",
                               "type": "authentication_required"}})
     return user
@@ -65,7 +65,7 @@ async def test_connector(
     if cfg is None:
         raise HTTPException(
             status_code=404,
-            detail=f"connect {service} first — no credentials stored")
+            detail=f"connect {service} first - no credentials stored")
     try:
         msg = await connectors.probe(service, cfg)
     except Exception as exc:

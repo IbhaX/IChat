@@ -25,7 +25,7 @@ from app.services.keys import add_key
 log = logging.getLogger("nova.ollama")
 
 OLLAMA_PROVIDER_NAME = "ollama"
-# Deterministic sentinel — never sent upstream, only satisfies key rotation.
+# Deterministic sentinel - never sent upstream, only satisfies key rotation.
 PLACEHOLDER_KEY = "ollama-local"
 PROBE_TIMEOUT_S = 1.5
 

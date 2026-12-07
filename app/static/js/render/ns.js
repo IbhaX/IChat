@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nova Render Engine — namespace, shared helpers, sanitization.
+   Nova Render Engine - namespace, shared helpers, sanitization.
    Vanilla-JS modular rendering system (no build step). Each renderer is an
    IIFE that registers itself with the ComponentRegistry. Loaded via plain
    <script> tags before chat.js.
@@ -272,7 +272,7 @@
     return { columns: head, rows: body };
   }
 
-  // Theme token helper — reads current theme from <html data-theme>.
+  // Theme token helper - reads current theme from <html data-theme>.
   function theme() {
     return (
       document.documentElement.dataset.theme ||

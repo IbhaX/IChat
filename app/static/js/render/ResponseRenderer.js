@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ResponseRenderer — main entry point for rendering an AI response.
+   ResponseRenderer - main entry point for rendering an AI response.
 
    Takes a classification plan (from ResponseClassifier) and a host element,
    then renders the appropriate components via the ComponentRegistry. Also
@@ -16,7 +16,7 @@
   const { el, esc } = Nova;
 
   /* Protocol shape is {type, data:{...}}, but models frequently emit the
-     fields flat ({type, title, message}). Accept both — dropping a valid
+     fields flat ({type, title, message}). Accept both - dropping a valid
      component because of nesting renders an empty slot. */
   function componentData(comp) {
     if (comp.data && typeof comp.data === "object") return comp.data;
@@ -30,11 +30,11 @@
     const fn = Nova.ComponentRegistry.getComponent(comp.type);
     const slot = el("div", { class: "nova-comp-slot" });
     if (!fn) {
-      // Unknown component type: never lose the content — render it as a
+      // Unknown component type: never lose the content - render it as a
       // readable generic card instead of an error note.
       const data = comp.data;
       // Models invent list-like types ("bullet_list", "steps", ...) with an
-      // `items` array — render those as a real list instead of raw JSON.
+      // `items` array - render those as a real list instead of raw JSON.
       if (data && typeof data === "object" && Array.isArray(data.items)) {
         const listFn = Nova.ComponentRegistry.getComponent("list");
         if (listFn) {
@@ -134,7 +134,7 @@
     const env = plan.envelope;
     // Prose content (envelope.content or surrounding prose). When the
     // envelope carries no components, segment the content so markdown
-    // tables/code/lists still become native components in order — prose
+    // tables/code/lists still become native components in order - prose
     // stays prose, nothing is duplicated or inferred.
     const prose = plan.prose != null ? plan.prose : env.content || "";
     const comps = env.components || [];
@@ -224,7 +224,7 @@
     opts = opts || {};
     host.innerHTML = "";
     host.classList.add("nova-response");
-    // Accept both chat-shaped ({text}) and API-shaped ({content}) messages —
+    // Accept both chat-shaped ({text}) and API-shaped ({content}) messages -
     // a caller passing {content} used to render an empty pane with only the
     // actions bar, which is exactly what the research page did.
     const text = message.text ?? message.content ?? "";

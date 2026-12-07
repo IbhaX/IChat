@@ -1,4 +1,4 @@
-"""Evidence store — the backbone of Nova v2 research (spec §5.3, §7.3).
+"""Evidence store - the backbone of Nova v2 research (spec §5.3, §7.3).
 
 Sources, quote-level evidence, claims and claim–evidence links live in
 SQLite alongside the rest of the app. Evidence embeddings are pushed to an
@@ -8,7 +8,7 @@ no local embedding model.
 Invariants enforced here, not in prompts:
 
 * ``add_evidence`` only accepts a ``quote`` that appears verbatim (after
-  whitespace normalization) in the source's extracted text — workers cannot
+  whitespace normalization) in the source's extracted text - workers cannot
   fabricate citations.
 * ``add_claim`` rejects non-atomic / empty text.
 * Every row is scoped to ``run_id`` where applicable, so deleting a run
@@ -51,7 +51,7 @@ _TRACKING_PARAMS = {
 }
 
 VECTORIZE_SERVICE = {"provider": "nvidia", "modelName": "NV-Embed-QA"}
-# NV-Embed-QA hard-rejects inputs over 512 tokens — ~2.8 chars/token
+# NV-Embed-QA hard-rejects inputs over 512 tokens - ~2.8 chars/token
 # worst case, so keep payloads comfortably under ~1430 chars.
 VECTORIZE_MAX_CHARS = 1200
 
@@ -152,7 +152,7 @@ def ensure_vector_collection() -> None:
 async def _run_tenant(session: AsyncSession, run_id: str) -> str:
     """Tenant key for a research run's evidence: ``u<owner_id>`` from the
     owning ``ResearchRunV2`` row, ``"anon"`` when the run has no owner.
-    An unknown run id resolves to ``anon`` — evidence can only be written
+    An unknown run id resolves to ``anon`` - evidence can only be written
     for runs that exist, and anon runs only match anon docs, so an
     unresolvable run id can never borrow another user's namespace."""
     from app.models import ResearchRunV2
@@ -192,7 +192,7 @@ def _index_evidence(
 
 def delete_run_vectors(run_id: str, user_id: Optional[str] = None) -> None:
     """Delete a run's vector docs. When ``user_id`` is provided the tenant
-    filter is included — belt-and-braces over the already-unique run id."""
+    filter is included - belt-and-braces over the already-unique run id."""
     col = _vector_collection()
     if col is None:
         return
@@ -273,7 +273,7 @@ async def add_evidence(
 ) -> Evidence:
     """Persist one evidence row. The quote must appear verbatim (after
     whitespace normalization) in the source's extracted text, else
-    ``EvidenceRejected`` is raised — the runtime, not the prompt, enforces
+    ``EvidenceRejected`` is raised - the runtime, not the prompt, enforces
     citation integrity (spec §7.3)."""
     source = await session.get(Source, ev_in.source_id)
     if source is None:
@@ -318,7 +318,7 @@ async def add_evidence(
     session.add(ev)
     await session.flush()
     tenant = await _run_tenant(session, run_id)
-    # astrapy insert is synchronous — index off the event loop.
+    # astrapy insert is synchronous - index off the event loop.
     await asyncio.to_thread(
         _index_evidence, ev, domain=source.domain, quote=quote,
         summary=ev.summary, tenant=tenant)
@@ -349,7 +349,7 @@ async def recall_evidence(
     SQLite LIKE fallback when Astra is unavailable.
 
     Tenant-scoped: the Astra filter carries both ``run_id`` and the run
-    owner's ``user_id``, resolved from the ResearchRunV2 row — evidence
+    owner's ``user_id``, resolved from the ResearchRunV2 row - evidence
     indexed before tenancy existed (no ``user_id`` field) simply stops
     matching until the migration stamps or quarantines it."""
     query = (query or "").strip()
@@ -359,7 +359,7 @@ async def recall_evidence(
     col = _vector_collection()
     if col is not None:
         try:
-            # astrapy is synchronous — keep the event loop free.
+            # astrapy is synchronous - keep the event loop free.
             docs = await asyncio.to_thread(
                 col.find,
                 filter={"run_id": run_id, "user_id": tenant},

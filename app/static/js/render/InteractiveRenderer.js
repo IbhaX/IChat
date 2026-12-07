@@ -1,5 +1,5 @@
 /* ==========================================================================
-   InteractiveRenderer — dynamic forms, instructions, comparison, math.
+   InteractiveRenderer - dynamic forms, instructions, comparison, math.
 
    Interactions are functional and connected to conversation state: when a
    user submits a form, a `nova:interactive` CustomEvent is dispatched on the
@@ -7,7 +7,7 @@
    to continue the conversation with updated context.
 
    Security: only allowlisted field types from validated schemas are rendered
-   — never arbitrary HTML/JS from the model.
+   - never arbitrary HTML/JS from the model.
    ========================================================================== */
 (function () {
   "use strict";

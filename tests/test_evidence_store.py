@@ -124,7 +124,7 @@ async def test_fetch_cache_ttl(session):
 
 
 async def test_recall_evidence_like_fallback(session):
-    """Astra is unconfigured in tests — recall falls back to LIKE search."""
+    """Astra is unconfigured in tests - recall falls back to LIKE search."""
     run = await _run(session)
     src = await es.register_source(session, url="https://example.com/f",
                                    content=PAGE)

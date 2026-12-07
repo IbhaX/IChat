@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ResponseClassifier — determines the render strategy for AI content.
+   ResponseClassifier - determines the render strategy for AI content.
 
    Strategy (priority order):
      1. Structured envelope: a ```nova-response fenced block containing JSON
@@ -8,7 +8,7 @@
         fences, math, lists, JSON, etc. and build a plan that mixes the
         MarkdownRenderer with specialized renderers.
 
-   The classifier NEVER executes model-supplied HTML/JS — it only produces
+   The classifier NEVER executes model-supplied HTML/JS - it only produces
    a *plan* (plain data) that the ResponseRenderer turns into DOM via the
    allowlisted ComponentRegistry.
    ========================================================================== */
@@ -26,7 +26,7 @@
   // Unterminated fence: model forgot the closing ``` (or stream was cut).
   // The tag tolerates model splits ("nova response", "nova\n-response").
   const FENCE_OPEN_RE = /```\s*nova[\s\-_]*response\s*\n([\s\S]*)$/;
-  // Some models wrap the envelope in a plain ```json fence — accept it
+  // Some models wrap the envelope in a plain ```json fence - accept it
   // when the inner JSON is a valid envelope (has response_type).
   const JSON_FENCE_RE = /```json\s*\n([\s\S]*?)\n```/;
   const JSON_FENCE_OPEN_RE = /```json\s*\n([\s\S]*)$/;
@@ -63,7 +63,7 @@
   }
 
   // ---------- content-analysis fallback ----------
-  // Lightweight structural probes — no keyword guessing as the primary
+  // Lightweight structural probes - no keyword guessing as the primary
   // signal; we look at actual markdown structure.
 
   function hasMarkdownTable(text) {
@@ -129,7 +129,7 @@
     const env = tryParseEnvelope(text);
     if (env) {
       const prose = stripEnvelope(text, env.match);
-      // Keep surrounding prose AND the envelope's own content — the prose
+      // Keep surrounding prose AND the envelope's own content - the prose
       // is usually an intro line, not a substitute for the body text.
       const content = env.envelope.content;
       const parts = [prose];
@@ -332,7 +332,7 @@
     if (typeof text !== "string") return null;
     const head = text.trimStart();
     // Reply opens with a partial fence ("``", "```nova-res"): too early to
-    // tell, but it is almost always the envelope — show the skeleton.
+    // tell, but it is almost always the envelope - show the skeleton.
     if (head && "```nova-response".startsWith(head)) {
       return { prose: "", envelope: null, closed: null, pending: true };
     }

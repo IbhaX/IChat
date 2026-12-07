@@ -27,7 +27,7 @@ _TIMEOUT = 8.0
 async def lookup_github(username: str) -> dict[str, Any] | None:
     """Return a GitHub profile payload for ``username`` or None.
 
-    None covers both "user not found" and "GitHub unreachable" — the
+    None covers both "user not found" and "GitHub unreachable" - the
     route renders the same empty state either way."""
     login = (username or "").strip().lstrip("@")
     if not login or len(login) > 39:

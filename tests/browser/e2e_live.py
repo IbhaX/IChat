@@ -1,4 +1,4 @@
-"""LIVE E2E subscription validation — visible Playwright run.
+"""LIVE E2E subscription validation - visible Playwright run.
 
 One headed browser walks every tier: real login, plan page, real Razorpay
 checkout, then a tour of gated surfaces after each activation. An on-screen
@@ -25,7 +25,7 @@ PW = "TestPass123!"
 def rec(name, ok, detail=""):
     RESULTS.append({"check": name, "ok": bool(ok), "detail": detail[:200]})
     print(("PASS " if ok else "FAIL ") + name
-          + (" — " + detail if detail else ""))
+          + (" - " + detail if detail else ""))
 
 
 def overlay(page, text, ok=None):
@@ -92,7 +92,7 @@ def type_into(f, sel, text):
 
 
 def api(page, method, path, body=None):
-    """In-page fetch with the session token — real backend, real auth."""
+    """In-page fetch with the session token - real backend, real auth."""
     return page.evaluate("""async ([m,p,b])=>{
       const t=localStorage.getItem('nova_user_token');
       const r=await fetch(p,{method:m,headers:{'X-User-Token':t,
@@ -197,7 +197,7 @@ def checkout(page, plan_label):
         if click_if(f, ["button:has-text('Yes, secure my card')"],
                     timeout=1200):
             continue
-        # OTP step — any 4-10 digit code passes in test mode
+        # OTP step - any 4-10 digit code passes in test mode
         otp_done = False
         for sel in ["input[name*='otp' i]", "input[placeholder*='OTP' i]",
                     "input[autocomplete='one-time-code']"]:
@@ -241,7 +241,7 @@ def checkout(page, plan_label):
                 continue
         except Exception:
             pass
-        # Saved-card / method list — pick Cards / a stored card
+        # Saved-card / method list - pick Cards / a stored card
         if click_if(f, ["text=Cards", "[data-method='card']"],
                     timeout=1200):
             continue
@@ -278,7 +278,7 @@ def tour_common_locks(page, plan):
         if page.locator("a[data-cap='library']").count():
             break
         time.sleep(0.5)
-    # The entitlements fetch resolves async — poll for the lock classes.
+    # The entitlements fetch resolves async - poll for the lock classes.
     lib_locked = mem_locked = False
     for _ in range(20):
         time.sleep(0.5)
@@ -399,7 +399,7 @@ def tour_ultra(page):
     step(page, "======= ULTRA TIER TOUR =======")
     ent = tour_common_locks(page, "ultra")
     caps = ent["capabilities"]
-    # uid 20 sits outside the early_access 25% rollout — expected exclusion.
+    # uid 20 sits outside the early_access 25% rollout - expected exclusion.
     expected = {c: (c != "early_access") for c in caps}
     rec("[ultra] caps", all(caps.get(c) == v for c, v in expected.items()),
         str(caps))

@@ -1,4 +1,4 @@
-/* Research Center — run deep research, stream stage events, browse history. */
+/* Research Center - run deep research, stream stage events, browse history. */
 (function(){
   const $=s=>document.querySelector(s);
   const MODEL_KEY='nova_research_model';
@@ -192,7 +192,7 @@
   const saveRun=()=>sessionStorage.setItem(RUN_KEY,JSON.stringify({runId,q:$('#q').value.trim()}));
   const clearRun=()=>sessionStorage.removeItem(RUN_KEY);
 
-  /* Ambient backdrop — GSAP-drifting nodes; runs faster while a run is live. */
+  /* Ambient backdrop - GSAP-drifting nodes; runs faster while a run is live. */
   let neuralTl=null;
   function paintNeural(live){
     const backdrop=$('#backdrop');if(backdrop)backdrop.classList.toggle('is-live',live);
@@ -234,7 +234,7 @@
   function endRunUI(){
     if(liveRun){try{liveRun.finish('done');}catch(_){}liveRun=null;}
     if(liveBook){
-      // finish only on a real completion — aborts/errors show "stopped".
+      // finish only on a real completion - aborts/errors show "stopped".
       try{
         if(currentMeta&&(currentMeta.run_id||currentMeta.event==='research_done'))
           liveBook.finish(currentMeta);
@@ -266,7 +266,7 @@
             const ev=JSON.parse(data);
             if(ev.nova){
               const e=ev.nova;
-              // Live textbook workspace events — handled before the
+              // Live textbook workspace events - handled before the
               // activity-log path so they never render twice.
               if(e.event==='document_plan'){
                 if(liveBook)liveBook.plan(e.sections||[]);
@@ -283,7 +283,7 @@
               }
               if(e.event==='research_answer')continue;
               // The run's closing meta frame carries run_id with no `event`
-              // key — capture it so the textbook/PDF actions light up.
+              // key - capture it so the textbook/PDF actions light up.
               if(e.run_id&&e.event===undefined){
                 currentMeta={...(currentMeta||{}),...e,
                   question:$('#q').value.trim(),model:$('#model').value,
@@ -294,7 +294,7 @@
               }
               addStage(e);
             }else if(ev.choices&&ev.choices[0]&&ev.choices[0].delta&&ev.choices[0].delta.content){
-              // OpenAI chunks ACCUMULATE — final answer is the full text.
+              // OpenAI chunks ACCUMULATE - final answer is the full text.
               accAnswer=(accAnswer||'')+ev.choices[0].delta.content;
               renderAnswer(accAnswer);
               loadRuns();
@@ -346,7 +346,7 @@
     beginRunUI();
     saveRun();
     try{
-      const modeHints={academic:' Focus on academic and peer-reviewed sources — prefer papers, journals, and .edu domains.',
+      const modeHints={academic:' Focus on academic and peer-reviewed sources - prefer papers, journals, and .edu domains.',
         technical:' Focus on official documentation, GitHub repositories, and technical specifications.',
         market:' Focus on market data, competitor analysis, pricing, and industry news.'};
       const msg=q+(modeHints[$('#mode').value]||'');

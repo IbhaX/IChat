@@ -1,4 +1,4 @@
-/* Skills page — built-in catalog + custom skill CRUD. */
+/* Skills page - built-in catalog + custom skill CRUD. */
 (function(){
   const $=s=>document.querySelector(s);
   let editId=null,customSkills=[],availTools=[];
@@ -31,7 +31,7 @@
       host.appendChild(lbl);
     });
     if(!availTools.length)
-      host.innerHTML='<span class="tx-3" style="font-size:var(--t-xs)">tool registry unavailable — type names below</span>';
+      host.innerHTML='<span class="tx-3" style="font-size:var(--t-xs)">tool registry unavailable - type names below</span>';
   }
 
   async function load(){

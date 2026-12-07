@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Visuals — additional dynamic visual components:
+   Visuals - additional dynamic visual components:
    timeline, stat_grid, callout, gauge, sparkline, keyvalue, badge, quote,
    diff, heatmap, tagcloud.
 
@@ -218,7 +218,7 @@
     wrap.append(el("div", { class: "nova-quote-text", html: "“" + inline(data.text) + "”" }));
     if (data.author) {
       const attr = el("div", { class: "nova-quote-author" });
-      attr.append(el("span", {}, "— " + data.author));
+      attr.append(el("span", {}, "- " + data.author));
       if (data.source) attr.append(el("span", { class: "nova-quote-source" }, ", " + data.source));
       wrap.append(attr);
     }
@@ -310,7 +310,7 @@
 
   // ---------- Text primitives ----------
   // heading / paragraph / spacer / card let a reply be composed entirely of
-  // components — no bare-markdown prose required.
+  // components - no bare-markdown prose required.
   function heading(data) {
     const lvl = Math.min(4, Math.max(1, Number(data && data.level) || 2));
     return el("h" + lvl, { class: "nova-heading nova-h" + lvl, html: inline(data && data.text || "") });

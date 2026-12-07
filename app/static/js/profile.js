@@ -1,4 +1,4 @@
-/* Profile page — account hero, edit form, linked GitHub profile. */
+/* Profile page - account hero, edit form, linked GitHub profile. */
 (function(){
   "use strict";
   if(window.AdminShell)AdminShell.mount('profile');
@@ -40,7 +40,7 @@
       `<span class="pill">${esc(u.plan||'free')} plan</span>`;
     const bio=$('#pfBio');
     if(u.bio){bio.textContent=u.bio;bio.classList.remove('pf-empty');}
-    else{bio.textContent='No bio yet — add one in Edit profile.';bio.classList.add('pf-empty');}
+    else{bio.textContent='No bio yet - add one in Edit profile.';bio.classList.add('pf-empty');}
     const meta=[];
     if(u.email)meta.push(`<span>✉ ${esc(u.email)}</span>`);
     if(u.company)meta.push(`<span>🏢 ${esc(u.company)}</span>`);
@@ -68,7 +68,7 @@
     else stats.hidden=true;
   }
 
-  /* Credit meter — 100 billed tokens = 1 credit, allowance per plan.
+  /* Credit meter - 100 billed tokens = 1 credit, allowance per plan.
      usage.credits comes from /v1/auth/usage (30-day window). */
   function paintCredits(usage){
     const box=$('#pfCredit');
@@ -146,7 +146,7 @@
       <span class="pill ok">Connected</span>
       <a class="t-sm" style="color:var(--accent);font-weight:600"
         href="${esc(gh.html_url)}" target="_blank" rel="noopener">@${esc(gh.login)} ↗</a>
-      <span class="t-xs tx-3">on GitHub since ${fmtDate(gh.created_at)||'—'}</span>
+      <span class="t-xs tx-3">on GitHub since ${fmtDate(gh.created_at)||'-'}</span>
       <button class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-danger" id="ghDisconnect"
         style="margin-left:auto">Disconnect</button></div>`);
     bits.push(`<div class="pf-stats">`+
@@ -200,7 +200,7 @@
     $('#ghBody').innerHTML=
       `<div class="t-sm tx-2" style="margin-bottom:12px">`+
       (u.github_username
-        ?`@${esc(u.github_username)} is saved but <b>not connected</b> — GitHub only shows here after a real connect.`
+        ?`@${esc(u.github_username)} is saved but <b>not connected</b> - GitHub only shows here after a real connect.`
         :`No GitHub account connected. Connect GitHub to show your public profile and top repositories.`)+
       `</div><button class="ui-btn ui-btn-primary ui-btn-sm" id="ghConnect">Connect GitHub</button>`;
     $('#ghConnect').onclick=connectGithub;
@@ -210,7 +210,7 @@
     try{
       const j=await v1Api('/v1/auth/github/oauth/start');
       if(j&&j.url){location.href=j.url;return;}
-    }catch(e){/* 501 — OAuth not configured; fall through to verified link */}
+    }catch(e){/* 501 - OAuth not configured; fall through to verified link */}
     const v=await NovaUI.Dialog.form({
       title:'Connect GitHub',
       message:'Enter your GitHub username. The account is marked '
@@ -254,7 +254,7 @@
 
   function fillForm(u){
     $('#pfUserIn').value=u.username||'';
-    $('#pfEmailIn').value=u.email||'—';
+    $('#pfEmailIn').value=u.email||'-';
     for(const f of FIELDS)$(INPUTS[f]).value=u[f]||'';
   }
 
@@ -279,7 +279,7 @@
     fillForm(u);
     paintHero(u,me.limits);
 
-    // 30-day usage stats — optional; card still renders without them.
+    // 30-day usage stats - optional; card still renders without them.
     // Polled every 15s while the tab is visible so credits live-update.
     let usage=await refreshUsage();
     setInterval(()=>{if(!document.hidden)refreshUsage();},15000);

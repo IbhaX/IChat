@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CodeRenderer — professional code blocks.
+   CodeRenderer - professional code blocks.
 
    Features:
      - Language detection + syntax highlighting (highlight.js when present).

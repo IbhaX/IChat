@@ -10,7 +10,7 @@
   var S = document.currentScript;
   var APP = (S && S.getAttribute('data-app')) || 'app';
   var NOFAB = S && S.getAttribute('data-fab') === '0';
-  var REG = [{"id":"aurora","label":"Aurora","scheme":"dark","origin":"iBlog \u00b7 iDrive \u00b7 iAuth","sw":["#06080f","#131828","#6a5cf0"]},{"id":"ember","label":"Ember","scheme":"dark","origin":"iChat","sw":["#06080f","#131828","#8b3a3a"]},{"id":"nova","label":"Nova","scheme":"dark","origin":"iRead","sw":["#0A0A0B","#17171A","#46D69A"]},{"id":"ink","label":"Ink","scheme":"dark","origin":"iRead","sw":["#080E0B","#121F17","#52B27F"]},{"id":"noir","label":"Noir","scheme":"dark","origin":"iRead","sw":["#0A0A0B","#17171B","#E3B86A"]},{"id":"stage","label":"Stage","scheme":"dark","origin":"iChat","sw":["#0d0b14","#1b1730","#8b7cf6"]},{"id":"composio","label":"Composio","scheme":"dark","origin":"iChat","sw":["#0f0f0f","#1e1e1e","#1a26ff"]},{"id":"forest","label":"Forest","scheme":"dark","origin":"iSurvive","sw":["#0a0e0b","#18211b","#ff6b1a"]},{"id":"dusk","label":"Dusk","scheme":"dark","origin":"iLearn","sw":["#17161f","#2a2938","#7b6df0"]},{"id":"telemetry","label":"Telemetry","scheme":"dark","origin":"iMonitor \u00b7 iFlow","sw":["#090c11","#161c26","#6fe0ee"]},{"id":"terminal","label":"Terminal","scheme":"dark","origin":"iPortfolio","sw":["#05090b","#101a1e","#48e0a2"]},{"id":"daylight","label":"Daylight","scheme":"light","origin":"iChat \u00b7 iBlog \u00b7 iDrive","sw":["#f4f5f8","#f7f8fb","#4f46e5"]},{"id":"paper","label":"Paper","scheme":"light","origin":"iRead","sw":["#FAFAF8","#F4F4F1","#0C8A5E"]},{"id":"sepia","label":"Sepia","scheme":"light","origin":"iRead","sw":["#F3EAD6","#F1E6CC","#1C5B3A"]},{"id":"mist","label":"Mist","scheme":"light","origin":"iRead","sw":["#EDF0F3","#E9EDF1","#17636E"]},{"id":"dawn","label":"Dawn","scheme":"light","origin":"iRead","sw":["#F6EDE7","#F3E6DC","#9A4028"]},{"id":"apple","label":"Apple","scheme":"light","origin":"iChat","sw":["#ffffff","#f5f5f7","#0066cc"]},{"id":"bmw","label":"BMW","scheme":"light","origin":"iChat","sw":["#ffffff","#fafafa","#1c69d4"]},{"id":"meta","label":"Meta","scheme":"light","origin":"iChat","sw":["#ffffff","#f0f2f5","#0064E0"]},{"id":"elevenlabs","label":"ElevenLabs","scheme":"light","origin":"iChat","sw":["#f5f5f5","#f0efed","#292524"]},{"id":"dji","label":"DJI","scheme":"light","origin":"iChat","sw":["#ffffff","#f7f9fa","#0070d5"]},{"id":"expo","label":"Expo","scheme":"light","origin":"iChat","sw":["#ffffff","#fafafa","#000000"]},{"id":"figma","label":"Figma","scheme":"light","origin":"iChat","sw":["#ffffff","#f5f5f5","#000000"]},{"id":"slack","label":"Slack","scheme":"light","origin":"iChat","sw":["#ffffff","#faf7f2","#4a154b"]},{"id":"notion","label":"Notion","scheme":"light","origin":"iChat","sw":["#ffffff","#f7f7f5","#7c3aed"]},{"id":"field","label":"Field","scheme":"light","origin":"iSurvive","sw":["#f2f0e6","#fffffd","#d9540a"]},{"id":"crayon","label":"Crayon","scheme":"light","origin":"iLearn","sw":["#fff9f0","#fff6e6","#5b4bdb"]}];
+  var REG = [{"id":"automotive","label":"Automotive","scheme":"dark","origin":"Experimental \u00b7 iCDN","experimental":true,"sw":["#171c21","#29333a","#f4b45f"]},{"id":"aurora","label":"Aurora","scheme":"dark","origin":"iBlog \u00b7 iDrive \u00b7 iAuth","experimental":false,"sw":["#06080f","#131828","#6a5cf0"]},{"id":"ember","label":"Ember","scheme":"dark","origin":"iChat","experimental":false,"sw":["#06080f","#131828","#8b3a3a"]},{"id":"nova","label":"Nova","scheme":"dark","origin":"iRead","experimental":false,"sw":["#0A0A0B","#17171A","#46D69A"]},{"id":"ink","label":"Ink","scheme":"dark","origin":"iRead","experimental":false,"sw":["#080E0B","#121F17","#52B27F"]},{"id":"noir","label":"Noir","scheme":"dark","origin":"iRead","experimental":false,"sw":["#0A0A0B","#17171B","#E3B86A"]},{"id":"stage","label":"Stage","scheme":"dark","origin":"iChat","experimental":false,"sw":["#0d0b14","#1b1730","#8b7cf6"]},{"id":"composio","label":"Composio","scheme":"dark","origin":"iChat","experimental":false,"sw":["#0f0f0f","#1e1e1e","#1a26ff"]},{"id":"forest","label":"Forest","scheme":"dark","origin":"iSurvive","experimental":false,"sw":["#0a0e0b","#18211b","#ff6b1a"]},{"id":"dusk","label":"Dusk","scheme":"dark","origin":"iLearn","experimental":false,"sw":["#17161f","#2a2938","#7b6df0"]},{"id":"telemetry","label":"Telemetry","scheme":"dark","origin":"iMonitor \u00b7 iFlow","experimental":false,"sw":["#090c11","#161c26","#6fe0ee"]},{"id":"terminal","label":"Terminal","scheme":"dark","origin":"iPortfolio","experimental":false,"sw":["#05090b","#101a1e","#48e0a2"]},{"id":"daylight","label":"Daylight","scheme":"light","origin":"iChat","experimental":false,"sw":["#f4f5f8","#f7f8fb","#4f46e5"]},{"id":"paper","label":"Paper","scheme":"light","origin":"iRead","experimental":false,"sw":["#FAFAF8","#F4F4F1","#0C8A5E"]},{"id":"sepia","label":"Sepia","scheme":"light","origin":"iRead","experimental":false,"sw":["#F3EAD6","#F1E6CC","#1C5B3A"]},{"id":"mist","label":"Mist","scheme":"light","origin":"iRead","experimental":false,"sw":["#EDF0F3","#E9EDF1","#17636E"]},{"id":"dawn","label":"Dawn","scheme":"light","origin":"iRead","experimental":false,"sw":["#F6EDE7","#F3E6DC","#9A4028"]},{"id":"apple","label":"Apple","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#f5f5f7","#0066cc"]},{"id":"bmw","label":"Bmw","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#fafafa","#1c69d4"]},{"id":"meta","label":"Meta","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#f0f2f5","#0064E0"]},{"id":"elevenlabs","label":"Elevenlabs","scheme":"light","origin":"iChat","experimental":false,"sw":["#f5f5f5","#f0efed","#292524"]},{"id":"dji","label":"Dji","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#f7f9fa","#0070d5"]},{"id":"expo","label":"Expo","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#fafafa","#000000"]},{"id":"figma","label":"Figma","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#f5f5f5","#000000"]},{"id":"slack","label":"Slack","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#faf7f2","#4a154b"]},{"id":"notion","label":"Notion","scheme":"light","origin":"iChat","experimental":false,"sw":["#ffffff","#f7f7f5","#7c3aed"]},{"id":"field","label":"Field","scheme":"light","origin":"iSurvive","experimental":false,"sw":["#f2f0e6","#fffffd","#d9540a"]},{"id":"crayon","label":"Crayon","scheme":"light","origin":"iLearn","experimental":false,"sw":["#fff9f0","#fff6e6","#5b4bdb"]}];
   var BGS = [
     { id: 'none', label: 'Plain' }, { id: 'aurora', label: 'Aurora' }, { id: 'grid', label: 'Grid' },
     { id: 'dots', label: 'Dots' }, { id: 'topo', label: 'Topo' }, { id: 'mesh', label: 'Mesh' },
@@ -26,6 +26,10 @@
      background layer in the app's own colours), its native theme attribute, and the
      element(s) that already act as its theme button (they open the picker instead). */
   var CFG = {
+    istore: { bg: '--bg', ink: '--ink', line: '--line', acc: '--g', acc2: '--g', panel: '--bg', eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true },
+    ikids: { bg: '--bg', ink: '--ink', line: '--line', acc: '--blue', acc2: '--blue-dark', panel: '--paper', eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true },
+    idroid: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--blue', panel: '--panel', attr: 'data-theme', fb: { dark: 'dark', light: 'light' }, eq: { dark: 'aurora', light: 'daylight' }, valid: ['dark', 'light'], fab: true, fabAlways: true },
+    ibhax: { bg: '--night', ink: '--text', line: '--line', acc: '--onair', acc2: '--onair', panel: '--pbg', eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true },
     ichat: { bg: '--bg-0', ink: '--text-1', line: '--border-2', acc: '--accent', acc2: '--accent-2', panel: '--surface-1',
       attr: 'data-theme', nk: 'ui-theme', natives: ['stage', 'composio', 'apple', 'bmw', 'meta', 'elevenlabs', 'dji', 'expo', 'figma', 'slack', 'notion'],
       nat: { ember: 'dark', daylight: 'light' }, fb: { dark: 'dark', light: 'light' }, eq: { dark: 'ember', light: 'daylight' },
@@ -42,24 +46,27 @@
       attr: 'data-theme', nk: 'idrive-theme', fb: { dark: 'dark', light: 'light' }, eq: { dark: 'aurora', light: 'daylight' },
       valid: ['dark', 'light'], dflt: null, tog: ['#themeBtn'] },
     isurvive: { bg: '--bg', ink: '--ink', line: '--line', acc: '--ember', acc2: '--ember2', panel: '--bg2',
-      attr: 'data-theme', fb: { dark: 'dark', light: 'light' }, eq: { dark: 'forest', light: 'field' }, fab: true,
+      attr: 'data-theme', fb: { dark: 'dark', light: 'light' }, eq: { dark: 'forest', light: 'field' }, fab: true, fabAlways: true,
       restore: function () { try { var s = JSON.parse(localStorage.getItem('isurvive:v1') || '{}').settings || {}; return s.theme || 'dark'; } catch (e) { return 'dark'; } } },
-    ilearn: { bg: '--bg', ink: '--ink', line: '--line', acc: '--brand', acc2: '--brand', panel: '--card', eq: { dark: 'dusk', light: 'crayon' }, fab: true },
-    imonitor: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--accent-2', panel: '--surface', eq: { dark: 'telemetry', light: 'telemetry' }, fab: true },
-    iflow: { bg: '--bg', ink: '--text', line: '--line', acc: '--cyan', acc2: '--blue', panel: '--panel', eq: { dark: 'telemetry', light: 'telemetry' }, fab: true },
-    iportfolio: { bg: '--bg', ink: '--text', line: '--line', acc: '--green', acc2: '--cyan', panel: '--panel', eq: { dark: 'terminal', light: 'terminal' }, fab: true },
-    iauth: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--accent', panel: '--bg', eq: { dark: 'aurora', light: 'daylight' }, fab: true }
+    ilearn: { bg: '--bg', ink: '--ink', line: '--line', acc: '--brand', acc2: '--brand', panel: '--card', eq: { dark: 'dusk', light: 'crayon' }, fab: true, fabAlways: true },
+    imonitor: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--accent-2', panel: '--surface', eq: { dark: 'telemetry', light: 'telemetry' }, fab: true, fabAlways: true },
+    iflow: { bg: '--bg', ink: '--text', line: '--line', acc: '--cyan', acc2: '--blue', panel: '--panel', eq: { dark: 'telemetry', light: 'telemetry' }, fab: true, fabAlways: true },
+    iportfolio: { bg: '--bg', ink: '--text', line: '--line', acc: '--green', acc2: '--cyan', panel: '--panel', eq: { dark: 'terminal', light: 'terminal' }, fab: true, fabAlways: true },
+    iauth: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--accent', panel: '--bg', eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true },
+    iphoto: { bg: '--bg', ink: '--text', line: '--line', acc: '--accent', acc2: '--accent', panel: '--panel', eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true }
   };
-  var C = CFG[APP] || { eq: { dark: 'aurora', light: 'daylight' }, fab: true };
+  var C = CFG[APP] || { eq: { dark: 'aurora', light: 'daylight' }, fab: true, fabAlways: true };
 
   /* ------------------------------------------------------------------ storage */
-  var COOKIE = 'ibx_prefs', LS = 'ibx-prefs';
+  var COOKIE = 'ibx_prefs', LS = 'ibx-prefs:' + APP, LEGACY_LS = 'ibx-prefs';
   function clean(p) {
     p = p || {};
     var o = {};
     if (p.t && MAP[p.t]) o.t = p.t;
     if (p.b && (p.b === 'native' || BGMAP[p.b])) o.b = p.b;
     if (p.a && /^#[0-9a-f]{6}$/i.test(p.a)) o.a = p.a.toLowerCase();
+    if (p.v && Number.isFinite(Number(p.v))) o.v = Number(p.v);
+    if (p.g === true) o.g = true;
     return o;
   }
   function readCookie() {
@@ -72,18 +79,31 @@
     return null;
   }
   function read() {
-    var p = readCookie();
-    if (!p) { try { p = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { p = null; } }
-    return clean(p);
-  }
-  function write(p) {
-    var s = JSON.stringify(p), empty = !Object.keys(p).length;
-    var dom = /(^|\.)ibhax\.com$/.test(location.hostname) ? '; domain=.ibhax.com' : '';
+    var globalPrefs = clean(readCookie()), localPrefs = null;
     try {
-      D.cookie = COOKIE + '=' + (empty ? '' : encodeURIComponent(s)) + dom + '; path=/; max-age=' + (empty ? 0 : 31536000) +
-        '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-    } catch (e) { /* cookies blocked */ }
-    try { if (empty) localStorage.removeItem(LS); else localStorage.setItem(LS, s); } catch (e) { /* storage blocked */ }
+      localPrefs = clean(JSON.parse(localStorage.getItem(LS) || 'null'));
+      if (!localPrefs) localPrefs = clean(JSON.parse(localStorage.getItem(LEGACY_LS) || 'null'));
+    } catch (e) { localPrefs = null; }
+    // Local choices stay local until a newer ecosystem-wide choice is made.
+    if (localPrefs && (!globalPrefs || Number(localPrefs.v || 0) > Number(globalPrefs.v || 0))) return localPrefs;
+    return globalPrefs || localPrefs || {};
+  }
+  function write(p, allApps) {
+    var n = clean(Object.assign({}, p, { v: Date.now() }));
+    if (allApps) {
+      n.g = true;
+      var s = JSON.stringify(n);
+      var dom = /(^|\.)ibhax\.com$/.test(location.hostname) ? '; domain=.ibhax.com' : '';
+      try {
+        D.cookie = COOKIE + '=' + encodeURIComponent(s) + dom + '; path=/; max-age=31536000; SameSite=Lax' +
+          (location.protocol === 'https:' ? '; Secure' : '');
+      } catch (e) { /* cookies blocked */ }
+      try { localStorage.removeItem(LS); localStorage.removeItem(LEGACY_LS); } catch (e) { /* ignore */ }
+    } else {
+      delete n.g;
+      try { localStorage.setItem(LS, JSON.stringify(n)); } catch (e) { /* storage blocked */ }
+    }
+    return n;
   }
 
   /* ------------------------------------------------------------------ helpers */
@@ -200,10 +220,14 @@
     var n = Object.assign({}, P, patch);
     Object.keys(n).forEach(function (k) { if (n[k] == null || n[k] === '') delete n[k]; });
     n = clean(n);
-    if (n.a && !n.t) n.t = C.eq[scheme()] || 'aurora';   // a custom accent needs a theme to sit on
-    write(n); apply(n); paintDialog(); ensureFab();
+    if (n.a && !n.t) n.t = C.eq[scheme()] || 'aurora';
+    n = write(n, !!(ui && ui.allApps && ui.allApps.checked));
+    apply(n); paintDialog(); ensureFab();
   }
-  function reset() { write({}); apply({}); paintDialog(); }
+  function reset() {
+    var n = write({}, !!(ui && ui.allApps && ui.allApps.checked));
+    apply(n); paintDialog();
+  }
 
   /* ------------------------------------------------------------------ picker UI */
   var dlg = null, ui = null;
@@ -228,13 +252,28 @@
     var g0 = el('div', 'ibx-grid'); g0.setAttribute('role', 'radiogroup'); g0.setAttribute('aria-label', 'Theme');
     var def = tile('App default', 'As designed', 'ibx-def'); def.pv.textContent = 'Aa'; g0.appendChild(def); tiles['*'] = def;
     body.appendChild(g0);
+    var experimental = REG.filter(function (r) { return r.experimental; });
+    if (experimental.length) {
+      var expHead = el('div', 'ibx-cap ibx-cap--experimental', 'Experimental');
+      expHead.appendChild(el('small', 'ibx-exp-note', 'Preview themes · may evolve'));
+      body.appendChild(expHead);
+      var eg = el('div', 'ibx-grid ibx-grid--experimental');
+      eg.setAttribute('role', 'radiogroup'); eg.setAttribute('aria-label', 'Experimental themes');
+      experimental.forEach(function (r) {
+        var b = tile(r.label, r.origin, 'ibx-experimental-tile');
+        b.pv.style.setProperty('--sb', r.sw[0]); b.pv.style.setProperty('--ss', r.sw[1]); b.pv.style.setProperty('--sa', r.sw[2]);
+        b.title = r.label + ' - ' + r.origin + ' - experimental';
+        eg.appendChild(b); tiles[r.id] = b;
+      });
+      body.appendChild(eg);
+    }
     [['dark', 'Dark'], ['light', 'Light']].forEach(function (grp) {
       body.appendChild(el('div', 'ibx-cap', grp[1]));
       var g = el('div', 'ibx-grid'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', grp[1] + ' themes');
-      REG.filter(function (r) { return r.scheme === grp[0]; }).forEach(function (r) {
+      REG.filter(function (r) { return !r.experimental && r.scheme === grp[0]; }).forEach(function (r) {
         var b = tile(r.label, r.origin);
         b.pv.style.setProperty('--sb', r.sw[0]); b.pv.style.setProperty('--ss', r.sw[1]); b.pv.style.setProperty('--sa', r.sw[2]);
-        b.title = r.label + ' — ' + r.origin; g.appendChild(b); tiles[r.id] = b;
+        b.title = r.label + ' - ' + r.origin; g.appendChild(b); tiles[r.id] = b;
       });
       body.appendChild(g);
     });
@@ -258,9 +297,17 @@
     body.appendChild(ar);
 
     var f = el('div', 'ibx-f');
-    var rs = el('button', 'ibx-btn', 'Reset everything to app default'); rs.type = 'button';
+    var scope = el('label', 'ibx-scope');
+    var allApps = el('input'); allApps.type = 'checkbox'; allApps.checked = P.g === true;
+    var scopeCopy = el('span', 'ibx-scope-copy');
+    scopeCopy.appendChild(el('strong', null, 'Apply to all apps'));
+    scopeCopy.appendChild(el('small', null, 'Sync this appearance across every IbhaX app'));
+    scope.appendChild(allApps); scope.appendChild(scopeCopy);
+    var actions = el('div', 'ibx-f-actions');
+    var rs = el('button', 'ibx-btn', 'Reset'); rs.type = 'button';
     var dn = el('button', 'ibx-btn ibx-pri', 'Done'); dn.type = 'button';
-    f.appendChild(rs); f.appendChild(dn); d.appendChild(f);
+    actions.appendChild(rs); actions.appendChild(dn);
+    f.appendChild(scope); f.appendChild(actions); d.appendChild(f);
 
     tiles['*'].onclick = function () { commit({ t: null, a: null }); };
     REG.forEach(function (r) { tiles[r.id].onclick = function () { commit({ t: r.id }); }; });
@@ -269,11 +316,12 @@
     theme0.onclick = function () { commit({ a: null }); };
     dots.forEach(function (dt) { dt.onclick = function () { commit({ a: dt.getAttribute('data-hex') }); }; });
     clr.oninput = function () { commit({ a: clr.value }); };
+    allApps.onchange = function () { commit({}); };
     rs.onclick = reset;
     x.onclick = dn.onclick = function () { d.close(); };
     d.addEventListener('close', function () { if (d.parentNode) d.parentNode.removeChild(d); dlg = null; ui = null; });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
-    ui = { tiles: tiles, bgs: bgs, dots: dots, clr: clr, theme0: theme0 };
+    ui = { tiles: tiles, bgs: bgs, dots: dots, clr: clr, theme0: theme0, allApps: allApps };
     return d;
   }
   function paintDialog() {
@@ -285,6 +333,7 @@
     s.setProperty('--ibx-p-hover', 'rgba(' + ir.join(',') + ',.07)'); s.setProperty('--ibx-p-surf', 'rgba(' + ir.join(',') + ',.07)');
     s.setProperty('--ibx-p-acc', 'rgb(' + ar.join(',') + ')'); s.setProperty('--ibx-p-accink', lum(ar[0], ar[1], ar[2]) > 0.45 ? '#0a0a0a' : '#ffffff');
     var sel = P.t || '*';
+    if (ui.allApps) ui.allApps.checked = P.g === true;
     Object.keys(ui.tiles).forEach(function (k) { ui.tiles[k].setAttribute('aria-checked', String(k === sel)); });
     var eff = P.b || (P.t ? null : 'native');
     Object.keys(ui.bgs).forEach(function (k) {
@@ -320,7 +369,7 @@
      never touched the selector sees the app exactly as designed. */
   function ensureFab() {
     if (!C.fab || NOFAB || !D.body || D.querySelector('.ibx-fab')) return;
-    var wanted = Object.keys(P).length > 0;
+    var wanted = !!C.fabAlways || Object.keys(P).length > 0;
     try { wanted = wanted || localStorage.getItem('ibx-fab') === '1'; } catch (e) { /* ignore */ }
     if (!wanted) return;
     var f = el('button', 'ibx-fab'); f.type = 'button'; f.innerHTML = ICON;

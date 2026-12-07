@@ -1,16 +1,16 @@
-# Roleplay "The Stage" — UI/UX Rethink (Mega-plan)
+# Roleplay "The Stage" - UI/UX Rethink (Mega-plan)
 
 ## Vision
 
-Replace the admin-style roleplay page with **The Stage** — a standalone,
+Replace the admin-style roleplay page with **The Stage** - a standalone,
 cinematic scene runner where chatting with characters feels like watching
 a play you direct. Three pillars:
 
-1. **Immersion** — the scene IS the screen: backdrop, cast portraits,
+1. **Immersion** - the scene IS the screen: backdrop, cast portraits,
    story-book transcript (dialogue vs narration styled differently).
-2. **Aliveness** — streamed turns, typing presence, visible turn order,
+2. **Aliveness** - streamed turns, typing presence, visible turn order,
    entrance/exit animations.
-3. **Play** — the user is the director: narrator lines, OOC, whispers,
+3. **Play** - the user is the director: narrator lines, OOC, whispers,
    regenerate ("swipe"), undo, pause/skip characters, scene beats.
 
 ## Current gaps (evidence)
@@ -18,15 +18,15 @@ a play you direct. Three pillars:
 - `prompt()` dialogs for room setup and character picking.
 - `room_turn` is sequential + non-streaming: every character's reply
   lands at once after a long silent wait; no typing indicator.
-- Messages have no IDs/kinds — no edit, undo, regenerate, or narration.
+- Messages have no IDs/kinds - no edit, undo, regenerate, or narration.
 - Emoji-only avatars; no mood, no presence, no backdrop.
-- Transcript capped at 60 turns to the model with no compaction —
+- Transcript capped at 60 turns to the model with no compaction -
   long scenes silently lose the plot.
 - `*{name} remains quiet, considering.*` is the only failure voice.
 
 ## Design: The Stage (new `roleplay.html`/`roleplay.js`/`stage.css`)
 
-### Layout — three acts
+### Layout - three acts
 
 ```
 ┌────────────────────────────────────────────────────┐
@@ -53,7 +53,7 @@ a play you direct. Three pillars:
   ("*the lights go out*" injected as narration), turn-order list
   (drag), per-character pause, regenerate/edit/undo on last turn,
   scene summary + pinned facts, clear/restart.
-- **Composer (bottom):** mode switch — **Talk** (as yourself),
+- **Composer (bottom):** mode switch - **Talk** (as yourself),
   **Narrate** (italic scene text), **OOC** (out-of-character aside that
   steers characters without entering canon), **Whisper** (target one
   character only). `Enter` runs the turn; `Shift+Enter` newline.
@@ -66,43 +66,43 @@ a play you direct. Three pillars:
 - **Presence:** character portrait pulses + "…is writing" while their
   SSE turn streams word-by-word; skipped/muted characters sit dimmed.
 - **Swipe/regenerate:** hover a character turn → ⟳ rerolls that reply
-  (keeps both variants, arrows to flip — SillyTavern-style swipe).
+  (keeps both variants, arrows to flip - SillyTavern-style swipe).
 - **Entrances:** joining a room animates the cast sliding onto stage;
   the character's `greeting` field auto-plays as an opener on empty
   scenes ("Begin scene" button).
 - **Reactions:** quick emoji react on any turn (stored, shown as chip).
 - **Scene moods:** director sets a mood (cozy/tense/mysterious…) that
   tints the backdrop AND injects a tone line into every persona prompt.
-- **Impulse:** "Surprise me" button — narrator AI advances the scene
+- **Impulse:** "Surprise me" button - narrator AI advances the scene
   with an unexpected beat.
 
 ### Cast picker & character creation (no prompt())
 
 - Visual cast sheet: character cards with portrait, tagline, "add to
-  cast" toggle — reorder by drag; 6 max (existing cap).
+  cast" toggle - reorder by drag; 6 max (existing cap).
 - Character creator becomes a side sheet with live persona-preview
   ("sample line" button renders a one-off reply preview).
 
 ## Backend changes (`app/services/roleplay.py`, `roleplay_routes.py`, models)
 
-1. **Streaming turn endpoint** — `POST /v1/roleplay/rooms/{id}/turn`
+1. **Streaming turn endpoint** - `POST /v1/roleplay/rooms/{id}/turn`
    (SSE). Emits per-character events:
    `turn_queue{order:[ids]}` → per char `char_start{id}` → `delta{text}`
    → `char_end{id,text}` → `turn_done{messages}`.
    Sequential (preserves "react to what they said") but each reply
    streams token-by-token via `gateway.chat_stream`.
-2. **Message identity** — every stored message gets `id` (uuid), `kind`
+2. **Message identity** - every stored message gets `id` (uuid), `kind`
    (`dialogue|narration|ooc|whisper`), `variants[]` for swipes.
    Backfill: existing rows get `id`+`dialogue` on read.
 3. **New endpoints:**
-   - `POST /rooms/{id}/narrate` — insert narration beat (no char reply
+   - `POST /rooms/{id}/narrate` - insert narration beat (no char reply
      unless `advance=1`).
-   - `POST /rooms/{id}/retry` — regenerate last (or message-id) char
+   - `POST /rooms/{id}/retry` - regenerate last (or message-id) char
      turn → new variant.
-   - `PATCH /rooms/{id}/messages/{mid}` — edit user/narration text.
-   - `DELETE /rooms/{id}/messages/{mid}` — undo/remove a turn.
-   - `PATCH /rooms/{id}` — scenario, mood, paused cast, turn order.
-   - `POST /rooms/{id}/summary` — compacts transcript into a scene
+   - `PATCH /rooms/{id}/messages/{mid}` - edit user/narration text.
+   - `DELETE /rooms/{id}/messages/{mid}` - undo/remove a turn.
+   - `PATCH /rooms/{id}` - scenario, mood, paused cast, turn order.
+   - `POST /rooms/{id}/summary` - compacts transcript into a scene
      summary (stored `room.summary`), auto-invoked when transcript
      approaches `MAX_TURNS`, injected into persona prompts.
 4. **`room.messages` kinds respected in `transcript_messages`:** ooc
@@ -112,7 +112,7 @@ a play you direct. Three pillars:
 5. **Persona prompt upgrades:** scene mood line, cast turn order,
    "respond to the narration/whisper" awareness, per-room `director
    notes` field injected as stage direction.
-6. **Greeting autoplay** — on first turn of an empty room, characters
+6. **Greeting autoplay** - on first turn of an empty room, characters
    open with their `greeting` (still via model for coherence).
 7. Keep SQLite; `RoleplayRoom` gains `summary`, `mood`, `paused_ids`,
    `director_notes` columns (additive migration).
@@ -120,7 +120,7 @@ a play you direct. Three pillars:
 ## NOT in scope
 
 - No voice/TTS, no image-gen avatars, no multiplayer/human rooms,
-  no NSFW toggle changes, no character marketplace — v2 candidates.
+  no NSFW toggle changes, no character marketplace - v2 candidates.
 - No changes to the existing `/v1/characters` CRUD semantics beyond the
   new creator UI.
 
@@ -163,7 +163,7 @@ a play you direct. Three pillars:
 
 | # | Decision | Choice | Rejected |
 |---|----------|--------|----------|
-| 1 | Own page vs inside chat | Own page `/roleplay` — immersion needs full chrome | chat-mode toggle |
+| 1 | Own page vs inside chat | Own page `/roleplay` - immersion needs full chrome | chat-mode toggle |
 | 2 | Sequential vs parallel turns | Sequential + streamed (reactions need context) | parallel |
 | 3 | Avatars | Emoji/gradient now, image-gen later | blocking on assets |
 | 4 | Narrator | Separate message kind + optional AI narrator beat | extra "Narrator" character hack |

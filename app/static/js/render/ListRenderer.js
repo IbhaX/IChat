@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ListRenderer — renders the `list` component type.
+   ListRenderer - renders the `list` component type.
 
    The response protocol allows {"type":"list","data":{"items":[...],
    "ordered":bool,"title":str}} but no renderer was registered, so the
@@ -19,7 +19,7 @@
       const sub = item.description ?? item.detail ?? item.subtitle;
       const head = main != null ? String(main) : "";
       const tail = sub != null && String(sub) !== head ? String(sub) : "";
-      return tail ? head + " — " + tail : head;
+      return tail ? head + " - " + tail : head;
     }
     return String(item);
   }

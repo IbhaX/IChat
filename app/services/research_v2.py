@@ -1,4 +1,4 @@
-"""Nova v2 research run lifecycle (spec §4, §14 — Phase 1 implementation).
+"""Nova v2 research run lifecycle (spec §4, §14 - Phase 1 implementation).
 
 State machine + durable execution for research runs. Phase 1 drives the
 existing v1 pipeline inside the durable runner while persisting the v2
@@ -86,7 +86,7 @@ async def emit(
     *,
     actor: str = "system",
 ) -> RunEvent:
-    """Append a monotonic event — basis for SSE replay (``id: <seq>``)."""
+    """Append a monotonic event - basis for SSE replay (``id: <seq>``)."""
     seq = int((await session.execute(
         select(func.coalesce(func.max(RunEvent.seq), 0))
         .where(RunEvent.run_id == run_id)
@@ -240,7 +240,7 @@ def _v1_event_to_run_event(ev: dict[str, Any]) -> tuple[str, str, dict[str, Any]
 async def run_research_job(ctx: JobContext) -> dict[str, Any]:
     """Durable job: drive the v1 pipeline, persist the v2 trail.
 
-    Phase 1 semantics: the whole v1 pipeline is one checkpointed stage —
+    Phase 1 semantics: the whole v1 pipeline is one checkpointed stage -
     a reclaimed job after a crash skips a stage that already finished.
     """
     from app.db import get_session_factory
@@ -248,6 +248,8 @@ async def run_research_job(ctx: JobContext) -> dict[str, Any]:
 
     run_id = str(ctx.job.payload.get("run_id") or ctx.job.run_id or "")
     factory = ctx.session_factory
+    usage_event_id = None
+    token_totals = {"in": 0, "out": 0}
     async with factory() as session:
         run = await session.get(ResearchRunV2, run_id)
         if run is None:
@@ -257,6 +259,7 @@ async def run_research_job(ctx: JobContext) -> dict[str, Any]:
         if await ctx.cancel_requested():
             raise JobCancelled()
 
+        usage_event_id = (run.options or {}).get("_usage_event_id")
         gateway = _require_gateway()
 
         for stage in ("clarifying", "planning", "awaiting_approval"):
@@ -278,6 +281,12 @@ async def run_research_job(ctx: JobContext) -> dict[str, Any]:
         # Serialize ledger writes through one queue+flusher so seq stays
         # monotonic and events are never interleaved by create_task races.
         ev_queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+
+        def capture_event(ev: dict[str, Any]) -> None:
+            if isinstance(ev, dict) and ev.get("event") == "usage":
+                token_totals["in"] += int(ev.get("tokens_in") or 0)
+                token_totals["out"] += int(ev.get("tokens_out") or 0)
+            ev_queue.put_nowait(ev)
 
         async def flush_loop() -> None:
             while True:
@@ -301,12 +310,15 @@ async def run_research_job(ctx: JobContext) -> dict[str, Any]:
                     gateway, rsession, messages,
                     model=(run.options or {}).get("model", "auto"),
                     depth=run.depth, conversation_id=run.conversation_id,
-                    on_event=ev_queue.put_nowait)
+                    on_event=capture_event)
             state_box["state"] = state
             answer = state.answer
         finally:
             await ev_queue.join()
             flusher.cancel()
+            from app.services import usage as _usage
+            await _usage.settle_tokens(
+                usage_event_id, token_totals["in"], token_totals["out"])
         await ctx.save_checkpoint("researching", {"answer": answer})
 
     if await ctx.cancel_requested():

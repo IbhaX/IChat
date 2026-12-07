@@ -43,7 +43,7 @@ _BILLING_RE = re.compile(
 
 
 def is_billing_failure(error: BaseException | str | None) -> bool:
-    """True when an upstream failure looks like credit/quota exhaustion —
+    """True when an upstream failure looks like credit/quota exhaustion -
     HTTP 402 or 'insufficient credits'-style bodies. A durable account
     problem worth surfacing to the user, not a transient provider error."""
     if error is None:

@@ -1,4 +1,4 @@
-/* API Keys page — multi-provider, multi-key management. */
+/* API Keys page - multi-provider, multi-key management. */
 AdminShell.mount('keys');
 
 let PROVIDERS=[],KEYS=[],SEL='*',EDIT_ID=null;
@@ -53,10 +53,10 @@ function renderTable(){
       <td><span class="ui-chip"><span style="width:8px;height:8px;border-radius:3px;background:${GRADS[k.provider]||'var(--accent)'}"></span>${esc(k.provider)}</span></td>
       <td><input class="inline-edit" value="${esc(k.label)}" onchange="renKey(${k.id},this.value)" title="Click to rename"></td>
       <td class="key-hint">…${esc(k.key_hint)}</td>
-      <td>${k.quota_group?`<span class="pill info">${esc(k.quota_group)}</span>`:'—'}</td>
+      <td>${k.quota_group?`<span class="pill info">${esc(k.quota_group)}</span>`:'-'}</td>
       <td class="tx-2">${k.priority}</td><td class="tx-2">${k.weight}</td>
       <td>${k.daily_request_count}</td>
-      <td class="tx-3 t-xs">${k.cooldown_until?new Date(k.cooldown_until).toLocaleTimeString():'—'}</td>
+      <td class="tx-3 t-xs">${k.cooldown_until?new Date(k.cooldown_until).toLocaleTimeString():'-'}</td>
       <td><span class="pill ${status[0]}">${status[1]}</span></td>
       <td><div class="actions">
         <button class="ui-btn ui-btn-ghost ui-btn-sm" onclick="testKey(${k.id})" title="Test key">test</button>
@@ -91,7 +91,7 @@ function renderProvSettings(){
       </div>
       <div style="margin-left:auto">
         <div class="label">Limits</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">${Object.entries(p.limits||{}).map(([k,v])=>`<span class="ui-chip">${k}:${v}</span>`).join('')||'<span class="tx-3 t-xs">—</span>'}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${Object.entries(p.limits||{}).map(([k,v])=>`<span class="ui-chip">${k}:${v}</span>`).join('')||'<span class="tx-3 t-xs">-</span>'}</div>
       </div>
     </div>`;
 }
@@ -136,30 +136,46 @@ async function importCsv(input){
   input.value='';refresh();
 }
 
+function renderKeyTestResults(results,includeProvider){
+  if(!results.length)return '<div class="t-sm tx-3">No keys to test.</div>';
+  const cards=results.map(function(k){
+    const skipped=!!k.skipped;
+    const state=skipped?'skipped':(k.ok?'usable':'failed');
+    const pill=skipped?'mut':(k.ok?'ok':'bad');
+    const provider=includeProvider?'<span class="key-test-name">'+esc(k.provider||'Provider')+'</span>':'';
+    const key=includeProvider
+      ? esc(k.label||'Key')+' · '+esc(k.key_hint?'…'+k.key_hint:'')
+      : esc(k.key_hint||'Key');
+    const model=k.model_used||'-';
+    const latency=k.latency_ms!=null?Math.round(k.latency_ms)+' ms':'-';
+    const error=k.error||'';
+    return '<article class="key-test-item"><div class="key-test-top">'
+      +'<span class="pill '+pill+'">'+state+'</span>'+provider
+      +'<span class="key-test-name">'+key+'</span></div>'
+      +'<div class="key-test-meta"><span>Model: '+esc(model)+'</span>'
+      +'<span>Latency: '+latency+'</span>'
+      +(k.status_code?'<span>HTTP '+k.status_code+'</span>':'')
+      +(includeProvider&&!k.enabled?'<span>Disabled key</span>':'')
+      +'</div>'+(error?'<div class="key-test-error">'+esc(error)+'</div>':'')
+      +'</article>';
+  });
+  return '<div class="key-test-list">'+cards.join('')+'</div>';
+}
+
 async function testRawKeys(){
   const raw=$('#keyArea').value.trim();
   if(!raw){toast('Paste at least one key first','err');return;}
   const provider=$('#keyProvider').value;
   if(!provider){toast('Select a provider first','err');return;}
-  const keys=raw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean).slice(0,50);
-  const btn=event.target,st=$('#addTestStatus'),box=$('#addTestResults');
-  btn.disabled=true;st.textContent=`testing ${keys.length} key${keys.length===1?'':'s'} against ${provider}…`;
+  const keys=raw.split(/[\\n,]+/).map(s=>s.trim()).filter(Boolean).slice(0,50);
+  const btn=document.querySelector('button[onclick="testRawKeys()"]'),st=$('#addTestStatus'),box=$('#addTestResults');
+  btn.disabled=true;st.textContent='testing '+keys.length+' key'+(keys.length===1?'':'s')+' against '+provider+'…';
   st.style.color='var(--text-3)';box.innerHTML='';
   try{
     const r=await adminApi('/admin/keys/test-raw',{method:'POST',body:JSON.stringify({provider,keys})});
-    st.textContent=`${r.ok}/${r.tested} usable · ${r.failed} failed — only add the ones you want`;
+    st.textContent=r.ok+'/'+r.tested+' usable · '+r.failed+' failed - only add the ones you want';
     st.style.color=r.failed?'var(--warn)':'var(--success)';
-    box.innerHTML='<div class="ui-table-scroll"><table class="ui-table"><thead><tr>'
-      +'<th>Status</th><th>Key</th><th>Model</th><th>Latency</th><th>Error</th>'
-      +'</tr></thead><tbody>'
-      +r.results.map(k=>'<tr>'
-        +`<td><span class="pill ${k.ok?'ok':'bad'}">${k.ok?'usable':'failed'}</span></td>`
-        +`<td class="mono t-xs">${esc(k.key_hint||'')}</td>`
-        +`<td class="t-xs tx-3">${esc(k.model_used||'—')}</td>`
-        +`<td class="t-xs">${k.latency_ms!=null?Math.round(k.latency_ms)+'ms':'—'}</td>`
-        +`<td class="t-xs" style="color:var(--error);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(k.error||'')}">${esc(k.error||'')}</td>`
-        +'</tr>').join('')
-      +'</tbody></table></div>';
+    box.innerHTML=renderKeyTestResults(r.results,false);
   }catch(e){
     st.textContent='Test failed: '+e.message;st.style.color='var(--error)';
   }finally{btn.disabled=false;}
@@ -170,20 +186,9 @@ async function testAllKeys(){
   btn.disabled=true;st.textContent='testing keys against providers…';st.style.color='var(--text-3)';box.innerHTML='';
   try{
     const r=await adminApi('/admin/keys/test-all',{method:'POST'});
-    st.textContent=`${r.ok}/${r.tested} usable · ${r.failed} failed`;
+    st.textContent=r.ok+'/'+r.tested+' usable · '+r.failed+' failed'+(r.skipped?' · '+r.skipped+' skipped':'');
     st.style.color=r.failed?'var(--warn)':'var(--success)';
-    box.innerHTML='<div class="ui-table-scroll"><table class="ui-table"><thead><tr>'
-      +'<th>Status</th><th>Provider</th><th>Key</th><th>Model</th><th>Latency</th><th>Error</th>'
-      +'</tr></thead><tbody>'
-      +r.results.map(k=>'<tr>'
-        +`<td><span class="pill ${k.ok?'ok':'bad'}">${k.ok?'usable':'failed'}</span></td>`
-        +`<td>${esc(k.provider)}${k.enabled?'':' <span class="tx-3 t-xs">(disabled)</span>'}</td>`
-        +`<td class="mono t-xs">${esc(k.label||'—')} ${esc(k.key_hint?'…'+k.key_hint:'')}</td>`
-        +`<td class="t-xs tx-3">${esc(k.model_used||'—')}</td>`
-        +`<td class="t-xs">${k.latency_ms!=null?Math.round(k.latency_ms)+'ms':'—'}</td>`
-        +`<td class="t-xs" style="color:var(--error);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(k.error||'')}">${esc(k.error||'')}</td>`
-        +'</tr>').join('')
-      +'</tbody></table></div>';
+    box.innerHTML=renderKeyTestResults(r.results,true);
     if(!r.results.length)box.innerHTML='<div class="t-sm tx-3">No keys stored yet.</div>';
   }catch(e){
     st.textContent='Test failed: '+e.message;st.style.color='var(--error)';

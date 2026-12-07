@@ -1,4 +1,4 @@
-# Agent Activity Log — v2
+# Agent Activity Log - v2
 
 The activity log tells the user, in real time, exactly what the agent is
 doing. It has two halves: a **normalized event contract** (what the
@@ -33,12 +33,12 @@ group chat).
 }
 ```
 
-**kinds** — `think` ◐ · `plan` ≡ · `search` ⌕ · `read` ≣ · `write` ✎ ·
+**kinds** - `think` ◐ · `plan` ≡ · `search` ⌕ · `read` ≣ · `write` ✎ ·
 `run` ▶ · `decide` ↯ · `wait` ⏸ · `error` ✕ · `result` ✓ · `usage` ◈ ·
 `note` ·
 
-**statuses** — `queued` ○ · `running` (spinning ring) · `done` ✓ ·
-`failed` ✕ · `skipped` — · `waiting` ⏸
+**statuses** - `queued` ○ · `running` (spinning ring) · `done` ✓ ·
+`failed` ✕ · `skipped` - · `waiting` ⏸
 
 ### Mapping rules (both implementations)
 
@@ -79,22 +79,22 @@ Explicit status override: `status:"fail|failed|error"` forces `failed`
 
 - **Rail + node**: vertical line with a circular node per step. Node
   border/icon colored by *kind*; glyph + border show *status* (spinning
-  ring while running, ✓ green, ✕ red, ⏸ amber, — dashed). Status is
-  never color-only — glyph and `aria-label`/`sr-only` text carry it.
+  ring while running, ✓ green, ✕ red, ⏸ amber, - dashed). Status is
+  never color-only - glyph and `aria-label`/`sr-only` text carry it.
 - **Groups**: `group:true` events (stage transitions, `step_start`,
   `agent_start`) open a container; following leaf steps nest inside via
   `parent` key or the "currently open running group" heuristic. When a
   new group opens, the previous running group auto-resolves to done.
 - **Progressive detail**: one-line title by default; the `›` expander
-  reveals the step's *next level* — the plan, queries, claims, tool
-  input/output — never timestamps. A `plan` event's detail is also
+  reveals the step's *next level* - the plan, queries, claims, tool
+  input/output - never timestamps. A `plan` event's detail is also
   surfaced on its enclosing "Planning…" group. Groups stay open while
   running and auto-collapse when done (unless the user toggled them).
 - **Tool titles** show the one argument a human cares about
   (`query`, `url`, `path`, …) via `pretty_args` / `prettyArgs`; the raw
   argument string stays in the expander.
 - **Live metrics card** (`.alog-dash`): pinned under the header and
-  updated on every event + a 500 ms tick — elapsed (pulsing while live),
+  updated on every event + a 500 ms tick - elapsed (pulsing while live),
   steps done/total/failed, tool calls/failed, model calls, total tokens
   (hover: in/out), cumulative cost, latest model · provider (+N others,
   hover lists each ×count), and average latency with in/out totals.
@@ -102,7 +102,7 @@ Explicit status override: `status:"fail|failed|error"` forces `failed`
   feed this card and are demoted to `verbose` rows, so the timeline isn't
   interleaved with per-call cards. Cost appears when `provider.pricing`
   is configured (`input_per_mtok`/`output_per_mtok` + `model_overrides`),
-  otherwise `—`. `api.stats()` returns the same aggregates.
+  otherwise `-`. `api.stats()` returns the same aggregates.
 - **Live**: running steps show a live `m:ss` timer (500 ms tick); new
   steps animate in; `prefers-reduced-motion` disables animations.
 - **Auto-scroll**: follows new steps until the user scrolls up >28px;
@@ -111,7 +111,7 @@ Explicit status override: `status:"fail|failed|error"` forces `failed`
   has `aria-label` "<Kind>: <title>" and an sr-only status word.
 - **Lifecycle dedupe**: `ingest` with an `id` already seen updates the
   step in place (queued → running → done transitions), otherwise a new
-  step is appended — safe for retries and replays.
+  step is appended - safe for retries and replays.
 
 ## 3. Where events flow
 
@@ -134,15 +134,15 @@ Explicit status override: `status:"fail|failed|error"` forces `failed`
   monotonic `seq` per run (per-run lock serializes the max-seq read).
   Replay delivers `seq`-ordered events; dedupe by `id`/`seq`.
 - **Retries**: emitted as their own events (`retry` → waiting, `fail` →
-  failed, `next` → decide) rather than mutating a prior step — the
+  failed, `next` → decide) rather than mutating a prior step - the
   timeline keeps the history instead of silently rewriting it.
 - **Long-running steps**: a `running` step stays running until the next
   group opens, an explicit terminal event arrives, or `finish()` is
-  called — the UI ticks its elapsed timer meanwhile. On stream end
+  called - the UI ticks its elapsed timer meanwhile. On stream end
   `finish()` resolves all lingering running/waiting steps.
 - **Persistence**: `agent_events` stores `kind`, `title`, `parent`,
-  `level`, `payload` (raw dict) alongside legacy columns — migration
+  `level`, `payload` (raw dict) alongside legacy columns - migration
   `0006_activity_events` + `init_db` column adds.
 - **Safety**: activity writes are best-effort and swallow errors
-  (unchanged invariant — observability must never break the agent).
+  (unchanged invariant - observability must never break the agent).
 """

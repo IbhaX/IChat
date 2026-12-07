@@ -148,7 +148,7 @@ class ResearchRun(Base):
 
 
 class StickyRoute(Base):
-    """Last working (provider, model) per requested model/alias — tried
+    """Last working (provider, model) per requested model/alias - tried
     first so routing doesn't sweep every provider on each request."""
     __tablename__ = "sticky_routes"
 
@@ -393,6 +393,7 @@ class UsageEvent(Base):
     provider: Mapped[str] = mapped_column(String(64), default="")
     tokens_in: Mapped[int] = mapped_column(Integer, default=0)
     tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
 
@@ -415,7 +416,7 @@ class CustomSkill(Base):
 
 
 class AgentRun(Base):
-    """One recorded agentic execution — the durable trace header."""
+    """One recorded agentic execution - the durable trace header."""
 
     __tablename__ = "agent_runs"
 
@@ -449,7 +450,7 @@ class AgentEvent(Base):
     status: Mapped[str] = mapped_column(String(16), default="ok")
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    # Activity-log v2 (normalized event contract — see services/activity.py)
+    # Activity-log v2 (normalized event contract - see services/activity.py)
     kind: Mapped[str] = mapped_column(String(24), default="note")
     title: Mapped[str] = mapped_column(String(512), default="")
     parent: Mapped[str] = mapped_column(String(64), default="")
@@ -474,7 +475,7 @@ def _uid() -> str:
 
 
 class ResearchRunV2(Base):
-    """A v2 research run — state machine owned by the durable job runner."""
+    """A v2 research run - state machine owned by the durable job runner."""
 
     __tablename__ = "research_runs_v2"
 
@@ -520,7 +521,7 @@ class RunStage(Base):
 
 
 class RunEvent(Base):
-    """Monotonic event stream per run — basis for SSE replay/resume."""
+    """Monotonic event stream per run - basis for SSE replay/resume."""
 
     __tablename__ = "run_events"
 
@@ -782,7 +783,7 @@ class Job(Base):
 
 
 class GeneratedArtifact(Base):
-    """A generated artifact — files agents produce (documents, sheets,
+    """A generated artifact - files agents produce (documents, sheets,
     media, code) registered for the Artifactory browser. Files live under
     data/media served at /media/<path>; this row is the catalog entry."""
 
@@ -804,7 +805,7 @@ class GeneratedArtifact(Base):
 
 
 class UserConnector(Base):
-    """A user's personal connector credentials — one row per (user, service).
+    """A user's personal connector credentials - one row per (user, service).
 
     The whole config blob is Fernet-encrypted at rest (``config_enc``); the
     API layer only ever returns field hints, never raw secrets. Tools resolve

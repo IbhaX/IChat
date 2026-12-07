@@ -1,12 +1,12 @@
 """Durable agentic-flow ledger: every agent run and every recorded step.
 
-Write-path is deliberately self-contained — it opens its own session per
+Write-path is deliberately self-contained - it opens its own session per
 batch of events and commits immediately, so the ledger survives request
 timeouts, SSE disconnects and process boundaries. All functions swallow
 errors: observability must never break the work it records.
 
 Activity-log v2: every event passing through ``tap_emit`` is normalized by
-``services.activity.enrich`` — the emit dict gains kind/status/title/
+``services.activity.enrich`` - the emit dict gains kind/status/title/
 parent/level fields (so SSE consumers get structure for free) and the
 ledger row stores them plus the raw payload for replay.
 """
@@ -22,7 +22,7 @@ from sqlalchemy import desc, select
 from app.models import AgentEvent, AgentRun
 from app.services import activity
 
-# Per-run sequence locks — fire-and-forget persist tasks can otherwise race
+# Per-run sequence locks - fire-and-forget persist tasks can otherwise race
 # on the max(seq) read and collide. Serialized per run, not globally.
 _seq_locks: dict[int, asyncio.Lock] = {}
 

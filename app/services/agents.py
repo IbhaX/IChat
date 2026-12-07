@@ -2,7 +2,7 @@
 
 Instead of making an HTTP call to our own /v1 endpoint (which causes
 DB session contention and deadlocks), we use the Gateway class directly
-to resolve the model, pick a key, and call the provider — then feed
+to resolve the model, pick a key, and call the provider - then feed
 the result to Pydantic AI as a custom model implementation.
 """
 
@@ -128,6 +128,15 @@ def _compile_system_prompt(agent_cfg: AgentConfig) -> str:
             traits.append(f"{label}: {v}/10")
     if traits:
         parts.append("## Personality & Behavior\n" + "\n".join(f"- {t}" for t in traits))
+    if agent_cfg.enable_tools or _tool_names(agent_cfg):
+        parts.append(
+            "## Native Tool Use\\n"
+            "You have native tools attached to this agent. Use the available tools directly when the task requires current facts, calculations, code execution, retrieval, or generation. "
+            "For web research, prefer web_search (Exa-backed when configured) or exa_search, then open relevant sources with http_get. "
+            "Do not claim a connector such as Tavily is required when web_search or exa_search is available. "
+            "Never claim a tool ran unless you actually invoked it and received its result. "
+            "Use only tools exposed to this agent; do not invent connector access."
+        )
     flags: list[str] = []
     if personality.get("ask_clarifying"):
         flags.append("Ask clarifying questions when the request is ambiguous.")
@@ -164,7 +173,7 @@ def _compile_system_prompt(agent_cfg: AgentConfig) -> str:
         prompt = "\n\n".join(parts) if parts else "You are a helpful assistant."
         return skills_mod.attach_instructions(prompt, skill_names)
     if agent_cfg.output_format == "json":
-        parts.append("Always respond with valid JSON only — no prose, no markdown fences.")
+        parts.append("Always respond with valid JSON only - no prose, no markdown fences.")
     if agent_cfg.output_format == "structured":
         from app.response_protocol import component_schemas
         parts.append(
@@ -184,7 +193,7 @@ def _cfg(agent_cfg: AgentConfig) -> dict[str, Any]:
 
 def _caps(cfg: dict[str, Any]) -> dict[str, Any]:
     """``capabilities`` may be a dict (wizard) or a plain list of strings
-    (builtin seed agents) — only the dict shape carries tool metadata."""
+    (builtin seed agents) - only the dict shape carries tool metadata."""
     caps = cfg.get("capabilities")
     return caps if isinstance(caps, dict) else {}
 
@@ -201,13 +210,23 @@ def _tool_names(agent_cfg: AgentConfig) -> list[str]:
     cfg = _cfg(agent_cfg)
     caps = _caps(cfg)
     explicit = caps.get("tools") or cfg.get("tools")
-    if caps.get("tools_enabled") or cfg.get("tools_enabled") \
-            or agent_cfg.enable_tools:
-        tools = list(explicit) if isinstance(explicit, list) \
-            and explicit else ["*"]
+    if isinstance(explicit, list):
+        tools = list(explicit)
+    elif caps.get("tools_enabled") or cfg.get("tools_enabled") or agent_cfg.enable_tools:
+        # Never interpret a bare enable_tools=True as access to every
+        # connector. Wildcard access must be explicitly requested as ["*"].
+        domain = str(cfg.get("domain") or _caps(cfg).get("domain") or "").lower()
+        defaults = {
+            "research": ["web_search", "exa_search", "http_get", "wikipedia", "rss_feed", "get_datetime"],
+            "engineering": ["web_search", "exa_search", "http_get", "python_exec", "calculator", "get_datetime"],
+            "data": ["python_exec", "calculator", "http_get", "web_search"],
+            "content": ["web_search", "exa_search", "http_get", "python_exec", "calculator", "get_datetime"],
+            "operations": ["web_search", "exa_search", "http_get", "python_exec", "calculator", "get_datetime"],
+        }
+        tools = defaults.get(domain, ["web_search", "http_get", "calculator", "get_datetime"])
     else:
-        tools = list(explicit) if isinstance(explicit, list) else []
-    # Skills may require tools the agent didn't explicitly enable —
+        tools = []
+    # Skills may require tools the agent didn't explicitly enable -
     # union them so the skill actually works.
     from app.services import skills as skills_mod
     for t in skills_mod.required_tools(_skill_names(agent_cfg)):
@@ -250,7 +269,7 @@ async def get_memory_text(query: str = "", conversation_id: str | None = None,
     except Exception:
         pass
     try:
-        # astrapy calls are synchronous HTTP — run off the event loop so a
+        # astrapy calls are synchronous HTTP - run off the event loop so a
         # slow Astra round-trip cannot stall concurrent requests.
         astra = await asyncio.to_thread(
             astra_memory.recall_text, query, tenant, conversation_id)
@@ -269,7 +288,7 @@ _TOOLISH_KEYS = {
 
 
 def _looks_like_tool_blob(text: str) -> bool:
-    """True when the reply is a tool call leaked as JSON text — weak models
+    """True when the reply is a tool call leaked as JSON text - weak models
     emit the call instead of invoking the tool. Shapes seen in the wild:
     ``{"query": ..., "max_results": 5}``, ``{"tool_calls": [{...}]}``, and
     the same nested inside a fake component's ``data``. Real response
@@ -299,11 +318,11 @@ def _looks_like_tool_blob(text: str) -> bool:
 
 _TOOL_BLOB_RETRY = (
     "Your previous reply was a raw tool-call JSON object, not an answer. "
-    "Write the actual answer for the user now as normal prose/components — "
+    "Write the actual answer for the user now as normal prose/components - "
     "never output a bare JSON object."
 )
 _TOOL_BLOB_FALLBACK = (
-    "*(could not produce an answer — the model emitted a tool call instead "
+    "*(could not produce an answer - the model emitted a tool call instead "
     "of text)*"
 )
 
@@ -340,7 +359,7 @@ async def _plain_text_fallback(
     timeout_s: float, limits: Any,
 ) -> str:
     """Re-run once with ``output_format='text'`` when structured output
-    fails validation or comes back empty — never show a raw envelope."""
+    fails validation or comes back empty - never show a raw envelope."""
     import copy
 
     from app.agents.factory import build_agent
@@ -370,8 +389,8 @@ async def run_agent(
     """Run an agent natively through pydantic-ai.
 
     Tool rounds, output-validation retries and provider failover all
-    happen inside the pydantic-ai run — no bespoke orchestration loops.
-    user is the verified caller — memory recall is scoped to it.
+    happen inside the pydantic-ai run - no bespoke orchestration loops.
+    user is the verified caller - memory recall is scoped to it.
     """
     from app.agents.factory import build_agent
 
@@ -391,7 +410,7 @@ async def run_agent(
                       usage_limits=limits),
             timeout=timeout_s)
     except Exception as e:
-        # Output-validation retries exhausted on a structured agent —
+        # Output-validation retries exhausted on a structured agent -
         # retry once as plain text instead of returning the raw error.
         if agent_cfg.output_format != "structured" or (
                 "retries" not in str(e).lower()
@@ -407,7 +426,7 @@ async def run_agent(
             agent_cfg, deps, message, history, custom, timeout_s, limits)
     text = out if isinstance(out, str) else ""
     if _looks_like_tool_blob(text):
-        # Weak models can leak the call as text — retry once with the
+        # Weak models can leak the call as text - retry once with the
         # leaked blob visible in history, then give up honestly.
         try:
             retry = await asyncio.wait_for(
@@ -443,7 +462,7 @@ def _maybe_structured(agent_cfg: AgentConfig, content: str) -> str:
             continue
         if env.content or env.components:
             return envelope_to_fence(env)
-        # Valid shape but empty envelope — treat as a failed answer.
+        # Valid shape but empty envelope - treat as a failed answer.
         return _TOOL_BLOB_FALLBACK if structured else content
     return content
 
@@ -458,7 +477,7 @@ async def stream_agent(
     """Stream an agent reply via pydantic-ai's native streaming.
 
     Structured-output and tool-enabled agents run buffered (native tool
-    rounds + output validation), then emit one SSE chunk — the same
+    rounds + output validation), then emit one SSE chunk - the same
     downstream contract as before.
     """
     from app.agents.factory import build_agent

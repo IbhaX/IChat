@@ -22,7 +22,7 @@ from typing import Any
 ZIP_URL = "https://codeload.github.com/msitarzewski/agency-agents/zip/refs/heads/main"
 OUT = Path(__file__).resolve().parent.parent / "app" / "data" / "agency_agents.json"
 SKIP_DIRS = {".github", "examples", "integrations"}
-_MAX_PROMPT = 12000  # chars — a few files run 20-28KB of examples; cap them
+_MAX_PROMPT = 12000  # chars - a few files run 20-28KB of examples; cap them
 
 
 def _frontmatter(raw: str) -> dict[str, Any] | None:

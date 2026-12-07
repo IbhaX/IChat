@@ -24,13 +24,13 @@ def auth_required() -> bool:
     """Whether /v1 endpoints require an authenticated user session.
 
     Sourced from ``Settings.auth_required`` (env ``NOVA_AUTH_REQUIRED`` or
-    .env) — read lazily so tests can flip it without re-importing."""
+    .env) - read lazily so tests can flip it without re-importing."""
     from app.config import get_settings
     return bool(get_settings().auth_required)
 
 
 def is_admin_email(email: str) -> bool:
-    """Whether ``email`` is in the ``ADMIN_EMAILS`` env allowlist — those
+    """Whether ``email`` is in the ``ADMIN_EMAILS`` env allowlist - those
     accounts always hold the admin role."""
     from app.config import get_settings
     allowed = {e.strip().lower()
@@ -153,26 +153,27 @@ def bearer_token(authorization: str | None) -> str:
 # ---------------------------------------------------------------- plans
 
 PLAN_LIMITS: dict[str, dict[str, int]] = {
-    # credits_per_month: 100 billed tokens = 1 credit
+    # credits_per_month: 100 billed tokens = 1 credit.
+    # cost_budget_microusd: hard rolling 30-day upstream AI spend ceiling.
     "free": {"requests_per_day": 100, "research_per_day": 5,
              "documents": 20, "rooms": 5, "collections": 3,
-             "credits_per_month": 1000},
+             "credits_per_month": 1000, "cost_budget_microusd": 50000},
     "basic": {"requests_per_day": 300, "research_per_day": 15,
               "documents": 50, "rooms": 15, "collections": 8,
-              "credits_per_month": 5000},
+              "credits_per_month": 5000, "cost_budget_microusd": 750000},
     "plus": {"requests_per_day": 600, "research_per_day": 30,
              "documents": 100, "rooms": 30, "collections": 15,
-             "credits_per_month": 15000},
+             "credits_per_month": 15000, "cost_budget_microusd": 1500000},
     "pro": {"requests_per_day": 1000, "research_per_day": 50,
             "documents": 200, "rooms": 50, "collections": 25,
-            "credits_per_month": 40000},
+            "credits_per_month": 40000, "cost_budget_microusd": 3000000},
     "ultra": {"requests_per_day": 5000, "research_per_day": 200,
               "documents": 1000, "rooms": 200, "collections": 100,
-              "credits_per_month": 150000},
+              "credits_per_month": 150000, "cost_budget_microusd": 7500000},
     # legacy aliases kept for accounts provisioned before tiers existed
     "team": {"requests_per_day": 5000, "research_per_day": 200,
              "documents": 1000, "rooms": 200, "collections": 100,
-             "credits_per_month": 150000},
+             "credits_per_month": 150000, "cost_budget_microusd": 7500000},
 }
 
 

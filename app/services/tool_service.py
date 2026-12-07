@@ -2,8 +2,8 @@
 
 Every tool is async, returns a uniform ``ToolResult`` envelope
 ``{ok, data, error, cache_hit, truncated}``, and is logged to
-``tool_calls``. Errors travel inside the envelope — never raised into the
-agent loop — with one of the standard error codes.
+``tool_calls``. Errors travel inside the envelope - never raised into the
+agent loop - with one of the standard error codes.
 
 Tools: ``search``, ``fetch_page``, ``browse``, ``read_pdf``,
 ``academic_search``, ``run_python``.
@@ -270,7 +270,7 @@ async def fetch_page(
             else ".html")
 
         if "pdf" in ctype or final_url.lower().endswith(".pdf"):
-            text = "(PDF — extract with read_pdf)"
+            text = "(PDF - extract with read_pdf)"
             content_type, meta = "pdf", {"title": None, "author": None,
                                          "published_at": None,
                                          "has_references": False,
@@ -348,7 +348,7 @@ _DDG_DEAD = False  # skip DDG for the process once it proves unreachable
 
 
 async def _bing_search(query: str, num: int) -> list[dict[str, str]]:
-    """Bing HTML fallback — keyless, reachable where duckduckgo is blocked."""
+    """Bing HTML fallback - keyless, reachable where duckduckgo is blocked."""
     async with httpx.AsyncClient(timeout=15, follow_redirects=True) as c:
         r = await c.get("https://www.bing.com/search",
                         params={"q": query, "count": num},
@@ -374,7 +374,7 @@ async def _bing_search(query: str, num: int) -> list[dict[str, str]]:
 
 
 def _bing_real_url(href: str) -> str:
-    """Bing wraps targets as bing.com/ck/a?…u=a1<base64url(url)> — decode."""
+    """Bing wraps targets as bing.com/ck/a?…u=a1<base64url(url)> - decode."""
     import base64
 
     m = re.search(r"[?&]u=a1([^&]+)", href)
@@ -684,7 +684,7 @@ async def run_python(
     actor: str = "",
 ) -> ToolResult:
     """Sandbox-lite Python executor: AST allowlist, isolated scratch dir,
-    no env vars, wall-clock timeout. NOT a security boundary — real
+    no env vars, wall-clock timeout. NOT a security boundary - real
     isolation needs the container sandbox (spec §15.3)."""
     t0 = time.monotonic()
     result: ToolResult
@@ -801,7 +801,7 @@ async def browse(
         result = await fetch_page(session, url, mode="reader",
                                   max_chars=max_chars, run_id=run_id,
                                   actor=actor)
-        result.data["degraded"] = "playwright unavailable — static fetch used"
+        result.data["degraded"] = "playwright unavailable - static fetch used"
         return result
     result: ToolResult
     try:

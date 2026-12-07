@@ -1,4 +1,4 @@
-/* Agent Builder Wizard — 6 steps, live preview, test chat.
+/* Agent Builder Wizard - 6 steps, live preview, test chat.
    Emits config compatible with backend _compile_system_prompt:
    {basic, personality, instructions, execution, capabilities} */
 (function(){
@@ -80,7 +80,7 @@ const BODIES={
   personality:()=>`
     <h3 style="margin-bottom:4px">Personality & behavior</h3>
     <p class="tx-3 t-xs" style="margin:0 0 18px">How should the agent communicate?</p>
-    <div class="label" style="margin-bottom:8px">Presets — click to apply</div>
+    <div class="label" style="margin-bottom:8px">Presets - click to apply</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px">
       ${PRESETS.map((p,i)=>`<div class="ui-pcard" data-preset="${i}" style="padding:10px;text-align:center"><div style="font-size:18px">${p.ico}</div><b style="font-size:11px">${p.name}</b></div>`).join('')}
     </div>
@@ -105,16 +105,16 @@ const BODIES={
     <p class="tx-3 t-xs" style="margin:0 0 18px">The core instructions the model follows.</p>
     ${fld('System prompt',`<textarea id="w_system_prompt" class="ui-editor" rows="6" placeholder="You are an expert code reviewer. Be concise.">${esc(V('system_prompt'))}</textarea><div class="editor-foot"><span id="w_spCount">${(V('system_prompt')||'').length} chars</span></div>`)}
     ${fld('Custom rules',txa('custom_rules','Always start with a summary. Use bullet points.…'),'How the agent structures and formats answers')}
-    ${fld('Constraints',txa('constraints','Only analyze provided code. Max 5 issues per review.…',2),'Hard limits — what it must not do')}
+    ${fld('Constraints',txa('constraints','Only analyze provided code. Max 5 issues per review.…',2),'Hard limits - what it must not do')}
     ${fld('Knowledge base',txa('knowledge','Familiar with Python, TypeScript. Uses OWASP Top 10…'),'Domain facts the agent should assume')}`,
   capabilities:()=>`
     <h3 style="margin-bottom:4px">Capabilities</h3>
     <p class="tx-3 t-xs" style="margin:0 0 18px">Tools the agent can use during a conversation.</p>
-    <div class="label" style="margin-bottom:8px">Tool plugins — click to enable</div>
+    <div class="label" style="margin-bottom:8px">Tool plugins - click to enable</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px" id="w_toolGrid">
       <div class="ui-pcard" id="w_toolLoading"><span class="tx-3 t-sm">Loading tools…</span></div>
     </div>
-    <div class="label" style="margin-bottom:8px">Skills — prompt methods & playbooks (click to attach)</div>
+    <div class="label" style="margin-bottom:8px">Skills - prompt methods & playbooks (click to attach)</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px" id="w_skillGrid">
       <span class="tx-3 t-sm">Loading skills…</span>
     </div>
@@ -204,9 +204,9 @@ function persSummary(){
 }
 function reviewSummary(){
   const rows=[
-    ['Name',W.name||'—'],['Category',W.category||'—'],['Model',W.model],
-    ['Objective',W.objective||'—'],
-    ['Style',[W.communication_style,W.tone].filter(Boolean).join(' · ')||'—'],
+    ['Name',W.name||'-'],['Category',W.category||'-'],['Model',W.model],
+    ['Objective',W.objective||'-'],
+    ['Style',[W.communication_style,W.tone].filter(Boolean).join(' · ')||'-'],
     ['Traits',`C${W.creativity} F${W.formality} A${W.assertiveness} E${W.empathy}`],
     ['Tools',W.enable_tools?'enabled':'off'],
     ['Visibility / status',`${W.visibility} · ${W.status}`],

@@ -1,4 +1,4 @@
-"""python -m chat — start the gateway and open the chat UI in a browser."""
+"""python -m chat - start the gateway and open the chat UI in a browser."""
 
 from app.cli import main
 

@@ -1,15 +1,15 @@
-/* NovaAuth — app-wide sign-in gate.
+/* NovaAuth - app-wide sign-in gate.
    Loaded on every page via partials/ui.html. When NOVA_AUTH_REQUIRED is
    on, unauthenticated visitors are redirected to /login; a valid session
    injects the account chip (name + sign out) into the shared topnav.
    Exempt paths: /login, /share/* (share links are capabilities) and
-   /textbook/* — the textbook page is a data-free shell; its document and
+   /textbook/* - the textbook page is a data-free shell; its document and
    PDF endpoints enforce auth server-side, and the page itself redirects
    to /login when the document fetch 401s. The exemption lets the
    headless PDF exporter load the page under gateway-key auth. */
 (function(){
   const EXEMPT=/^\/(login|share|textbook)(\/|$)/;
-  // The landing page at / is public — sign-in CTAs live on it.
+  // The landing page at / is public - sign-in CTAs live on it.
   if(EXEMPT.test(location.pathname)||location.pathname==='/')return;
 
   const API_BASE=localStorage.getItem('gateway_url')||'';
@@ -44,14 +44,14 @@
     async logout(){
       try{await fetch(API_BASE+'/v1/auth/logout',{method:'POST',headers:headers()});}catch(_){}
       try{localStorage.removeItem('nova_user_token');localStorage.removeItem('nova_user');}catch(_){}
-      location.assign('https://ibhax.com/sso/logout?return='+encodeURIComponent('https://ibhax.com/'));
+      location.assign('https://iauth.ibhax.com/sso/logout?return='+encodeURIComponent('https://ibhax.com/'));
       return;
       localStorage.removeItem('nova_user_token');localStorage.removeItem('nova_user');
       toLogin();
     },
     /* RBAC: hide elements marked data-admin (nav items, buttons) when the
        signed-in account lacks the admin role. No user (auth off or
-       gateway-key tooling) leaves everything visible. Idempotent — safe
+       gateway-key tooling) leaves everything visible. Idempotent - safe
        to re-run as nav shells mount. */
     applyRoleNav(){
       if(!state.user)return;
@@ -63,7 +63,7 @@
   };
 
   // With no stored token we can't know whether auth is required without
-  // asking the server — hide the page for that one round-trip so a gated
+  // asking the server - hide the page for that one round-trip so a gated
   // install never flashes content.
   const hadToken=!!localStorage.getItem('nova_user_token');
   if(!hadToken)document.documentElement.style.visibility='hidden';
@@ -71,7 +71,7 @@
 
   // Static user blocks anywhere on the page: .js-user-name (text),
   // .js-user-avatar (initial), .js-user-role, .js-logout (click wiring).
-  // Re-runs as shells mount late — cheap and idempotent.
+  // Re-runs as shells mount late - cheap and idempotent.
   function paintUserBlocks(){
     if(!state.user)return;
     const name=state.user.display_name||state.user.username||'';
@@ -156,7 +156,7 @@
         state.user=d.user;
         localStorage.setItem('nova_user',JSON.stringify(d.user));
         reveal();
-        // The shared topnav is injected by app-nav.js on DOMContentLoaded —
+        // The shared topnav is injected by app-nav.js on DOMContentLoaded -
         // it may not exist yet on slow parses; poll briefly then give up.
         let n=0;const t=setInterval(()=>{
           paintChip();paintUserBlocks();if(++n>30)clearInterval(t);},100);

@@ -1,9 +1,9 @@
-"""Orchestration engine — plan, delegate, execute, validate, synthesize.
+"""Orchestration engine - plan, delegate, execute, validate, synthesize.
 
 The central coordinator for multi-agent work. Turns a classified request
 into an ``ExecutionPlan`` of ``TaskStep``s, runs independent steps in
 parallel per dependency level, validates each output, resolves conflicts
-in a synthesis pass, and degrades gracefully at every stage — a failed
+in a synthesis pass, and degrades gracefully at every stage - a failed
 step never takes the whole request down.
 
 Delegation is bounded: the plan caps steps and experts cannot spawn
@@ -46,7 +46,7 @@ class TraceEvent:
 
 
 class ExecutionTrace:
-    """Structured, serializable execution record — the observability layer."""
+    """Structured, serializable execution record - the observability layer."""
 
     def __init__(self, emit: Any | None = None) -> None:
         self._emit = emit or (lambda ev: None)
@@ -104,7 +104,7 @@ class ExecutionPlan:
             lvl = [s for s in remaining
                    if all(d in done for d in s.depends_on)]
             if not lvl:
-                lvl = remaining  # cycle — break it, run the rest
+                lvl = remaining  # cycle - break it, run the rest
             out.append(lvl)
             done.update(s.id for s in lvl)
             remaining = [s for s in remaining if s not in lvl]
@@ -125,7 +125,7 @@ class StepResult:
 
 @dataclass
 class OrchestrationResult:
-    """The terminal state — always populated, never an exception."""
+    """The terminal state - always populated, never an exception."""
 
     answer: str
     intent: str
@@ -149,10 +149,10 @@ Rules:
 - 1-{max_steps} steps. Do not delegate what a single expert can do alone.
 - Each step: a registry expert name, a concrete task, and dependencies on
   prior step ids (empty when it can start immediately).
-- Independent steps MUST NOT depend on each other — they run in parallel.
+- Independent steps MUST NOT depend on each other - they run in parallel.
 - Put verification (fact_checker or code_reviewer) after the producer step
   when accuracy matters.
-- The final step is added by the orchestrator — do not plan synthesis.
+- The final step is added by the orchestrator - do not plan synthesis.
 
 Output JSON only:
 {{"rationale": "one line", "steps": [{{"id": "s1", "expert": "...", "task": "...",
@@ -200,7 +200,7 @@ def _parse_plan(text: str) -> tuple[list[TaskStep], str]:
 
 
 def _template_plan(question: str, ir: IntentResult) -> ExecutionPlan:
-    """Deterministic plans for well-understood intents — no LLM needed."""
+    """Deterministic plans for well-understood intents - no LLM needed."""
     q = question.strip()
     if ir.intent is Intent.RESEARCH:
         steps = [
@@ -259,7 +259,7 @@ async def build_plan(
     ir: IntentResult, history: list[dict[str, Any]] | None = None,
     emit: Any | None = None, trace: ExecutionTrace | None = None,
 ) -> ExecutionPlan:
-    """Build an execution plan — template first, LLM planner for complex."""
+    """Build an execution plan - template first, LLM planner for complex."""
     if ir.complexity is not Complexity.COMPLEX or ir.intent is Intent.CHAT:
         return _template_plan(question, ir)
 
@@ -282,12 +282,12 @@ async def build_plan(
     if not steps:
         if trace:
             trace.record("stage", "orchestrator",
-                         "LLM plan unusable — template plan instead",
+                         "LLM plan unusable - template plan instead",
                          status="skip")
         return _template_plan(question, ir)
     if trace:
         trace.record("stage", "orchestrator",
-                     f"Plan: {len(steps)} step(s) — {rationale or 'llm'}")
+                     f"Plan: {len(steps)} step(s) - {rationale or 'llm'}")
     return ExecutionPlan(steps, ir.intent.value, "llm", rationale)
 
 
@@ -334,13 +334,13 @@ async def _run_step(
     """Run one delegated step with timeout, retry and validation."""
     expert = experts.get_expert(step.expert)
     if expert is None:
-        trace.record("step_fail", step.expert, "unknown expert — skipped",
+        trace.record("step_fail", step.expert, "unknown expert - skipped",
                      status="skip", task_id=step.id)
         return StepResult(step.id, step.expert, False,
                           error="unknown expert")
     t0 = time.monotonic()
     trace.record("step_start", expert.name,
-                 f"{expert.title} — {step.task[:80]}",
+                 f"{expert.title} - {step.task[:80]}",
                  task_id=step.id, status="running")
 
     # Working context: the question + bounded conversation history +
@@ -364,7 +364,7 @@ async def _run_step(
                   "status": "done"})
         elif r:
             ctx_parts.append(
-                f"### Output of step {dep} ({r.expert}) — FAILED: {r.error}")
+                f"### Output of step {dep} ({r.expert}) - FAILED: {r.error}")
     ctx = "\n\n".join(ctx_parts)
     hist_txt = ""
     if history:
@@ -464,11 +464,11 @@ async def _synthesize(
     if not ok_steps:
         return CallResult(text="", degraded=True, error="no successful steps")
     if len(ok_steps) == 1 and all(r.ok for r in results):
-        # Single clean result — pass it through, no extra model call.
+        # Single clean result - pass it through, no extra model call.
         return CallResult(text=ok_steps[0].text,
                           model=ok_steps[0].model, attempts=1)
     bundle = "\n\n".join(
-        f"### Step {r.step_id} — {r.expert} ({'ok' if r.ok else 'failed'})\n"
+        f"### Step {r.step_id} - {r.expert} ({'ok' if r.ok else 'failed'})\n"
         f"{r.text[:_MAX_UPSTREAM_CHARS]}"
         for r in results
     )
@@ -516,14 +516,14 @@ async def orchestrate(
     run_id = getattr(emit, "run_id", None) or uuid.uuid4().hex[:10]
     ir = intent or classify(question, history)
     trace.record("stage", "orchestrator",
-                 f"run {run_id} — {ir.rationale}", task_id="orchestrator")
+                 f"run {run_id} - {ir.rationale}", task_id="orchestrator")
 
     try:
         plan = await build_plan(gateway, session, question, ir,
                                 history, emit, trace)
     except Exception as e:                       # planner must never break it
         trace.record("stage", "orchestrator",
-                     f"planning failed ({e}) — template plan", status="fail")
+                     f"planning failed ({e}) - template plan", status="fail")
         plan = _template_plan(question, ir)
     for step in plan.steps:
         step.model = step.model if step.model != "auto" else model
@@ -533,7 +533,7 @@ async def orchestrate(
               "text": step.task[:160]})
 
     if not plan.steps:
-        # Nothing delegable — single generic pass.
+        # Nothing delegable - single generic pass.
         plan = ExecutionPlan(
             [TaskStep("s1", "writer", question)],
             ir.intent.value, "single", "no delegable steps")
@@ -610,14 +610,14 @@ async def orchestrate(
             question=question, emit=emit)
         if rescued:
             trace.record("done", "orchestrator",
-                         "steps failed — answered by direct fallback",
+                         "steps failed - answered by direct fallback",
                          status="ok")
             return OrchestrationResult(
                 answer=rescued, intent=ir.intent.value, strategy=plan.strategy,
                 steps=ordered, trace=trace.as_dicts(), degraded=True,
                 meta={"run_id": run_id, "failures": []})
-        # Last resort: honest partial — what completed, what failed.
-        trace.record("done", "orchestrator", "all steps failed — partial response",
+        # Last resort: honest partial - what completed, what failed.
+        trace.record("done", "orchestrator", "all steps failed - partial response",
                      status="fail")
         return OrchestrationResult(
             answer=last_resort_answer(
@@ -633,7 +633,7 @@ async def orchestrate(
 
     degraded = final.degraded or any(not r.ok for r in ordered)
     trace.record("done", "orchestrator",
-                 f"done — {len(ok)}/{len(ordered)} steps ok"
+                 f"done - {len(ok)}/{len(ordered)} steps ok"
                  + (" (degraded)" if degraded else ""))
     return OrchestrationResult(
         answer=final.text,

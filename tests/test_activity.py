@@ -46,7 +46,7 @@ class TestNormalize:
 
     def test_step_lifecycle(self):
         s = n({"event": "step_start", "actor": "deep_researcher",
-               "text": "Deep Researcher — gather findings"})
+               "text": "Deep Researcher - gather findings"})
         d = n({"event": "step_done", "actor": "deep_researcher",
                "duration_ms": 3000})
         f = n({"event": "step_fail", "actor": "deep_researcher"})
@@ -176,7 +176,7 @@ class TestLedger:
         ev = {"event": "note", "text": "hello"}
         tap(ev)
         assert ev["kind"] == "note" and got == [ev]
-        # tap_emit persists fire-and-forget via create_task — drain it so the
+        # tap_emit persists fire-and-forget via create_task - drain it so the
         # stray task can't leak into the next test's fresh run/DB.
         import asyncio
         await asyncio.gather(

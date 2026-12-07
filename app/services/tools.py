@@ -1,4 +1,4 @@
-"""Built-in agent tools — a small plugin registry of safe, local functions
+"""Built-in agent tools - a small plugin registry of safe, local functions
 exposed to models via OpenAI-style function calling.
 
 Each tool: name, description (sent to model), JSON-schema parameters,
@@ -126,7 +126,7 @@ async def _http_get(url: str, max_chars: int = 4000) -> str:
         return f"fetch error: {type(e).__name__}: {e}"
 
 
-_DDG_DEAD = False  # set once DDG times out/errors — skip it for the process
+_DDG_DEAD = False  # set once DDG times out/errors - skip it for the process
 
 
 async def _ddg_search_text(query: str, max_results: int) -> str:
@@ -165,7 +165,7 @@ async def _ddg_search_text(query: str, max_results: int) -> str:
 
 
 def _bing_real_url(href: str) -> str:
-    """Bing wraps targets as bing.com/ck/a?…u=a1<base64url(url)> — decode."""
+    """Bing wraps targets as bing.com/ck/a?…u=a1<base64url(url)> - decode."""
     import base64
 
     m = re.search(r"[?&]u=a1([^&]+)", href)
@@ -178,7 +178,7 @@ def _bing_real_url(href: str) -> str:
 
 
 async def _bing_search_text(query: str, max_results: int) -> str:
-    """Bing HTML scrape — reachable where duckduckgo is blocked, still keyless."""
+    """Bing HTML scrape - reachable where duckduckgo is blocked, still keyless."""
     from bs4 import BeautifulSoup
 
     async with httpx.AsyncClient(timeout=15, follow_redirects=True) as c:
@@ -208,16 +208,26 @@ async def _bing_search_text(query: str, max_results: int) -> str:
 
 
 async def _web_search(query: str, max_results: int = 5) -> str:
-    """Keyless web search: DuckDuckGo lite, falling back to Bing.
+    """Search Exa first for relevance and freshness; fall back to keyless search.
 
-    Some networks block duckduckgo entirely — remember the failure for the
-    process and go straight to Bing instead of paying an 8s timeout per call.
+    The Exa key is already configured for this installation. Prefer its
+    neural ranking over scraping general search HTML, which can return
+    unrelated navigation pages or stale keyword matches. DDG/Bing remain
+    resilience fallbacks when Exa is unavailable or returns no results.
     """
     global _DDG_DEAD
+    try:
+        if await _exa_api_key():
+            out = await _exa_search(query, num_results=max_results, contents="none")
+            low = (out or "").lstrip().lower()
+            if out.strip() and not low.startswith(("exa_search error", "exa_search unavailable", "no results found")):
+                return out
+    except Exception:
+        pass
     if not _DDG_DEAD:
         try:
             out = await _ddg_search_text(query, max_results)
-            if not out.startswith("search error:"):
+            if not out.startswith("search error:") and out.strip() != "No results found.":
                 return out
         except Exception:
             pass
@@ -236,7 +246,7 @@ _EXA_KEY_CACHE: str | None = None
 async def _exa_api_key() -> str:
     """Resolve the Exa key: EXA_API_KEY env first, then Settings
     (``.env`` is read by pydantic Settings, not os.environ), then the
-    settings table key ``exa_api_key``. Only non-empty keys are cached —
+    settings table key ``exa_api_key``. Only non-empty keys are cached -
     an unset key is re-resolved on the next call."""
     global _EXA_KEY_CACHE
     import os
@@ -272,7 +282,7 @@ async def _exa_api_key() -> str:
 
 async def _exa_search(query: str, num_results: int = 5,
                       contents: str = "none") -> str:
-    """Exa neural/semantic web search — higher-quality results than
+    """Exa neural/semantic web search - higher-quality results than
     keyword scraping. Default ``contents=none`` keeps it on Exa's
     cheapest metadata-only tier; pass ``highlights`` or ``text`` only
     when snippets/page text are actually needed."""
@@ -319,7 +329,7 @@ _PY_MAX_FILES = 8
 async def _python_exec(code: str = "", timeout: int = 30) -> str:
     """Run a python snippet in a scrubbed-env subprocess.
 
-    Isolated mode (``-I``), minimal environment (no app env vars — secrets
+    Isolated mode (``-I``), minimal environment (no app env vars - secrets
     can't leak), tempdir cwd, hard timeout, bounded output. Files the
     snippet produces are published under ``/media/<file>`` like generated
     media.
@@ -396,7 +406,7 @@ _MEDIA_DIR = None
 
 
 def _media_dir() -> Any:
-    """``data/media`` under the project root — created lazily."""
+    """``data/media`` under the project root - created lazily."""
     global _MEDIA_DIR
     if _MEDIA_DIR is None:
 
@@ -409,7 +419,7 @@ def _media_dir() -> Any:
 
 
 async def _generate_image(prompt: str, width: int = 1024, height: int = 1024) -> str:
-    """Free image generation via pollinations.ai — no API key needed.
+    """Free image generation via pollinations.ai - no API key needed.
 
     The URL generates on first fetch and is CDN-cached afterwards, so we
     return the URL directly instead of downloading the bytes."""
@@ -495,7 +505,7 @@ async def _wikipedia(query: str) -> str:
     if r.status_code != 200:
         return f"wikipedia error: {r.status_code}"
     d = r.json()
-    return (f"{d.get('title')} — {d.get('description') or ''}\n"
+    return (f"{d.get('title')} - {d.get('description') or ''}\n"
             f"{d.get('extract', '')[:2500]}\n"
             f"{d.get('content_urls', {}).get('desktop', {}).get('page', '')}")
 
@@ -566,7 +576,7 @@ async def _currency_convert(amount: float, from_currency: str,
                         params={"base": from_currency.upper(),
                                 "symbols": to_currency.upper()})
     if r.status_code != 200:
-        return f"currency error: {r.status_code} — check the ISO codes"
+        return f"currency error: {r.status_code} - check the ISO codes"
     d = r.json()
     rate = d.get("rates", {}).get(to_currency.upper())
     if rate is None:
@@ -592,10 +602,10 @@ _TRANSFORMS = {
 
 
 async def _text_transform(text: str, operation: str) -> str:
-    """Deterministic text ops — no model needed for encoding/hashing."""
+    """Deterministic text ops - no model needed for encoding/hashing."""
     fn = _TRANSFORMS.get(operation)
     if fn is None:
-        return "unknown op — use: " + ", ".join(sorted(_TRANSFORMS))
+        return "unknown op - use: " + ", ".join(sorted(_TRANSFORMS))
     try:
         return str(fn(text))
     except Exception as exc:
@@ -618,7 +628,7 @@ async def _qr_code(text: str) -> str:
 
     await asyncio.to_thread(_render)
     record(fname, title=f"QR: {text[:60]}", extra={"tool": "qr_code"})
-    return f"QR code saved: /media/{fname} — {text[:80]}"
+    return f"QR code saved: /media/{fname} - {text[:80]}"
 
 
 # ---------- registry ----------
@@ -654,7 +664,8 @@ TOOLS: dict[str, Tool] = {
             icon="🌐",
             description=(
                 "Search the web and return ranked results with titles, URLs "
-                "and snippets (DuckDuckGo, no key needed)."
+                "and publication dates where available. Uses Exa neural search "
+                "first when configured, with DuckDuckGo/Bing fallbacks."
             ),
             parameters={
                 "type": "object",
@@ -670,7 +681,7 @@ TOOLS: dict[str, Tool] = {
             name="exa_search",
             icon="🔎",
             description=(
-                "Exa neural/semantic web search — higher-quality results "
+                "Exa neural/semantic web search - higher-quality results "
                 "than keyword scraping. Requires EXA_API_KEY; cheapest "
                 "metadata-only tier by default (no page contents). Use "
                 "web_search when no key is configured."
@@ -711,7 +722,7 @@ TOOLS: dict[str, Tool] = {
             icon="🎨",
             description=(
                 "Generate an image from a text prompt (free, no key needed). "
-                "Returns a URL — show it with an image_gallery component."
+                "Returns a URL - show it with an image_gallery component."
             ),
             parameters={
                 "type": "object",
@@ -729,7 +740,7 @@ TOOLS: dict[str, Tool] = {
             icon="🔊",
             description=(
                 "Turn text into spoken audio (free TTS). Returns an audio "
-                "file URL — play it with an audio component."
+                "file URL - play it with an audio component."
             ),
             parameters={
                 "type": "object",
@@ -772,7 +783,7 @@ TOOLS: dict[str, Tool] = {
             name="wikipedia",
             icon="📚",
             description=(
-                "Look up a topic on Wikipedia — resolves the best article "
+                "Look up a topic on Wikipedia - resolves the best article "
                 "and returns its summary + link."
             ),
             parameters={
@@ -862,7 +873,7 @@ TOOLS: dict[str, Tool] = {
             name="qr_code",
             icon="🔳",
             description=(
-                "Generate a QR code PNG for text or a URL — returns a "
+                "Generate a QR code PNG for text or a URL - returns a "
                 "downloadable /media/ link (also catalogued in Artifactory)."
             ),
             parameters={
@@ -879,7 +890,7 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-# Connector-backed tools — registered last so they share the same registry.
+# Connector-backed tools - registered last so they share the same registry.
 # Each resolves the calling user's credentials at run time via the request
 # contextvar, keeping connector configs strictly per-tenant.
 from app.services import connectors as _connectors  # noqa: E402
@@ -1038,7 +1049,7 @@ def search_sources(output: str) -> list[dict[str, str]]:
     search tools emit into structured source dicts.
 
     Bounded to 10 entries, http(s) URLs only, deduped by URL, stable id
-    from a SHA-256 prefix of the URL. Snippets are copied verbatim —
+    from a SHA-256 prefix of the URL. Snippets are copied verbatim -
     never invented.
     """
     import hashlib
@@ -1087,9 +1098,9 @@ def _tool_outcome(name: str, out: str) -> tuple[bool, bool]:
     """(ok, empty) classification for a finished tool call.
 
     Exa 'unavailable'/errors, HTTP >=400 and 'No results found' are
-    unavailable/failed/empty — never reported as successful facts.
+    unavailable/failed/empty - never reported as successful facts.
     """
-    # Classify by the leading status/prefix only — a fetched article that
+    # Classify by the leading status/prefix only - a fetched article that
     # happens to contain the word "unavailable" is still a success.
     low = (out or "").lstrip().lower()
     failed = low.startswith((
@@ -1123,7 +1134,7 @@ def _emit_tool_result(
     *, task_id: str | None = None, parent_task_id: str | None = None,
     actor: str = "",
 ) -> None:
-    """One structured tool-result event — name, inputs, outcome, duration."""
+    """One structured tool-result event - name, inputs, outcome, duration."""
     ok, empty = _tool_outcome(name, out)
     emit({
         "event": "tool", "tool": name, "args": _brief_args(args),
@@ -1184,7 +1195,7 @@ async def execute_observed_tool(
 
 
 def _routing_once(emit: Callable[[dict[str, Any]], None]) -> Callable[[dict[str, Any]], None]:
-    """Drop routing/try/skip spam on repeat calls — keep fail/next/retry."""
+    """Drop routing/try/skip spam on repeat calls - keep fail/next/retry."""
     drop = {"routing", "try", "skip"}
     return lambda ev: None if ev.get("event") in drop else emit(ev)
 
@@ -1252,7 +1263,7 @@ def _sanitize_final_text(text: str) -> str:
     t = _TOOL_TAIL_RE.sub("", t)          # unclosed <tool_call>… tail
     t = _ARG_TAG_RE.sub("", t)
     t = _ARG_OPEN_RE.sub("", t)
-    # Repair the envelope fence tag when a model/stream splits it —
+    # Repair the envelope fence tag when a model/stream splits it -
     # ```nova\n-response, ```nova response, ```nova_response all normalize
     # to ```nova-response so the envelope parser (and UI) can read it.
     t = re.sub(r"```\s*nova[\s\-_]*response\b", "```nova-response", t)
@@ -1286,7 +1297,7 @@ def _sanitize_result(result: dict[str, Any]) -> dict[str, Any]:
 
 _TOOL_POLICY = (
     "Tool use policy: answer directly, without calling any tool, whenever you "
-    "can — greetings, small talk, opinions, or anything answerable from this "
+    "can - greetings, small talk, opinions, or anything answerable from this "
     "conversation or your own knowledge. Call a tool only when the user needs "
     "information you don't have (current facts, sources), an exact calculation, "
     "or media generation they asked for. Never call tools speculatively."

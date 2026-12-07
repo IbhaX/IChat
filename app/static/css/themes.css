@@ -1,4 +1,4 @@
-/* Per-theme typefaces — one bundled request. */
+/* Per-theme typefaces - one bundled request. */
 @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;700&family=Lato:wght@400;700&family=Open+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Public+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap");
 
 /* ---------- DARK (default) ---------- */
@@ -73,7 +73,7 @@
 }
 
 /* ==========================================================================
-   EXTRA THEMES — one per design system (see awesome-design-md skills)
+   EXTRA THEMES - one per design system (see awesome-design-md skills)
    ========================================================================== */
 
 /* ElevenLabs: editorial off-white, ink CTAs, pastel atmosphere */
@@ -191,7 +191,7 @@
   --r-md:12px; --r-lg:20px; --r-xl:24px;
 }
 
-/* Stage: cinematic blue-violet — the roleplay page's native palette */
+/* Stage: cinematic blue-violet - the roleplay page's native palette */
 [data-theme="stage"]{
   --control-thumb:#fff; --on-provider:#fff; --code-text:#e6e6e6; --scrim:rgba(4,6,10,.6);
   color-scheme:dark;
@@ -264,7 +264,7 @@
 }
 
 /* Figma: monochrome editorial chrome, pill CTAs, pastel color-block
-   glow — weight carries hierarchy, shadows stay rare */
+   glow - weight carries hierarchy, shadows stay rare */
 [data-theme="figma"]{
   --control-thumb:#fff; --on-provider:#fff; --code-text:#e6e6e6; --scrim:rgba(4,6,10,.6);
   color-scheme:light;

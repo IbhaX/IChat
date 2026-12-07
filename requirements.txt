@@ -1,1 +1,3 @@
 celery[redis]>=5.4
+
+razorpay>=2.0

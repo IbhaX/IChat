@@ -1,8 +1,8 @@
-"""Internal model policy — strong concrete models per role.
+"""Internal model policy - strong concrete models per role.
 
 Internal pipeline stages (planner, researcher, verifier, synthesizer,
 component renderer, expert calls, memory tasks) must not silently land on
-the weakest model in the ``auto`` sweep — with local providers enabled,
+the weakest model in the ``auto`` sweep - with local providers enabled,
 ``auto`` can resolve to a 1.5B model that produces confident fabrication.
 
 Each *role* has an ordered preference list of concrete ``provider/model``
@@ -11,8 +11,8 @@ still land somewhere when every preferred provider is cooled or down.
 
 Overrides (comma-separated model ids):
 - ``NOVA_MODEL_REASONING`` / ``NOVA_MODEL_GENERAL`` / ``NOVA_MODEL_CODING``
-  / ``NOVA_MODEL_FAST`` — per-role preference lists
-- ``NOVA_INTERNAL_MODEL`` — one override for all roles
+  / ``NOVA_MODEL_FAST`` - per-role preference lists
+- ``NOVA_INTERNAL_MODEL`` - one override for all roles
 """
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def stage_models(requested: str | None, *, role: str = "general") -> list[str]:
 async def chat_resp(gateway: Any, session: Any,
                     payload: dict[str, Any],
                     emit: Any | None = None) -> dict[str, Any]:
-    """``Gateway.chat`` returns ``(resp, provider, key, model)`` — internal
+    """``Gateway.chat`` returns ``(resp, provider, key, model)`` - internal
     helpers only need the completion dict. ``emit`` receives gateway
     activity events (usage, provider notes) when supplied."""
     resp, _p, _k, _m = await gateway.chat(session, payload, on_event=emit)
@@ -138,7 +138,7 @@ def failover_note(emit: Callable[[dict[str, Any]], None] | None,
                   error: BaseException | str | None = None,
                   resolved: str | None = None) -> None:
     """Activity note shown when a pinned provider is bypassed.
-    Credit/quota exhaustion is named explicitly — the user should see it
+    Credit/quota exhaustion is named explicitly - the user should see it
     is a billing problem, not a transient outage. ``resolved`` is the
     model that actually served the request; emitted only once the
     outcome is known so the note never claims a failover that landed
@@ -148,15 +148,15 @@ def failover_note(emit: Callable[[dict[str, Any]], None] | None,
     from app.providers.base import is_billing_failure
     billing = is_billing_failure(error)
     if resolved and resolved != requested:
-        # Neutral routing language — failover is normal operation, not an
+        # Neutral routing language - failover is normal operation, not an
         # outage. Only credit exhaustion is named (it's user-actionable).
-        text = (f"{requested} is out of credit — switched to {resolved}"
+        text = (f"{requested} is out of credit - switched to {resolved}"
                 if billing else
-                f"{requested} is busy — switched to {resolved}")
+                f"{requested} is busy - switched to {resolved}")
     elif resolved:
-        text = f"{requested} recovered — continuing"
+        text = f"{requested} recovered - continuing"
     else:
-        reason = " — provider out of credit" if billing else ""
+        reason = " - provider out of credit" if billing else ""
         text = f"{requested} is unavailable{reason}"
     # ``key`` lets orchestrators dedupe: a run makes many model calls and
     # the same failover note must not spam the activity feed.
@@ -223,7 +223,7 @@ class SSEDeltaParser:
 
     Chunks may split a multibyte UTF-8 character, an SSE line, or one JSON
     event across many chunks; bytes are decoded incrementally and a line is
-    only parsed once complete. Only ``choices[0].delta.content`` is yielded —
+    only parsed once complete. Only ``choices[0].delta.content`` is yielded -
     reasoning fields are never forwarded.
     """
 
@@ -312,7 +312,7 @@ async def stream_completion(
     degraded instead of replaying another provider into the same answer.
     The stream iterator is closed on every exit path. Gateways without
     ``chat_stream`` use buffered ``gateway.chat`` over the same explicit
-    candidates. Never raises — returns the last ``CallResult``.
+    candidates. Never raises - returns the last ``CallResult``.
     """
     import asyncio
 
@@ -417,8 +417,8 @@ async def internal_chat(
 
     Strong concrete models are tried first (each with ``retries`` bounded
     retries); ``auto`` is appended as the last-resort backstop unless an
-    explicit model was pinned. Returns the last ``CallResult`` — check
-    ``.ok`` — never raises."""
+    explicit model was pinned. Returns the last ``CallResult`` - check
+    ``.ok`` - never raises."""
     from app.services.reliable import reliable_call
 
     last = None

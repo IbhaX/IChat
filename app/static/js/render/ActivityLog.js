@@ -1,4 +1,4 @@
-/* ActivityLog — live agent step timeline (activity-log v2).
+/* ActivityLog - live agent step timeline (activity-log v2).
  *
  * Renders a vertical, auto-updating feed of normalized step events:
  * per-kind icon + color, status glyph (spinner/check/fail/wait), nested
@@ -7,7 +7,7 @@
  *
  * Event contract: see docs/ACTIVITY_LOG.md. ingest() accepts both
  * normalized events (kind/status/title present, as enriched by
- * services/activity.py) and legacy emit dicts ({event,text,stage,…}) —
+ * services/activity.py) and legacy emit dicts ({event,text,stage,…}) -
  * the JS normalizer mirrors the Python mapping so un-tapped paths
  * (plain chat, group chat) still render structured steps.
  */
@@ -57,7 +57,7 @@
   };
   const STATUS_GLYPH = {
     running: '', done: '✓', failed: '✕',
-    skipped: '—', waiting: '⏸', queued: '○', cancelled: '⏹',
+    skipped: '-', waiting: '⏸', queued: '○', cancelled: '⏹',
   };
   const STATUS_WORD = {
     running: 'in progress', done: 'done', failed: 'failed',
@@ -168,7 +168,7 @@
         if (ev[f]) meta[f] = ev[f]; });
     } else if (event === 'finding' || event === 'source_discovered' ||
                event === 'answer_delta' || event === 'answer_section') {
-      // Interactive channels — LiveRun owns these; keep a quiet note here.
+      // Interactive channels - LiveRun owns these; keep a quiet note here.
       kind = 'note'; status = 'done'; level = 'verbose';
       title = clip(text || event);
     } else if (event === 'synth') {
@@ -288,8 +288,8 @@
         '<div class="alog-dm" data-m="calls"><span class="alog-dk">Model calls</span><span class="alog-dv">0</span></div>' +
         '<div class="alog-dm" data-m="tokens"><span class="alog-dk">Tokens</span><span class="alog-dv">0</span></div>' +
         '<div class="alog-dm" data-m="cost"><span class="alog-dk">Cost</span><span class="alog-dv">$0</span></div>' +
-        '<div class="alog-dm w" data-m="model"><span class="alog-dk">Model</span><span class="alog-dv">—</span></div>' +
-        '<div class="alog-dm w" data-m="latency"><span class="alog-dk">Avg latency</span><span class="alog-dv">—</span></div>' +
+        '<div class="alog-dm w" data-m="model"><span class="alog-dk">Model</span><span class="alog-dv">-</span></div>' +
+        '<div class="alog-dm w" data-m="latency"><span class="alog-dk">Avg latency</span><span class="alog-dv">-</span></div>' +
       '</section>' +
       '<div class="alog-tools" hidden>' +
         '<select class="alog-fkind" aria-label="Filter by step type"><option value="">all types</option></select>' +
@@ -354,7 +354,7 @@
       mcell.title = 'Change model';
       const fire = e => {
         /* Picker-open clicks must not reach the pages' document-level
-           "close menu on outside click" handlers — same pattern as each
+           "close menu on outside click" handlers - same pattern as each
            picker's own trigger button (e.stopPropagation). */
         e.stopPropagation();
         opts.onModel();
@@ -366,7 +366,7 @@
     }
 
     function fmtCost(c) {
-      if (!stats.costKnown) return '—';
+      if (!stats.costKnown) return '-';
       const cur = stats.currency && stats.currency !== 'USD' ? stats.currency + ' ' : '$';
       if (c === 0) return cur + '0';
       return c < 0.0001 ? '<' + cur + '0.0001' : cur + c.toFixed(c < 0.01 ? 4 : 3);
@@ -413,13 +413,13 @@
         : stats.lastModel
         ? stats.lastModel + (stats.lastProvider ? ' · ' + stats.lastProvider : '') +
           (others > 0 ? '  +' + others + ' more' : '')
-        : '—';
+        : '-';
       dv('model').title = [...stats.models].map(([k, v]) => k + ' ×' + v).join('\n');
       dv('latency').textContent = stats.latencyN
         ? fmtMs(stats.latency / stats.latencyN) + ' over ' + stats.latencyN + ' call' +
           (stats.latencyN > 1 ? 's' : '') + ' · ' + stats.tin.toLocaleString() + ' in / ' +
           stats.tout.toLocaleString() + ' out'
-        : '—';
+        : '-';
       dashEl.classList.toggle('live', !finished);
     }
     let finishedAt = 0;
@@ -489,7 +489,7 @@
       rec.el.setAttribute('aria-label', km.label + ': ' + rec.data.title);
     }
 
-    /* Inline "model card" for usage steps — always visible, no expand. */
+    /* Inline "model card" for usage steps - always visible, no expand. */
     function usageCardHtml(d) {
       const m = d.meta || {};
       const row = (k, v, wide) =>
@@ -703,7 +703,7 @@
       ingest(ev) {
         if (!ev) return;
         try {
-          // Interactive channels belong to LiveRun — never double-render.
+          // Interactive channels belong to LiveRun - never double-render.
           // Dispatch on the wire event, not the enriched presentation kind.
           if (CHANNEL_SKIP.has(ev.channel || '') || CHANNEL_SKIP.has(ev.event || '')) return;
           // Stable event_id dedupe: replayed/resumed streams never double.
@@ -777,7 +777,7 @@
         } catch (_) { /* activity must never break the stream */ }
       },
       // ok: true (default) → success; false → failed; 'cancelled' → cancelled.
-      // Unfinished work takes that terminal state — never a silent success.
+      // Unfinished work takes that terminal state - never a silent success.
       finish(label, ok) {
         if (finished) return;
         finished = true;

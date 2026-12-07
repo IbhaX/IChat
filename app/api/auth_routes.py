@@ -1,4 +1,4 @@
-"""/v1/auth — registration, login, logout, profile, plans, usage."""
+"""/v1/auth - registration, login, logout, profile, plans, usage."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from app.services.auth import (PLAN_LIMITS, authenticate, auth_required,
                                plan_limits, revoke_token)
 
 # Deliberately no require_user: login/register/me must be reachable
-# by visitors — user auth IS the gate, and registration is gated by the
+# by visitors - user auth IS the gate, and registration is gated by the
 # referral code when configured.
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
@@ -67,6 +67,24 @@ async def _assert_central_session(request: Request) -> None:
         raise HTTPException(503, "Central identity service unavailable") from exc
 
 
+async def _link_iauth_account(request: Request, user: User) -> None:
+    import os
+    secret = get_settings().ibhax_sso_secret
+    token = request.cookies.get("ibhax_sso", "")
+    if not secret or not token:
+        raise HTTPException(503, "IAuth account linking is not configured")
+    async with httpx.AsyncClient(timeout=3) as client:
+        response = await client.post(
+            "http://127.0.0.1:8007/api/v1/app/link",
+            headers={"X-IbhaX-App-Secret": secret},
+            json={"token": token, "app_key": "ichat", "local_user_id": str(user.id),
+                  "local_email": user.email, "local_role": user.role or "user",
+                  "local_status": "disabled" if user.disabled else "active"},
+        )
+    if response.status_code != 200:
+        raise HTTPException(503, "IAuth could not link the iChat profile")
+
+
 @router.post("/sso")
 async def sso_exchange(request: Request) -> dict[str, Any]:
     """Exchange the parent-domain identity cookie for this app's own session."""
@@ -96,6 +114,8 @@ async def sso_exchange(request: Request) -> dict[str, Any]:
             await session.flush()
         if user.disabled:
             raise HTTPException(status_code=403, detail="Account disabled")
+        # Every app profile is linked to its central IAuth identity.
+        await _link_iauth_account(request, user)
         # Preserve a pre-existing local admin; a fresh SSO account is always a basic user.
         token = await issue_token(session, user)
         await session.commit()
@@ -149,6 +169,7 @@ def referral_required() -> bool:
 
 @router.post("/register", status_code=201)
 async def register(body: RegisterBody) -> dict[str, Any]:
+    raise HTTPException(410, "Authentication is managed exclusively by IAuth. Continue at https://iauth.ibhax.com.")
     expected = get_settings().referral_code
     if expected and not hmac.compare_digest(body.referral_code, expected):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
@@ -167,6 +188,7 @@ async def register(body: RegisterBody) -> dict[str, Any]:
 
 @router.post("/login")
 async def login(body: LoginBody) -> dict[str, Any]:
+    raise HTTPException(410, "Authentication is managed exclusively by IAuth. Continue at https://iauth.ibhax.com.")
     factory = get_session_factory()
     async with factory() as session:
         user = await authenticate(session, body.username, body.password)
@@ -227,6 +249,7 @@ async def _username_for(session: Any, email: str) -> str:
 
 @router.post("/google")
 async def google_sign_in(body: GoogleBody) -> dict[str, Any]:
+    raise HTTPException(410, "Authentication is managed exclusively by IAuth. Continue at https://iauth.ibhax.com.")
     """Google Identity Services credential → local session token.
 
     Existing users are matched by verified email; new emails register an
@@ -328,7 +351,7 @@ async def update_profile(
             raise HTTPException(status_code=400,
                                 detail="invalid GitHub username")
         user.github_username = gh[:39]
-        # A typed username is only a claim — it is never "connected".
+        # A typed username is only a claim - it is never "connected".
         # Connection requires POST /github/connect (verified lookup) or
         # the OAuth callback.
         user.github_connected = False
@@ -375,7 +398,7 @@ def _normalize_github_login(raw: str) -> str:
 async def github_connect(
         body: GithubConnectBody,
         user: User | None = Depends(optional_user)) -> dict[str, Any]:
-    """Verified GitHub link — the account is only marked connected after
+    """Verified GitHub link - the account is only marked connected after
     the username resolves to a real public GitHub profile."""
     if not user:
         raise _auth_required()
@@ -511,7 +534,11 @@ async def github_profile(
 
 @router.get("/plans")
 async def plans() -> dict[str, Any]:
-    return {"plans": [{"name": k, **v} for k, v in PLAN_LIMITS.items()]}
+    return {"plans": [
+        {"name": k, **{key: value for key, value in v.items()
+                        if key != "cost_budget_microusd"}}
+        for k, v in PLAN_LIMITS.items()
+    ]}
 
 
 @router.get("/usage")

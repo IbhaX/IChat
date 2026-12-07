@@ -4,7 +4,7 @@ Takes the raw candidate list produced by ``lookup_people`` (Wikipedia,
 GitHub and web/social search listings) and fuses it into one judgment:
 which profiles likely describe the same person, a one-line synthesized
 identity and the agent's confidence. Discovery stays deterministic in
-``app.services.person`` — this agent only *synthesizes* the data it is
+``app.services.person`` - this agent only *synthesizes* the data it is
 handed; it never fetches and never invents facts.
 """
 
@@ -37,7 +37,7 @@ fences) of this shape:
 "notes": "..."}
 
 - summary: one or two sentences synthesizing who this name most likely \
-refers to based on the candidates (occupation, location, platforms) — or \
+refers to based on the candidates (occupation, location, platforms) - or \
 stating that the name matches several distinct people.
 - clusters: group the candidates that likely describe the SAME person; \
 each cluster gets a short label, the profile URLs it covers, and its own \
@@ -46,7 +46,7 @@ different clusters.
 - confidence: overall confidence that the synthesis identifies the person.
 - notes: anything important (e.g. common name, thin data).
 
-Judge ONLY from the data given — never invent employers, links, handles or \
+Judge ONLY from the data given - never invent employers, links, handles or \
 facts that are not in the candidates. When evidence is thin, lower the \
 confidence instead of guessing."""
 
@@ -93,8 +93,8 @@ async def synthesize_person(
     """Fuse profile candidates into a :class:`PersonSynthesis`.
 
     Best-effort: returns ``None`` on any failure so callers can render the
-    plain carousel. The model only judges over supplied data — it has no
-    tools — so a synthesis can never invent a profile that wasn't found.
+    plain carousel. The model only judges over supplied data - it has no
+    tools - so a synthesis can never invent a profile that wasn't found.
     """
     if not name or len(people) < 2 or gateway is None:
         return None

@@ -1,4 +1,4 @@
-"""Agent factory — turns an ``AgentConfig`` row into a native pydantic-ai
+"""Agent factory - turns an ``AgentConfig`` row into a native pydantic-ai
 ``Agent`` with the gateway model, toolset, output contract and settings.
 
 This is the single construction point every surface (chat, agents,
@@ -48,7 +48,7 @@ def build_simple_agent(
     retries: int = 1,
 ) -> Agent[AgentDeps, Any]:
     """Native pydantic-ai agent for ad-hoc prompts (roleplay turns,
-    research steps) — no ``AgentConfig`` row required."""
+    research steps) - no ``AgentConfig`` row required."""
     model = GatewayChatModel(model_name or "auto", deps.gateway, deps.emit)
     settings = {"temperature": temperature} if temperature is not None else None
     if toolset is None:

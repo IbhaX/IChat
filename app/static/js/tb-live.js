@@ -1,4 +1,4 @@
-/* TextbookLive — the "book being born" workspace.
+/* TextbookLive - the "book being born" workspace.
  *
  * Driven only by real backend events: `document_plan` (section list from the
  * synthesizer), `answer_section` (each completed section's actual text), and
@@ -155,7 +155,7 @@
       if (destroyed || doneAll) return;
       let rec = chapters.get(index);
       if (!rec) {
-        // Section arrived without a plan entry — append it in order.
+        // Section arrived without a plan entry - append it in order.
         const ch = el('article', 'tbl-chapter');
         ch.dataset.index = index;
         const head = el('div', 'tbl-ch-head');
@@ -186,7 +186,7 @@
       reveal(rec.node, { d: 0.6 });
     }
 
-    /* Friendly labels for real backend event names — no fabrication. */
+    /* Friendly labels for real backend event names - no fabrication. */
     const STAGE_LABEL = {
       plan: 'Planning research', gather: 'Collecting sources',
       verify: 'Verifying claims', gap: 'Checking coverage',
@@ -212,7 +212,7 @@
       } else if (kind === 'source_discovered') {
         who = who || 'Discovery';
         const s = ev.source || ev;
-        what = 'Found source — ' + (s.title || s.url || '');
+        what = 'Found source - ' + (s.title || s.url || '');
       } else if (kind === 'note') {
         who = who || (ev.stage ? (STAGE_LABEL[ev.stage] || ev.stage) : 'Note');
         what = ev.text || '';
@@ -221,7 +221,7 @@
       }
       if (!what) return;
       // One-line ticker mirrors the latest activity; full list is expandable.
-      nowLine.textContent = who + ' — ' + what;
+      nowLine.textContent = who + ' - ' + what;
       const row = el('div', 'tbl-act-row' +
         (kind === 'step_fail' ? ' is-fail' : ''));
       row.innerHTML =
@@ -254,7 +254,7 @@
         if (m.seconds != null) bits.push('in ' + m.seconds + 's');
         st.textContent = bits.length ? 'Published · ' + bits.join(' · ')
                                     : 'Published';
-        if (nowLine) nowLine.textContent = 'Complete — textbook published';
+        if (nowLine) nowLine.textContent = 'Complete - textbook published';
       }
       reveal(cover, { d: 0.7 });
     }
@@ -263,7 +263,7 @@
       if (destroyed || doneAll) return;
       doneAll = true;
       const st = cover.querySelector('.tbl-cover-status');
-      if (st) st.textContent = 'Stopped — ' + (msg || 'run ended early');
+      if (st) st.textContent = 'Stopped - ' + (msg || 'run ended early');
       if (nowLine) nowLine.textContent = 'Stopped';
       chapters.forEach(function (rec) {
         if (!rec.done) {

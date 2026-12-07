@@ -80,7 +80,7 @@ class _BufferedGW:
 # ---------------------------------------------------------------- SSE parsing
 
 def test_tc_sse_01_split_multibyte_and_json_across_chunks() -> None:
-    """TC-SSE-01 — Purpose: chunk-split UTF-8 and JSON reassemble losslessly.
+    """TC-SSE-01 - Purpose: chunk-split UTF-8 and JSON reassemble losslessly.
 
     Preconditions: none (pure parser).
     Inputs: one SSE event whose 'é' (2 bytes) and JSON body are split across
@@ -98,7 +98,7 @@ def test_tc_sse_01_split_multibyte_and_json_across_chunks() -> None:
 
 
 def test_tc_sse_02_reasoning_fields_never_forwarded() -> None:
-    """TC-SSE-02 — Purpose: reasoning deltas are never shown as answer text.
+    """TC-SSE-02 - Purpose: reasoning deltas are never shown as answer text.
 
     Inputs: a delta carrying only ``reasoning_content`` and one with content.
     Expected: only the content text is emitted.
@@ -114,7 +114,7 @@ def test_tc_sse_02_reasoning_fields_never_forwarded() -> None:
 # ------------------------------------------------------- stream_completion
 
 def test_tc_stream_01_failover_only_before_output() -> None:
-    """TC-STREAM-01 — Purpose: one failover before first text, none after.
+    """TC-STREAM-01 - Purpose: one failover before first text, none after.
 
     Preconditions: candidates [bad, good]; 'bad' raises before output.
     Expected: 'good' answers and 'bad' is tried exactly once.
@@ -129,7 +129,7 @@ def test_tc_stream_01_failover_only_before_output() -> None:
 
 
 def test_tc_stream_02_mid_stream_failure_degrades_without_replay() -> None:
-    """TC-STREAM-02 — Purpose: partial output is kept, never replayed.
+    """TC-STREAM-02 - Purpose: partial output is kept, never replayed.
 
     Preconditions: 'first' yields text then raises mid-stream; 'second' healthy.
     Expected: result is degraded with the partial text; 'second' never called.
@@ -145,7 +145,7 @@ def test_tc_stream_02_mid_stream_failure_degrades_without_replay() -> None:
 
 
 def test_tc_stream_03_cancel_closes_iterator() -> None:
-    """TC-STREAM-03 — Purpose: cancellation closes the provider iterator.
+    """TC-STREAM-03 - Purpose: cancellation closes the provider iterator.
 
     Preconditions: 'slow' yields one chunk then blocks.
     Steps: start the call, wait for the first delta, cancel the task.
@@ -181,7 +181,7 @@ def test_tc_stream_03_cancel_closes_iterator() -> None:
 
 
 def test_tc_stream_04_buffered_fallback_honors_explicit_candidates() -> None:
-    """TC-STREAM-04 — Purpose: non-streaming gateways use the given candidates.
+    """TC-STREAM-04 - Purpose: non-streaming gateways use the given candidates.
 
     Preconditions: gateway has no chat_stream; first candidate fails.
     Expected: the second explicit candidate answers; unrelated auto list unused.
@@ -199,7 +199,7 @@ def test_tc_stream_04_buffered_fallback_honors_explicit_candidates() -> None:
 # ------------------------------------------------------ activity boundary
 
 def test_tc_act_01_legacy_status_normalized_to_canonical() -> None:
-    """TC-ACT-01 — Purpose: legacy 'ok' never survives as a status.
+    """TC-ACT-01 - Purpose: legacy 'ok' never survives as a status.
 
     Inputs: a step_done event with status 'ok' and a custom title.
     Expected: status == 'done'; producer title preserved.
@@ -211,7 +211,7 @@ def test_tc_act_01_legacy_status_normalized_to_canonical() -> None:
 
 
 def test_tc_act_02_enriched_answer_keeps_answer_channel() -> None:
-    """TC-ACT-02 — Purpose: enriched presentation kind never hides channels.
+    """TC-ACT-02 - Purpose: enriched presentation kind never hides channels.
 
     Inputs: answer_delta / finding events whose enriched kind is 'write'/'note'.
     Expected: channels are 'answer' and 'finding' respectively.
@@ -224,7 +224,7 @@ def test_tc_act_02_enriched_answer_keeps_answer_channel() -> None:
 # ------------------------------------------------------------- tool boundary
 
 def test_tc_tool_01_article_body_word_is_not_a_failure() -> None:
-    """TC-TOOL-01 — Purpose: classify by prefix, not body text.
+    """TC-TOOL-01 - Purpose: classify by prefix, not body text.
 
     Inputs: an HTTP 200 body containing the word 'unavailable'.
     Expected: success; a real Exa unavailable prefix is a failure.
@@ -236,7 +236,7 @@ def test_tc_tool_01_article_body_word_is_not_a_failure() -> None:
 
 
 def test_tc_tool_02_unadvertised_tool_never_executes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-TOOL-02 — Purpose: allowlist blocks execution at the call boundary.
+    """TC-TOOL-02 - Purpose: allowlist blocks execution at the call boundary.
 
     Preconditions: run_tool is replaced by a recorder.
     Inputs: a tool call for 'shell_exec' while only 'web_search' is allowed.
@@ -258,7 +258,7 @@ def test_tc_tool_02_unadvertised_tool_never_executes(monkeypatch: pytest.MonkeyP
 
 def test_tc_tool_03_cancelled_call_emits_cancelled_not_success(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-TOOL-03 — Purpose: a cancelled observed call never reports success.
+    """TC-TOOL-03 - Purpose: a cancelled observed call never reports success.
 
     Inputs: a tool that blocks until cancelled.
     Expected: the emitted completion has status 'cancelled' and ok False.
@@ -287,7 +287,7 @@ def test_tc_tool_03_cancelled_call_emits_cancelled_not_success(
 
 def test_tc_tool_04_failed_native_tool_keeps_task_and_actor_scope(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-TOOL-04 — failed tools remain attributable to their expert task.
+    """TC-TOOL-04 - failed tools remain attributable to their expert task.
 
     Inputs: a mocked native tool exception under a scoped researcher.
     Expected: the terminal failure event preserves task/actor and error type.
@@ -317,7 +317,7 @@ def test_tc_tool_04_failed_native_tool_keeps_task_and_actor_scope(
 # ----------------------------------------------------- roleplay boundaries
 
 def test_tc_rp_01_components_only_envelope_yields_readable_text() -> None:
-    """TC-RP-01 — Purpose: a components-only envelope never leaks raw JSON.
+    """TC-RP-01 - Purpose: a components-only envelope never leaks raw JSON.
 
     Inputs: envelope with empty content and one table component.
     Expected: readable text holds the table title, no fence or JSON keys.
@@ -331,7 +331,7 @@ def test_tc_rp_01_components_only_envelope_yields_readable_text() -> None:
 
 
 def test_tc_rp_02_plain_and_empty_replies_are_safe() -> None:
-    """TC-RP-02 — Purpose: plain text passes through; empty uses fallback.
+    """TC-RP-02 - Purpose: plain text passes through; empty uses fallback.
 
     Expected: 'plain words' kept verbatim; '' becomes the fallback; both carry
     a general envelope with an empty components list.
@@ -346,7 +346,7 @@ def test_tc_rp_02_plain_and_empty_replies_are_safe() -> None:
 
 
 def test_tc_rp_03_greeting_gate_requires_small_talk_or_opener() -> None:
-    """TC-RP-03 — Purpose: only trivial beats may replay a greeting.
+    """TC-RP-03 - Purpose: only trivial beats may replay a greeting.
 
     Inputs: 'hi', 'start the scene' (True); 'hi, research x', 'write code' (False).
     """
@@ -357,7 +357,7 @@ def test_tc_rp_03_greeting_gate_requires_small_talk_or_opener() -> None:
 
 
 def test_tc_rp_04_lookup_question_is_research() -> None:
-    """TC-RP-04 — Purpose: 'who is …' is a real-world lookup, fiction is not.
+    """TC-RP-04 - Purpose: 'who is …' is a real-world lookup, fiction is not.
 
     Expected: research for the lookup question; not for ordinary dialogue.
     """
@@ -366,7 +366,7 @@ def test_tc_rp_04_lookup_question_is_research() -> None:
 
 
 def test_tc_rp_05_page_excerpt_strips_status_and_scripts() -> None:
-    """TC-RP-05 — Purpose: only 2xx/3xx bodies become readable excerpts.
+    """TC-RP-05 - Purpose: only 2xx/3xx bodies become readable excerpts.
 
     Expected: script content removed, status line removed, 404 rejected.
     """
@@ -378,7 +378,7 @@ def test_tc_rp_05_page_excerpt_strips_status_and_scripts() -> None:
 
 
 def test_tc_rp_06_ambiguous_pronoun_never_searches(monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-RP-06 — Purpose: a pronoun with no prior subject is not searched.
+    """TC-RP-06 - Purpose: a pronoun with no prior subject is not searched.
 
     Preconditions: empty prior transcript; web_search recorder.
     Inputs: 'what did he say about it?'
@@ -404,7 +404,7 @@ def test_tc_rp_06_ambiguous_pronoun_never_searches(monkeypatch: pytest.MonkeyPat
 # ------------------------------------------------ component finalization
 
 def test_tc_comp_01_markdown_table_becomes_native_component() -> None:
-    """TC-COMP-01 — Purpose: a content-only envelope with a markdown table
+    """TC-COMP-01 - Purpose: a content-only envelope with a markdown table
     becomes a real table component; prose stays in content.
 
     Inputs: content-only envelope whose content holds prose + a 2-row table.
@@ -426,7 +426,7 @@ def test_tc_comp_01_markdown_table_becomes_native_component() -> None:
 
 
 def test_tc_comp_02_plain_sourced_prose_uses_paragraph_and_search_card() -> None:
-    """TC-COMP-02 — Purpose: plain sourced prose is kept as readable
+    """TC-COMP-02 - Purpose: plain sourced prose is kept as readable
     paragraph content with the sources shown once as a search_result card.
 
     Inputs: plain prose with [1] citation and one safe http(s) source.
@@ -447,7 +447,7 @@ def test_tc_comp_02_plain_sourced_prose_uses_paragraph_and_search_card() -> None
 
 
 def test_tc_comp_03_bare_code_block_preserved_as_code_component() -> None:
-    """TC-COMP-03 — Purpose: fenced code is a code component, byte-for-byte.
+    """TC-COMP-03 - Purpose: fenced code is a code component, byte-for-byte.
 
     Inputs: bare fenced python block.
     Expected: one code component with language 'python' and the exact code.
@@ -458,7 +458,7 @@ def test_tc_comp_03_bare_code_block_preserved_as_code_component() -> None:
 
 
 def test_tc_comp_04_model_table_unchanged_and_not_duplicated() -> None:
-    """TC-COMP-04 — Purpose: a model-supplied table is kept as-is, not
+    """TC-COMP-04 - Purpose: a model-supplied table is kept as-is, not
     re-derived, and sources are not duplicated.
 
     Inputs: envelope with one model table and content prose; one source.
@@ -477,7 +477,7 @@ def test_tc_comp_04_model_table_unchanged_and_not_duplicated() -> None:
 
 
 def test_tc_comp_05_empty_and_malformed_fall_back_without_raw_json() -> None:
-    """TC-COMP-05 — Purpose: blank or broken replies never show protocol JSON.
+    """TC-COMP-05 - Purpose: blank or broken replies never show protocol JSON.
 
     Inputs: '' and a malformed nova-response fence.
     Expected: readable fallback text, no 'nova-response' or '{' protocol leak.
@@ -490,7 +490,7 @@ def test_tc_comp_05_empty_and_malformed_fall_back_without_raw_json() -> None:
 
 
 def test_tc_rp_07_prior_subject_skips_pronoun_followups() -> None:
-    """TC-RP-07 — Purpose: follow-ups use the nearest subject-bearing prior
+    """TC-RP-07 - Purpose: follow-ups use the nearest subject-bearing prior
     question, never a pronoun-only follow-up like 'does he have a sister?'.
 
     Preconditions: visible talk history with a named subject, then two
@@ -533,7 +533,7 @@ def test_tc_rp_07_prior_subject_skips_pronoun_followups() -> None:
 # ------------------------------------------------ event identity / ledger
 
 def test_tc_id_01_prepare_keeps_identified_event_and_copies() -> None:
-    """TC-ID-01 — Purpose: identified events keep their identity; the producer
+    """TC-ID-01 - Purpose: identified events keep their identity; the producer
     dict is never mutated and seq never moves backwards.
 
     Inputs: one already-identified event (run_id/seq/event_id) from another
@@ -557,7 +557,7 @@ def test_tc_id_01_prepare_keeps_identified_event_and_copies() -> None:
 
 
 def test_tc_id_02_fields_survive_raw_event_without_task() -> None:
-    """TC-ID-02 — Purpose: ledger field extraction never KeyErrors on raw
+    """TC-ID-02 - Purpose: ledger field extraction never KeyErrors on raw
     events and keeps task/parent identity when present.
 
     Inputs: a raw tool event with task_id/parent_task_id and no normalized keys.
@@ -574,7 +574,7 @@ def test_tc_id_02_fields_survive_raw_event_without_task() -> None:
 
 def test_tc_id_03_ledger_roundtrip_preserves_producer_identity(
         patched_factory: Any, session: Any) -> None:  # noqa: F811
-    """TC-ID-03 — Purpose: persisted events list back with producer identity
+    """TC-ID-03 - Purpose: persisted events list back with producer identity
     (event_id/run_id/seq/task links) and a separate storage cursor ledger_seq.
 
     Preconditions: temp DB via the shared engine fixture.
@@ -607,7 +607,7 @@ def test_tc_id_03_ledger_roundtrip_preserves_producer_identity(
 
 
 def test_tc_id_04_trace_events_keep_unique_transport_ids() -> None:
-    """TC-ID-04 — Purpose: trace records and emitter events interleave without
+    """TC-ID-04 - Purpose: trace records and emitter events interleave without
     reusing an event_id (trace keeps its own trace_seq).
 
     Inputs: trace step_start, an emitter tool event, then trace step_done, all
@@ -662,7 +662,7 @@ def _dossier_fake(calls: list[dict[str, Any]]) -> Any:
 
 def test_tc_dos_01_deep_run_gets_resolved_subject_and_full_report(
         session_factory: Any, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
-    """TC-DOS-01 — Purpose: a life-history request runs the deep engine with
+    """TC-DOS-01 - Purpose: a life-history request runs the deep engine with
     the resolved subject, visible history, and returns the full report.
 
     Preconditions: tools enabled; visible prior question names the subject.
@@ -786,7 +786,7 @@ class _ExhaustGW:
 
 
 def test_tc_fo_01_pinned_exhaustion_falls_back_to_auto() -> None:
-    """TC-FO-01 — Purpose: provider-outage on a pinned model must not surface
+    """TC-FO-01 - Purpose: provider-outage on a pinned model must not surface
     an error to the user when a healthy provider exists.
 
     Inputs: payload pinned to 'openrouter/x'; gateway exhausts all non-auto
@@ -802,13 +802,13 @@ def test_tc_fo_01_pinned_exhaustion_falls_back_to_auto() -> None:
 
 
 def test_tc_fo_02_auto_request_never_retries() -> None:
-    """TC-FO-02 — Purpose: exhaustion on 'auto' is a real outage — re-raise.
+    """TC-FO-02 - Purpose: exhaustion on 'auto' is a real outage - re-raise.
 
     Expected: single call, GatewayExhausted propagates, no retry loop."""
     from app.gateway import GatewayExhausted
     gw = _ExhaustGW()
     gw.calls.clear()
-    # 'auto' succeeds in the stub — simulate a genuine full outage instead.
+    # 'auto' succeeds in the stub - simulate a genuine full outage instead.
     async def _down(session: Any, payload: dict[str, Any],
                     on_event: Any = None) -> tuple[Any, Any, Any, str]:
         gw.calls.append(str(payload["model"]))
@@ -821,7 +821,7 @@ def test_tc_fo_02_auto_request_never_retries() -> None:
 
 
 def test_tc_fo_03_stream_pinned_exhaustion_falls_back() -> None:
-    """TC-FO-03 — Purpose: streaming open failure on a pinned model retries
+    """TC-FO-03 - Purpose: streaming open failure on a pinned model retries
     with 'auto' before any bytes are emitted."""
     gw = _ExhaustGW()
 
@@ -836,7 +836,7 @@ def test_tc_fo_03_stream_pinned_exhaustion_falls_back() -> None:
 
 
 def test_tc_fo_04_pinned_request_model_detects_auto_forms() -> None:
-    """TC-FO-04 — Purpose: 'auto', 'auto:*' and unset models are not pinned."""
+    """TC-FO-04 - Purpose: 'auto', 'auto:*' and unset models are not pinned."""
     assert mp.pinned_request_model({"model": "openrouter/x"}) == "openrouter/x"
     assert mp.pinned_request_model({"model": "auto"}) is None
     assert mp.pinned_request_model({"model": "auto:coding"}) is None
@@ -845,7 +845,7 @@ def test_tc_fo_04_pinned_request_model_detects_auto_forms() -> None:
 
 
 def test_tc_fo_05_billing_failure_named_on_screen() -> None:
-    """TC-FO-05 — Purpose: credit exhaustion is named in the failover note
+    """TC-FO-05 - Purpose: credit exhaustion is named in the failover note
     and the final error message, not hidden behind 'unavailable'.
 
     Inputs: failover errors shaped like real 402s and a transient 429.

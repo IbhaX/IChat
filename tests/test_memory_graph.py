@@ -1,4 +1,4 @@
-"""Memory graph builder contracts — no live Astra needed; _fetch_docs
+"""Memory graph builder contracts - no live Astra needed; _fetch_docs
 is patched so node/edge assembly is tested on fixed vectors."""
 
 from __future__ import annotations

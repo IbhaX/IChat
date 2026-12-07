@@ -1,7 +1,7 @@
 """Dedicated component-renderer agent (native pydantic-ai).
 
-One job: take arbitrary output — a plain-markdown answer, research
-findings, tool results, another model's prose — and produce a validated
+One job: take arbitrary output - a plain-markdown answer, research
+findings, tool results, another model's prose - and produce a validated
 ``nova-response`` envelope the frontend can render. Content agents own the
 *answer*; this agent owns *presentation*.
 
@@ -39,7 +39,7 @@ def _prompt(content: str, history: list[dict[str, Any]] | None) -> str:
         ctx = "Conversation so far:\n" + "\n".join(
             f"{m['role']}: {str(m.get('content') or '')[:500]}"
             for m in turns) + "\n\n"
-    return (ctx + "Answer to convert (verbatim — preserve every fact, name "
+    return (ctx + "Answer to convert (verbatim - preserve every fact, name "
             "and number):\n\n" + content + "\n\n" + CONVERT_INSTRUCTION)
 
 
@@ -55,9 +55,9 @@ async def render_envelope(
     """Render ``content`` into a ``nova-response`` fence via the renderer
     agent, iterating the stage-model fallbacks. The model emits the fenced
     envelope verbatim (its system prompt teaches the wire format); the
-    agent then validates it against ``ResponseEnvelope`` — the model's raw
+    agent then validates it against ``ResponseEnvelope`` - the model's raw
     text is returned so nothing is lost to re-serialization. Returns
-    ``None`` when no model produced a valid envelope — callers fall back
+    ``None`` when no model produced a valid envelope - callers fall back
     deterministically.
     """
     if not isinstance(content, str) or not content.strip():

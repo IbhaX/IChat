@@ -1,7 +1,7 @@
 """Agent config must tolerate the shapes the UI and seed data actually store.
 
 Builtin/seeded agents store ``capabilities`` as a plain list of strings and
-``tools`` at the top level — ``_tool_names``/``_compile_system_prompt``
+``tools`` at the top level - ``_tool_names``/``_compile_system_prompt``
 crashed on that with ``'list' object has no attribute 'get'`` (group chat
 agents all returned the raw error text to users).
 """
@@ -60,7 +60,7 @@ def test_caps_only_returns_dicts() -> None:
 
 
 def test_null_timeout_falls_back_to_default() -> None:
-    """Seed agents store "timeout": null — float(None) used to crash the
+    """Seed agents store "timeout": null - float(None) used to crash the
     whole agent reply with 'float() argument must be ...'."""
     cfg = _agent({"execution": {"timeout": None}})
     execution = cfg.config.get("execution", {})
@@ -125,7 +125,7 @@ class _FakeResult:
 
 
 class _FakeAgent:
-    """Stand-in for a pydantic-ai ``Agent`` — returns canned outputs."""
+    """Stand-in for a pydantic-ai ``Agent`` - returns canned outputs."""
 
     def __init__(self, outputs: list[Any]) -> None:
         self._outputs = list(outputs)
@@ -287,7 +287,7 @@ def test_maybe_structured_normalizes_bare_envelope(
 
 def test_passthrough_args_validator_matches_pydanticai_contract() -> None:
     """ToolManager calls validate_json/validate_python with
-    allow_partial and context kwargs (pydantic-ai 1.107) — the
+    allow_partial and context kwargs (pydantic-ai 1.107) - the
     passthrough validator must accept and ignore them."""
     from app.agents.tools import _PassthroughArgsValidator
 

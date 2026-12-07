@@ -14,7 +14,7 @@ _bearer = HTTPBearer(auto_error=False)
 
 async def require_admin(request: Request) -> None:
     """/admin requires ADMIN_TOKEN via bearer/X-Admin-Token, OR a
-    signed-in user whose role is ``admin`` — one credential system for
+    signed-in user whose role is ``admin`` - one credential system for
     the UI, token kept for external tooling."""
     expected = get_settings().admin_token
     token = request.headers.get("x-admin-token")
@@ -44,7 +44,7 @@ async def require_admin(request: Request) -> None:
 
 
 async def optional_user(request: Request) -> "User | None":
-    """Resolve a user bearer token. Returns None when absent — endpoints
+    """Resolve a user bearer token. Returns None when absent - endpoints
     stay usable in single-tenant local mode. The resolved user is cached
     on ``request.state`` so router-level ``require_user`` and endpoint
     params share one token lookup per request."""
@@ -116,7 +116,7 @@ def subject_for(user: "User | None") -> str:
 def entitled(user: "User | None", capability: str) -> bool:
     """Plan-capability check for the resolved user.
 
-    Anonymous requests are fully entitled only in no-auth local mode —
+    Anonymous requests are fully entitled only in no-auth local mode -
     in an authed deployment they never get this far (``require_user``
     401s first)."""
     from app.services import entitlements

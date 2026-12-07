@@ -1,4 +1,4 @@
-// Smoke test for the Nova render engine — runs in Node with a minimal DOM shim.
+// Smoke test for the Nova render engine - runs in Node with a minimal DOM shim.
 global.window = {};
 // Minimal element model: tags, attributes, text and children serialize to
 // outerHTML so renderer output is inspectable without a browser.
@@ -75,11 +75,13 @@ global.document = {
   head: { appendChild() {} },
 };
 global.localStorage = { getItem: () => null, setItem() {} };
-global.navigator = {};
+Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
 global.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const R = path.join(__dirname, "..", "app", "static", "js", "render");
 const load = (f) => eval(fs.readFileSync(path.join(R, f), "utf8"));
 
@@ -107,7 +109,7 @@ function ok(name, cond) {
   else { fail++; console.log("  ✗ " + name); }
 }
 
-console.log("\n=== Nova Render Engine — smoke tests ===\n");
+console.log("\n=== Nova Render Engine - smoke tests ===\n");
 
 // 1. Wrapped markdown table normalization (the screenshot bug)
 const wrapped =
@@ -145,7 +147,7 @@ ok("envelope keeps surrounding prose and envelope content",
 ok("envelope has 3 components", plan.envelope.components.length === 3);
 ok("envelope suggested_prompts preserved", plan.envelope.suggested_prompts.length === 1);
 
-// 3. Markdown render (fallback path — no marked/DOMPurify in Node)
+// 3. Markdown render (fallback path - no marked/DOMPurify in Node)
 const mdHtml = Nova.MarkdownRenderer.render(wrapped);
 ok("markdown fallback renders <table", mdHtml.includes("<table"));
 ok("markdown fallback renders wrapped cell", mdHtml.includes("physics, and logic"));

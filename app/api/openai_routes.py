@@ -41,7 +41,7 @@ def _model_pricing(provider: Any, model: str) -> dict[str, Any] | None:
 
 async def _keyless_provider_ids(session: AsyncSession) -> set[int]:
     """Providers that need no API key at all (``auth_style == 'none'``,
-    e.g. a local Ollama server) — inherently keyed and servable."""
+    e.g. a local Ollama server) - inherently keyed and servable."""
     rows = (
         await session.execute(
             select(Provider.id).where(
@@ -201,7 +201,7 @@ async def embeddings(
 
 @router.get("/experts")
 async def list_experts():
-    """Expert agent registry — the specialists the orchestrator delegates to."""
+    """Expert agent registry - the specialists the orchestrator delegates to."""
     from app.services.experts import all_experts
 
     return {
@@ -223,7 +223,7 @@ async def list_experts():
 
 @router.get("/skills")
 async def list_skills():
-    """Skill registry — reusable capability modules agents can attach."""
+    """Skill registry - reusable capability modules agents can attach."""
     from app.services.skills import _DYNAMIC, _BY_NAME, all_skills
 
     return {
@@ -258,7 +258,7 @@ async def orchestrate_endpoint(
     """Run the multi-agent orchestrator for a message. Non-streaming.
 
     Returns the final answer plus the execution trace, step results and
-    degradation flags — always a controlled terminal state, never 5xx
+    degradation flags - always a controlled terminal state, never 5xx
     for pipeline failures.
     """
     from app.services.orchestrator import run_orchestrated
@@ -361,7 +361,7 @@ async def chat_completions(
     gateway = _gateway(request)
     payload = body.model_dump(exclude_none=True)
     # Cap conversation history: keep all system messages plus the most
-    # recent turns — unbounded histories grow input tokens every call.
+    # recent turns - unbounded histories grow input tokens every call.
     msgs = payload.get("messages")
     if isinstance(msgs, list):
         system_msgs = [m for m in msgs if m.get("role") == "system"]
@@ -371,7 +371,7 @@ async def chat_completions(
     conv_id = payload.get("conversation_id")
     conv_key = str(conv_id) if conv_id else None
     # A generation may already be answering this conversation (the client
-    # refreshed or resent) — re-attach instead of duplicating work.
+    # refreshed or resent) - re-attach instead of duplicating work.
     if body.stream and conv_key:
         rid = await worker_runs.get_running(conv_key)
         if rid is not None:
@@ -509,7 +509,7 @@ async def conversation_live_cancel(client_id: str) -> dict[str, bool]:
 
 # ---------- conversation transcripts (per-user chat persistence) ----------
 # Same CRUD as /admin/conversations but behind the gateway key so every
-# chat session can sync its transcripts — not just admin-token holders.
+# chat session can sync its transcripts - not just admin-token holders.
 
 @router.get("/conversations")
 async def v1_list_conversations(

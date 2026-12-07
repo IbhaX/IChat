@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/theme.css">
+<link rel="stylesheet" href="https://icdn.ibhax.com/latest/ichat-theme.css?v=scrollbars-20261207">
 <script>document.documentElement.dataset.theme=localStorage.getItem('ui-theme')||'dark';</script>
 <style>
   .prov-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
@@ -23,6 +23,25 @@
   #keyProvHint{overflow-wrap:anywhere;word-break:break-word;min-width:0}
   .inline-edit{border:none;background:transparent;color:var(--text-1);font:inherit;font-size:var(--t-sm);width:110px;border-bottom:1px dashed var(--border-3);padding:1px 2px}
   .inline-edit:focus{outline:none;border-bottom-color:var(--accent)}
+  .key-health-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .key-health-head .health-sub{color:var(--text-3);font-size:var(--t-xs)}
+  .key-health-head #testKeysBtn{margin-left:auto}
+  .key-test-list{display:grid;grid-template-columns:1fr;gap:9px;min-width:0}
+  .key-test-item{min-width:0;padding:13px 14px;border:1px solid var(--border-1);border-radius:12px;background:var(--surface-2)}
+  .key-test-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+  .key-test-name{font-weight:650;min-width:0;overflow-wrap:anywhere}
+  .key-test-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;color:var(--text-3);font-size:var(--t-xs)}
+  .key-test-error{margin-top:8px;color:var(--error);font-size:var(--t-xs);line-height:1.5;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}
+  @media(max-width:560px){
+    .key-health-head{align-items:flex-start}
+    .key-health-head .health-sub{flex-basis:100%;order:2}
+    .key-health-head #testKeysBtn{margin-left:0;order:3}
+    #keysTestStatus{order:4;flex-basis:100%}
+    .key-test-item{padding:11px}
+    .key-test-meta{gap:7px 10px}
+    .ui-pagehead .acts{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ui-pagehead .acts>*{min-width:0;justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -89,9 +108,9 @@
     </div>
 
     <div class="ui-card ui-card-pad" style="margin-bottom:20px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="key-health-head">
         <h3 style="font-size:var(--t-md);margin:0">Key health</h3>
-        <span class="tx-3 t-xs">ping every stored key against its provider</span>
+        <span class="health-sub">ping every stored key against its provider</span>
         <button class="ui-btn ui-btn-primary ui-btn-sm" id="testKeysBtn" onclick="testAllKeys()" style="margin-left:auto">Test all keys</button>
         <span id="keysTestStatus" class="t-xs tx-3"></span>
       </div>
@@ -137,7 +156,7 @@
 <script src="/static/js/api.js"></script>
 <script src="/static/js/app-nav.js"></script>
 <script src="/static/js/admin-shell.js"></script>
-<script src="/static/js/keys.js"></script>
+<script src="/static/js/keys.js?v=20261206-keyhealth"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="/static/js/motion.js"></script>
 </body>

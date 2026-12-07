@@ -50,7 +50,7 @@ s, b = req("GET", "/v1/knowledge/collections")
 check("library:collections list", s, cap("library_captures"),
       _err(b) if s >= 400 else "ok")
 
-# deep research gate — POST must not create a run for entitled check only;
+# deep research gate - POST must not create a run for entitled check only;
 # use depth=deep: entitled → starts run (real feature test), else 403.
 s, b = req("POST", "/v1/research", {"message": "e2e deep probe", "depth": "deep", "save": False})
 check("deep_research:run", s, cap("deep_research"),

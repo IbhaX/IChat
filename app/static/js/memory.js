@@ -1,4 +1,4 @@
-/* Memory Explorer — living 3D neural brain over Astra DB memory.
+/* Memory Explorer - living 3D neural brain over Astra DB memory.
    Three.js WebGL: anatomical two-hemisphere volume, instanced glowing
    neurons (real Astra docs = bright nodes, faint ambient fill for
    density), stored conversation links (gold) vs computed similarity
@@ -43,7 +43,7 @@
     try{
       const g=await adminApi('/admin/memory/graph',{noRedirect:true});
       if(!g||g.enabled===false)return empty(
-        'Memory is offline','Astra DB is not configured — set ASTRA_DB_APPLICATION_TOKEN and ASTRA_DB_API_ENDPOINT to grow memories.');
+        'Memory is offline','Astra DB is not configured - set ASTRA_DB_APPLICATION_TOKEN and ASTRA_DB_API_ENDPOINT to grow memories.');
       try{S.THREE=await import(THREE_URL);}catch(e){
         return empty('3D unavailable','Could not load the WebGL engine for the neural view.');
       }
@@ -124,7 +124,7 @@
     sizeCanvas();startLoop();entrance();
   }
 
-  /* Translucent hemisphere shells with displaced folds — gives the
+  /* Translucent hemisphere shells with displaced folds - gives the
      recognizable cortical surface the point cloud lives inside. */
   function shell(){
     const T=S.THREE;
@@ -133,7 +133,7 @@
       const pos=geo.attributes.position,v=new T.Vector3();
       for(let i=0;i<pos.count;i++){
         v.fromBufferAttribute(pos,i);
-        // cortical folds — layered sines give gyri/sulci waviness
+        // cortical folds - layered sines give gyri/sulci waviness
         const n=Math.sin(v.x*9+side)*Math.sin(v.y*13+v.z*7)
                +.5*Math.sin(v.z*17-v.x*11)+.35*Math.sin(v.y*23);
         const s=1+.045*n;
@@ -161,7 +161,7 @@
     S.brain.add(S.stem);
   }
 
-  /* Faint ambient fibers — atmospheric connectome texture between
+  /* Faint ambient fibers - atmospheric connectome texture between
      spatially close neurons (decorative, not memory data). */
   function ambientFibers(){
     const T=S.THREE,pts=S.nodes.map(n=>[n.x,n.y,n.z]);
@@ -170,7 +170,7 @@
     for(let i=0;i<AMBIENT;i++)amb.push(sampleBrain(r0));
     S.ambPts=amb;
     const all=pts.concat(amb),pos=[];
-    // sparse neighbor links — grid-bucketed for speed
+    // sparse neighbor links - grid-bucketed for speed
     const cell=.22,grid=new Map();
     all.forEach((p,i)=>{
       const k=`${p[0]/cell|0},${p[1]/cell|0},${p[2]/cell|0}`;
@@ -362,7 +362,7 @@
     S.brain.add(S.linesSim);
   }
 
-  /* Synaptic pulses — small bright packets travelling real edges. */
+  /* Synaptic pulses - small bright packets travelling real edges. */
   function pulsesPoints(){
     const T=S.THREE;
     const pos=new Float32Array(MAX_PULSES*3),col=new Float32Array(MAX_PULSES*3),
@@ -431,7 +431,7 @@
   }
 
   /* Periodic firing: random neuron flashes, then its stored+similar
-     neighbours cascade — visible "thought" propagation. */
+     neighbours cascade - visible "thought" propagation. */
   function firing(dt){
     const fla=S.flash;
     for(let i=0;i<fla.length;i++)fla[i]*=Math.exp(-dt*3.2);
@@ -485,7 +485,7 @@
     S.ptsPulse.geometry.attributes.aColor.needsUpdate=true;
   }
 
-  /* Category/search/focus/hover alpha — applied to the shader attr. */
+  /* Category/search/focus/hover alpha - applied to the shader attr. */
   function syncAlpha(){
     const alp=S.ptsReal.geometry.attributes.aAlpha.array;
     const nb=(S.sel||S.hover)?neighbours((S.sel||S.hover).id):null;
@@ -499,7 +499,7 @@
     S.ptsReal.geometry.attributes.aAlpha.needsUpdate=true;
   }
 
-  /* DOM labels projected from 3D — hover/selected always, top-degree
+  /* DOM labels projected from 3D - hover/selected always, top-degree
      nodes when the Labels toggle is on. */
   function labels(){
     const T=S.THREE,v=new T.Vector3();
@@ -533,7 +533,7 @@
     if(rm()){S.nodes.forEach(n=>n.in=1);return;}
     const g=G();if(!g)return;
     g.fromTo('#memStage',{opacity:0},{opacity:1,duration:.5});
-    // nodes are full-alpha in shader — the stage fade covers the reveal
+    // nodes are full-alpha in shader - the stage fade covers the reveal
     g.fromTo(S.brain.scale,{x:.82,y:.82,z:.82},{x:1,y:1,z:1,duration:1.4,ease:'power3.out'});
     g.fromTo(S.rotT,{y:-.9},{y:0,duration:1.6,ease:'power3.out'});
   }
@@ -658,10 +658,10 @@
     st=st||{};
     const set=(id,v)=>{const el=$(id);
       if(window.NovaMotion&&NovaMotion.count&&typeof v==='number')NovaMotion.count(el,v);
-      else el.textContent=typeof v==='number'?v.toLocaleString():(v??'—');};
+      else el.textContent=typeof v==='number'?v.toLocaleString():(v??'-');};
     set('#stMem',st.memories||0);set('#stRel',st.relationships||0);
     set('#stCat',st.categories?Object.keys(st.categories).length:0);
-    $('#stSim').textContent=st.avg_similarity!=null?st.avg_similarity.toFixed(2):'—';
+    $('#stSim').textContent=st.avg_similarity!=null?st.avg_similarity.toFixed(2):'-';
   }
 
   function catChips(){
@@ -688,7 +688,7 @@
       const tr=document.createElement('tr');tr.style.cursor='pointer';
       tr.innerHTML='<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n.label)+'</td>'
         +'<td><span class="pill mut" style="font-size:10px">'+CATS[n.category].label+'</span></td>'
-        +'<td>'+n.deg+'</td><td class="tx-3">'+(n.ts?new Date(n.ts*1000).toLocaleDateString():'—')+'</td>'
+        +'<td>'+n.deg+'</td><td class="tx-3">'+(n.ts?new Date(n.ts*1000).toLocaleDateString():'-')+'</td>'
         +'<td style="text-align:right"><button class="ui-btn ui-btn-ghost ui-btn-sm">Open</button></td>';
       tr.onclick=()=>{view('graph');select(n,true);};
       tb.appendChild(tr);
@@ -699,7 +699,7 @@
   function renderDetail(n){
     const d=$('#memDetail');
     const rel=(S.adj.get(n.id)||[]).slice().sort((a,b)=>b.w-a.w);
-    const date=n.ts?new Date(n.ts*1000).toLocaleString():'—';
+    const date=n.ts?new Date(n.ts*1000).toLocaleString():'-';
     d.innerHTML=
       '<div class="hd"><h3>'+esc(n.label)+'</h3>'
       +'<button class="ui-btn ui-btn-ghost ui-btn-icon ui-btn-sm" id="mdX" title="Close">✕</button></div>'
@@ -723,7 +723,7 @@
           +'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px">'+esc(m.label)+'</span>'
           +'<span class="kind '+(r.kind==='conversation'?'stored':'sim')+'">'+(r.kind==='conversation'?'stored':'similarity')+'</span>'
           +'<span class="w">'+w+'</span></div>';
-      }).join(''):'<div class="t-xs tx-3">No connections — an isolated memory.</div>')
+      }).join(''):'<div class="t-xs tx-3">No connections - an isolated memory.</div>')
       +'</div>'
       +'<div class="mem-acts">'
       +'<button class="ui-btn ui-btn-sm" id="mdCopy">Copy</button>'

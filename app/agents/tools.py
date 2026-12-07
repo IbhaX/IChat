@@ -2,7 +2,7 @@
 
 The registry (``app.services.tools.TOOLS``) stays the single source of
 truth for tool specs and execution; this module only adapts it to
-``AbstractToolset`` so agents invoke tools natively — no more
+``AbstractToolset`` so agents invoke tools natively - no more
 hand-rolled tool-call loops.
 """
 

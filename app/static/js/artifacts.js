@@ -1,4 +1,4 @@
-/* Artifactory — browse, preview and manage every file agents generate. */
+/* Artifactory - browse, preview and manage every file agents generate. */
 (function(){
   const $=s=>document.querySelector(s);
   const ICONS={document:'📄',data:'📊',image:'🖼️',audio:'🔊',video:'🎬',
@@ -77,7 +77,7 @@
     }
     return `<div class="af-empty" style="padding:30px">
       <div style="font-size:42px">${ICONS[t]||ICONS.file}</div>
-      <p>No inline preview for this file type — download it below.</p></div>`;
+      <p>No inline preview for this file type - download it below.</p></div>`;
   }
 
   async function openModal(a){

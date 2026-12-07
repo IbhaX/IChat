@@ -44,7 +44,7 @@ async def resolve_candidates(
         pname, model = requested.split("/", 1)
         if pname in available:
             return [(available[pname][0], model)]
-        # Not a known provider prefix — treat whole string as model id below.
+        # Not a known provider prefix - treat whole string as model id below.
 
     # Bare model id: every provider that serves it, seed order.
     out = [

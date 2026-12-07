@@ -60,7 +60,7 @@ def decrypt_key(ciphertext: str) -> str:
     try:
         return get_fernet().decrypt(ciphertext.encode()).decode()
     except InvalidToken as exc:
-        raise ValueError("Failed to decrypt API key — wrong ENCRYPTION_KEY?") from exc
+        raise ValueError("Failed to decrypt API key - wrong ENCRYPTION_KEY?") from exc
 
 
 def key_hint(plaintext: str) -> str:

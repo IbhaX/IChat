@@ -1,4 +1,4 @@
-/* Connectors — per-user external-service credentials. */
+/* Connectors - per-user external-service credentials. */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -12,7 +12,7 @@ async function load(){
   }catch(e){
     const el=$('#err');el.hidden=false;
     el.textContent=e&&e.status===401
-      ?'Sign in to manage connectors — credentials are private to your account.'
+      ?'Sign in to manage connectors - credentials are private to your account.'
       :('Could not load connectors: '+(e.message||e));
   }
 }
@@ -55,7 +55,7 @@ function openModal(name){
       <div class="cx-hint" style="background:none;padding:0">${esc(s.docs)}</div></div>
     </div>
     ${saved?`<div class="cx-hint">Saved: <span class="cx-saved">${saved}</span>
-      — re-enter fields to replace</div>`:''}
+      - re-enter fields to replace</div>`:''}
     <div class="cx-fields">
       ${s.fields.map(f=>`<label>${esc(f.label)}${f.required?' *':''}
         <input class="ui-input" data-f="${f.key}"

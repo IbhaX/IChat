@@ -53,7 +53,7 @@ def test_duplicate_key_skipped():
 
 
 def test_user_auth_guard(monkeypatch):
-    """With auth required, /v1 needs a user session — anonymous 401s,
+    """With auth required, /v1 needs a user session - anonymous 401s,
     a registered user's token passes."""
     from app.config import get_settings
 

@@ -4,7 +4,7 @@ Cheap, deterministic first pass over the user's request: what is being
 asked, how complex it is, which capabilities it needs, and where it is
 ambiguous. The orchestrator consumes :class:`IntentResult` to decide the
 execution strategy (direct / tools / research / orchestrated) and which
-experts to involve — no LLM call is made here so routing stays fast and
+experts to involve - no LLM call is made here so routing stays fast and
 works even when every provider is degraded.
 """
 
@@ -20,7 +20,7 @@ class Intent(str, Enum):
     """What kind of work the request fundamentally is."""
 
     CHAT = "chat"                    # small talk, opinions, explanations
-    LOOKUP = "lookup"                # a fact, price, definition — tools suffice
+    LOOKUP = "lookup"                # a fact, price, definition - tools suffice
     RESEARCH = "research"            # multi-source investigation with citations
     CODE = "code"                    # write/review/debug/refactor code
     DATA = "data"                    # dataset analysis, queries, metrics
@@ -96,7 +96,7 @@ _MULTI_PART_RE = re.compile(
 )
 _AMBIGUITY_RE = re.compile(r"^(?:it|that|this|them|those|the thing)\b", re.I)
 
-# Pure social turns: greetings, thanks, acknowledgements, farewells — the
+# Pure social turns: greetings, thanks, acknowledgements, farewells - the
 # WHOLE message must be one of these (plus optional addressee/emoji/punct).
 _SMALL_TALK_RE = re.compile(
     r"^(?:(?:hi|hii+|hello|hey|heya|yo|sup|hola|howdy|greetings|"
@@ -178,7 +178,7 @@ def classify(
     if not ambiguities and words <= 2:
         ambiguities.append("possibly underspecified")
 
-    # Intent decision — most specific signal wins; research beats lookup.
+    # Intent decision - most specific signal wins; research beats lookup.
     votes: list[tuple[Intent, float]] = []
     if explicit_research:
         votes.append((Intent.RESEARCH, 0.95))

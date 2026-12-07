@@ -1,8 +1,8 @@
-"""Artifactory — catalog of every file agents generate.
+"""Artifactory - catalog of every file agents generate.
 
 Generation tools (``python_exec``, media generators, …) write files under
 ``data/media``; :func:`record` registers them in the ``artifacts`` table
-with provenance from a per-request contextvar (``set_context`` — set at
+with provenance from a per-request contextvar (``set_context`` - set at
 route entry so detached jobs and pydantic tool loops inherit it).
 
 :func:`backfill` sweeps the media dir so files written before the
@@ -119,7 +119,7 @@ def record(fname: str, *, title: str = "", source: str = "",
     try:
         asyncio.get_running_loop().create_task(_insert(row))
     except RuntimeError:
-        # no loop (sync/test path) — record inline
+        # no loop (sync/test path) - record inline
         asyncio.run(_insert(row))
     except Exception:
         logging.getLogger("nova").exception("artifact record failed")

@@ -5,7 +5,7 @@ parses every ``skills/<dir>/SKILL.md`` frontmatter + body, and writes a
 seed bundle consumed by ``app.services.skills.load_packaged_skills``.
 
 ``requires_tools`` maps a skill to registered app tools only where web
-access genuinely serves the skill's purpose — bundled python scripts are
+access genuinely serves the skill's purpose - bundled python scripts are
 NOT imported (they carry external deps and are Claude-Code specific).
 
 Usage:  python tools/build_anthropic_skills.py [path-to-zip]
@@ -27,13 +27,13 @@ _DATA = Path(__file__).resolve().parent.parent / "app" / "data"
 OUT = _DATA / "anthropic_skills.json"
 FILES_DIR = _DATA / "skill_files"
 _MAX_INSTRUCTIONS = 16000
-# Resource dirs/files each skill ships — extracted so the model can run
+# Resource dirs/files each skill ships - extracted so the model can run
 # bundled scripts and read reference docs via python_exec.
 _RES_PREFIXES = ("scripts/", "templates/", "resources/", "reference/", "assets/")
 _RES_FILES = (".md", ".txt", ".xsd", ".xml", ".json", ".yaml", ".yml")
 
 # App tools that genuinely serve a skill's purpose (registry-validated at
-# load time — unknown names are dropped there).
+# load time - unknown names are dropped there).
 _TOOL_MAP: dict[str, tuple[str, ...]] = {
     "webapp-testing": ("http_get", "python_exec"),
     "mcp-builder": ("web_search", "http_get"),
@@ -101,7 +101,7 @@ def build(zip_bytes: bytes) -> list[dict[str, Any]]:
                     "resources": "skill_files/" + name,
                 })
                 continue
-            # resource file inside a skill dir — extract to skill_files/
+            # resource file inside a skill dir - extract to skill_files/
             if rel.startswith(_RES_PREFIXES) or rel.endswith(_RES_FILES):
                 safe = re.sub(r"[^\w-]", "-", parts[2].lower()).strip("-")
                 dest_dir = (FILES_DIR / safe).resolve()

@@ -1,12 +1,12 @@
-"""Structured research-document schema — the illustrated-textbook format.
+"""Structured research-document schema - the illustrated-textbook format.
 
 A ``ResearchDocument`` is the presentation contract between the document
 composer and the textbook renderer (both the on-screen book view and the
-PDF exporter consume the same JSON). Blocks carry typed, structured data —
+PDF exporter consume the same JSON). Blocks carry typed, structured data -
 the model never emits raw HTML; the trusted frontend maps each ``type`` to
 a component, mirroring the ``nova-response`` component philosophy.
 
-Layering: this module is pure domain — no I/O, no gateway imports.
+Layering: this module is pure domain - no I/O, no gateway imports.
 """
 
 from __future__ import annotations
@@ -156,7 +156,7 @@ class ResearchDocument(BaseModel):
             if ch.title:
                 t = _GROUP_MARK.sub("", str(ch.title))
                 t = _EMPTY_PAREN.sub("", t)
-                ch.title = re.sub(r"\s{2,}", " ", t).strip(" \t-–—:,.") or ch.title
+                ch.title = re.sub(r"\s{2,}", " ", t).strip(" \t-–-:,.") or ch.title
         for i, ch in enumerate(self.chapters, 1):
             if not ch.number:
                 ch.number = i
@@ -203,7 +203,7 @@ def _clean_headings(blocks: list[Block]) -> list[Block]:
         if b.type == BlockType.HEADING:
             text = _GROUP_MARK.sub("", str(b.data.get("text", "")))
             text = _EMPTY_PAREN.sub("", text)
-            text = re.sub(r"\s{2,}", " ", text).strip(" \t-–—:,.")
+            text = re.sub(r"\s{2,}", " ", text).strip(" \t-–-:,.")
             if not text:
                 continue
             b.data["text"] = text
@@ -222,7 +222,7 @@ _CONTENT_KEYS = ("text", "code", "items", "points", "rows", "events",
 
 
 def _is_empty(b: Block) -> bool:
-    """A block is empty when its *content* fields are all blank — e.g. a
+    """A block is empty when its *content* fields are all blank - e.g. a
     code_block stripped to nothing by metadata scrubbing. Metadata fields
     like `language`/`title` don't count as content."""
     if b.blocks:

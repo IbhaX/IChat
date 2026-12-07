@@ -1,9 +1,9 @@
-"""Research document composer — markdown answer → ResearchDocument.
+"""Research document composer - markdown answer → ResearchDocument.
 
 Stage 7 of the research pipeline (document composition): takes a finished
 research answer plus its sources and produces the structured textbook
 document. Primary path is the composer agent (native pydantic-ai structured
-output — ``ResearchDocument`` validates the model's JSON directly); the
+output - ``ResearchDocument`` validates the model's JSON directly); the
 deterministic markdown fallback guarantees a document even when every
 composer candidate fails, so the book view never hard-fails.
 
@@ -27,7 +27,7 @@ from app.services.research_doc import (
 log = logging.getLogger("nova.research.composer")
 
 _COMPOSE_RULES = """## Rules
-1. PRESERVE every fact, name, number and citation from the source text — composing is restructuring, not rewriting. Never drop substance.
+1. PRESERVE every fact, name, number and citation from the source text - composing is restructuring, not rewriting. Never drop substance.
 2. NEVER invent statistics, dates, URLs, sources or chart data. If the text has no numbers, emit no chart/statistics blocks.
 3. Choose blocks that fit the content; do NOT force every block type in.
 4. Keep paragraph text markdown-free except **bold** and *italic* inline.
@@ -36,20 +36,20 @@ _COMPOSE_RULES = """## Rules
 _BLOCK_CATALOG = """## Block catalog (the blocks array)
 Structure: {"type":"heading","data":{"text","level"}}, {"type":"paragraph","data":{"text"}}, {"type":"section","data":{"title","text"}}, {"type":"list","data":{"items","ordered"}}
 
-Educational callouts (use generously — this is what makes it a textbook):
-- key_concept {title, text} — an important idea explained
-- did_you_know {text} — an interesting verified fact from the report
-- key_takeaway {text} — concise "remember this" line
-- important_note {text}, warning_box {text} — cautions/limitations
-- real_world {title, text} — how it applies in everyday life
-- lets_understand {title, steps[]} — break a complex idea into steps
-- think_about {question} — a thought-provoking question
-- quick_check {question, answer} — one knowledge-check with hidden answer
-- highlight_box {title, text} — featured content
+Educational callouts (use generously - this is what makes it a textbook):
+- key_concept {title, text} - an important idea explained
+- did_you_know {text} - an interesting verified fact from the report
+- key_takeaway {text} - concise "remember this" line
+- important_note {text}, warning_box {text} - cautions/limitations
+- real_world {title, text} - how it applies in everyday life
+- lets_understand {title, steps[]} - break a complex idea into steps
+- think_about {question} - a thought-provoking question
+- quick_check {question, answer} - one knowledge-check with hidden answer
+- highlight_box {title, text} - featured content
 
-Visual/data (only when the text actually contains the data — NEVER invent numbers or datasets):
+Visual/data (only when the text actually contains the data - NEVER invent numbers or datasets):
 - table {title, columns[], rows[][]}, comparison_table {title, columns[], rows[][]}
-- chart {chart_type ("bar"|"line"|"pie"|"donut"|"area"|"scatter"), title, data: [{x, <series>: value}]} — only for figures present in the text
+- chart {chart_type ("bar"|"line"|"pie"|"donut"|"area"|"scatter"), title, data: [{x, <series>: value}]} - only for figures present in the text
 - statistics_card {title, stats:[{label, value, delta?}]}
 - timeline {title, events:[{date, title, description}]}
 - flowchart {title, steps[]} or diagram {title, description, labels[]}
@@ -58,18 +58,18 @@ Visual/data (only when the text actually contains the data — NEVER invent numb
 - formula_card {expression, label}
 - code_block {language, code, filename?}
 - vocabulary_card {term, definition}
-- image_illustration {caption, description} — description of the ideal illustration; include where a visual genuinely helps
-- summary {title, points[]} — section-closing summary
+- image_illustration {caption, description} - description of the ideal illustration; include where a visual genuinely helps
+- summary {title, points[]} - section-closing summary
 """
 
-COMPOSE_SYSTEM = """You are iChat's textbook document composer. Given a report OUTLINE you produce the book's skeleton — metadata, chapter plan, glossary, quiz, flashcards. Chapters come pre-split; you name and color them.
+COMPOSE_SYSTEM = """You are iChat's textbook document composer. Given a report OUTLINE you produce the book's skeleton - metadata, chapter plan, glossary, quiz, flashcards. Chapters come pre-split; you name and color them.
 
 ## Output (SkeletonDoc)
 - title, subtitle, topic, level ("introductory"|"intermediate"|"advanced"), reading_minutes (estimate)
-- chapters: one object per outline section, same order: {title (a clean chapter title — refine the raw heading), intro (1-2 sentences inviting the reader), color (one of navy|sky|mint|yellow|coral|lavender — cycle for variety)}
-- glossary: [{term, definition}] — only terms actually used, up to 8
-- quiz: [{question, options (3-4), answer_index, explanation}] — 3-6 items when content permits
-- flashcards: [{front, back}] — key concepts worth memorizing, up to 6
+- chapters: one object per outline section, same order: {title (a clean chapter title - refine the raw heading), intro (1-2 sentences inviting the reader), color (one of navy|sky|mint|yellow|coral|lavender - cycle for variety)}
+- glossary: [{term, definition}] - only terms actually used, up to 8
+- quiz: [{question, options (3-4), answer_index, explanation}] - 3-6 items when content permits
+- flashcards: [{front, back}] - key concepts worth memorizing, up to 6
 
 Rules: never invent content not implied by the outline; chapter count must equal the outline section count.
 """
@@ -122,14 +122,14 @@ def _outline_prompt(question: str, sections: list[tuple[str, str]]) -> str:
         for i, (t, b) in enumerate(sections))
     return (f"Research question: {question}\n\n"
             f"The report has exactly {len(sections)} sections. Outline:\n\n"
-            f"{outline}\n\nProduce the skeleton now — one chapter object "
+            f"{outline}\n\nProduce the skeleton now - one chapter object "
             f"per section, in the same order.")
 
 
 async def _try_output(gateway: Any, model: Optional[str], system: str,
                       prompt: str, out_type: Any, emit: Any) -> Any:
     """One bounded agent call for a structured output; returns the parsed
-    object or ``None``. Never raises — callers own the fallback."""
+    object or ``None``. Never raises - callers own the fallback."""
     import os
 
     from app.agents.deps import AgentDeps
@@ -170,7 +170,7 @@ async def compose_document(
     2. One small skeleton call (outline → book metadata + chapter plan +
        glossary/quiz/flashcards).
     3. Parallel per-section block calls (bounded input AND output), each
-       with a deterministic parse fallback — a failed section still lands
+       with a deterministic parse fallback - a failed section still lands
        in the book as basic blocks rather than disappearing.
 
     Returns ``None`` only when the input is unusable; callers then fall
@@ -206,7 +206,7 @@ async def compose_document(
         return out
 
     async def section(i: int, title: str, body: str) -> tuple[str, list[Block], bool]:
-        """(intro, blocks, composed?) — composed=False means the
+        """(intro, blocks, composed?) - composed=False means the
         deterministic parser produced the blocks."""
         if len(body) > _MAX_SECTION_CHARS:
             body = body[:_MAX_SECTION_CHARS]
@@ -424,7 +424,7 @@ def markdown_to_document(
     run_id: int = 0,
 ) -> Optional[ResearchDocument]:
     """Split a markdown report into chapters and typed blocks. Never fails
-    on unparseable input — worst case the whole report lands as paragraphs
+    on unparseable input - worst case the whole report lands as paragraphs
     inside a single chapter."""
     if not isinstance(answer, str) or not answer.strip():
         return None

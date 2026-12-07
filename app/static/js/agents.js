@@ -1,4 +1,4 @@
-/* Agent Directory — discover specialist experts, chat with one,
+/* Agent Directory - discover specialist experts, chat with one,
    edit/create custom agents via the admin CRUD API. */
 (function(){
   const $=s=>document.querySelector(s);
@@ -43,7 +43,7 @@
   function modelOptions(current){
     const ids=['auto',...models.filter(id=>id!=='auto')];
     if(current&&!ids.includes(current))ids.push(current);
-    return ids.map(id=>({value:id,label:id==='auto'?'auto — router picks':id}));
+    return ids.map(id=>({value:id,label:id==='auto'?'auto - router picks':id}));
   }
 
   /* Display-only: names stay snake_case identifiers everywhere else. */
@@ -113,7 +113,7 @@
         value:row&&row.max_tokens!=null?row.max_tokens:''},
       {name:'tools',label:'Tools',type:'multiselect',
         options:toolOptions(savedTools),
-        /* A saved '*' means every tool — pre-check the whole list so the
+        /* A saved '*' means every tool - pre-check the whole list so the
            select-all box renders checked, not half-ticked. */
         value:savedTools.includes('*')?toolDefs.map(t=>t.name):savedTools},
       {name:'enable_tools',label:'Enable tools',type:'checkbox',value:row?row.enable_tools:false},
@@ -123,8 +123,8 @@
       {name:'enabled',label:'Enabled',type:'checkbox',value:row?row.enabled:true},
     ];
     const out=await NovaUI.Dialog.form({
-      title:row?('Edit agent — '+row.name):'New agent',
-      message:builtin?'Built-in agent — edits detach it from platform updates; Reset restores the default.':undefined,
+      title:row?('Edit agent - '+row.name):'New agent',
+      message:builtin?'Built-in agent - edits detach it from platform updates; Reset restores the default.':undefined,
       fields,confirmLabel:row?'Save':'Create',
     });
     if(!out)return;
@@ -201,7 +201,7 @@
     box.style.display='';box.innerHTML='<div class="tx-3 t-sm">Loading…</div>';
     try{
       const r=await v1Api('/v1/agents/runs/'+id);
-      box.innerHTML=`<div style="font-weight:700;margin-bottom:8px">#${r.id} ${esc(r.kind)} — ${esc(r.question.slice(0,120))}
+      box.innerHTML=`<div style="font-weight:700;margin-bottom:8px">#${r.id} ${esc(r.kind)} - ${esc(r.question.slice(0,120))}
         <span class="pill ${r.status==='done'?'ok':'mut'}" style="margin-left:8px">${r.status}</span></div>
         <div class="act-steps" style="max-width:none"><div class="act-list"></div></div>`;
       const host=box.querySelector('.act-list');
@@ -217,7 +217,7 @@
     }catch(e){box.innerHTML='<div class="tx-3">'+esc(e.message)+'</div>';}
   }
 
-  /* Run history is lazy — loaded on first expand, hidden behind a toggle. */
+  /* Run history is lazy - loaded on first expand, hidden behind a toggle. */
   let _runsLoaded=false;
   $('#runsToggle').onclick=()=>{
     const w=$('#runsWrap'),open=w.hidden;

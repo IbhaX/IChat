@@ -1,4 +1,4 @@
-/* ActivityLog — agent step timeline (activity-log v2). */
+/* ActivityLog - agent step timeline (activity-log v2). */
 
 .alog{display:flex;flex-direction:column;font-size:12px;color:var(--text-2);
   min-width:0;max-width:100%;position:relative;
@@ -96,7 +96,7 @@
 .alog-step>.alog-exp.open{transform:rotate(90deg);color:var(--text-1)}
 .alog-step>.alog-exp:hover{color:var(--text-1)}
 
-/* node glyph: kind color + status symbol — never color-only */
+/* node glyph: kind color + status symbol - never color-only */
 .alog-node{width:17px;height:17px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
   font-size:10px;font-weight:700;line-height:1;position:relative;z-index:1;
@@ -146,7 +146,7 @@
 .alog-kids .alog-step>.alog-rail{width:20px;padding-top:8px}
 .alog-kids .alog-node{width:13px;height:13px;font-size:8px}
 
-/* inline "model card" on usage steps — visible without expanding */
+/* inline "model card" on usage steps - visible without expanding */
 .alog-card{margin:4px 0 4px 2px}
 .alog-usage{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;
   padding:8px 10px;background:var(--surface-2);

@@ -1,4 +1,4 @@
-/* Shared app navigation — single source of truth for destinations.
+/* Shared app navigation - single source of truth for destinations.
    AppNav.NAV feeds AdminShell's sidebar; AppNav.attach(btn, activeId)
    gives immersive pages (chat, roleplay) an app-switcher popover so any
    page can reach any other page. Load before admin-shell.js. */
@@ -50,7 +50,7 @@
   else initBack();
 
   /* Plan gating cache + applicator. Declared before initTopnav because the
-     topnav/menu mount races the entitlements fetch — whichever lands last
+     topnav/menu mount races the entitlements fetch - whichever lands last
      still applies the lock classes. */
   var _caps=null;
   function applyCapLocks(root){
@@ -61,7 +61,7 @@
     });
   }
 
-  /* Top navbar — horizontal destination strip injected into every page.
+  /* Top navbar - horizontal destination strip injected into every page.
      Hidden on desktop where the admin sidebar exists (body.has-shell);
      always visible on immersive pages and on mobile. */
   const PATH_MAP={'/dashboard':'dashboard','/chat':'chat','/research':'research',
@@ -76,7 +76,7 @@
     nav.innerHTML='<a class="tb-brand" href="/"><img class="tb-logo" src="/static/img/ichat-mark-v4-192.png?v=b3" alt="">iChat</a>'
       +NAV.filter(n=>n.href).map(n=>
         `<a class="tn-link${n.id===active?' sel':''}" href="${n.href}"${n.admin?' data-admin="1"':''}${n.cap?` data-cap="${n.cap}"`:''}>${n.ico}${n.label}${n.cap?'<span class="tn-lock">🔒</span>':''}</a>`).join('')
-      +'<button class="tn-burger ui-btn ui-btn-ghost ui-btn-icon" title="Apps — all pages"></button>';
+      +'<button class="tn-burger ui-btn ui-btn-ghost ui-btn-icon" title="Apps - all pages"></button>';
     AppNav.attach(nav.querySelector('.tn-burger'),active);
     nav.addEventListener('pointerover',e=>{
       const a=e.target.closest('a.tn-link');
@@ -158,7 +158,7 @@
           NovaMotion.stagger(menu.querySelectorAll('.mi,.mi-head'),
             {y:6,x:0,dur:NovaMotion.D.fast,stagger:.02});}
         document.addEventListener('click',onDoc,true);
-        // Warm every destination once the switcher opens — by the time the
+        // Warm every destination once the switcher opens - by the time the
         // user picks one it's usually already in cache.
         NAV.forEach(n=>{if(n.href)prefetch(n.href);});
       });
@@ -174,7 +174,7 @@
     },
   };
 
-  /* Plan gating — fetch the capability map once and let applyCapLocks
+  /* Plan gating - fetch the capability map once and let applyCapLocks
      paint it onto nav markup as it mounts. The badge is a hint; the
      backend enforces the real gate. */
   const _t=localStorage.getItem('nova_user_token');

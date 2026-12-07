@@ -1,4 +1,4 @@
-"""Conversation persistence — shared CRUD for /v1 and /admin routes.
+"""Conversation persistence - shared CRUD for /v1 and /admin routes.
 
 Conversations are the user's chat transcripts; keeping one code path
 means the user-facing sync and the admin views can never drift apart.

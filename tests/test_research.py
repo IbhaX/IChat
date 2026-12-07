@@ -219,7 +219,7 @@ def test_synthesize_sectioned_empty_falls_back(monkeypatch):
 
 def test_is_outage_matches_provider_failures():
     assert R._is_outage("All 4 provider key(s) are on cooldown after upstream "
-                        "errors — soonest retry in ~0m59s")
+                        "errors - soonest retry in ~0m59s")
     assert R._is_outage(RuntimeError("No providers have an enabled API key"))
     assert not R._is_outage("ConnectTimeout")
     assert not R._is_outage("HTTP 429 rate limited")
@@ -232,7 +232,7 @@ def test_call_raises_on_provider_outage():
         async def chat(self, session, payload, **kw):
             raise RuntimeError(
                 "All 4 provider key(s) are on cooldown after upstream "
-                "errors — soonest retry in ~0m59s")
+                "errors - soonest retry in ~0m59s")
 
     try:
         asyncio.run(R._call(
@@ -250,7 +250,7 @@ def test_call_returns_empty_on_transient_errors():
         async def chat(self, session, payload, **kw):
             raise RuntimeError("HTTP 502 bad gateway")
 
-    # transient errors still degrade to "" — only outages fail fast
+    # transient errors still degrade to "" - only outages fail fast
     out = asyncio.run(R._call(
         _FlakyGateway(), None, ["m1", "m2"],
         [{"role": "user", "content": "hi"}]))
@@ -538,7 +538,7 @@ def test_crosscheck_records_disagreements(monkeypatch):
 
     async def _call(*a, **kw):
         return ('[{"topic": "speed of X", "claim_ids": ["c0", "c4"],'
-                ' "explanation": "s1 says 10 m/s, s2 says 12 m/s — '
+                ' "explanation": "s1 says 10 m/s, s2 says 12 m/s - '
                 'different measurement dates", "severity": "major",'
                 ' "resolution": "more_recent_wins"}]')
     monkeypatch.setattr(R, "_call", _call)

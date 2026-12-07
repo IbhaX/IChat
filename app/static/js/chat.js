@@ -1,4 +1,4 @@
-/* Chat page logic — conversations, streaming, models, agents. */
+/* Chat page logic - conversations, streaming, models, agents. */
 (function(){
 // --- Models ---------------------------------------------------------------
 const MODELS=[
@@ -37,9 +37,9 @@ async function loadModels(silent){
       $('#modelIcon').style.background=state.model.color;
       updateModelVia();
       renderModels();
-      if(!silent)toast(`Connected — ${data.length} models`,'ok');
+      if(!silent)toast(`Connected - ${data.length} models`,'ok');
     }
-  }catch(e){toast('Gateway unreachable — check server','err');}
+  }catch(e){toast('Gateway unreachable - check server','err');}
 }
 
 // --- State ----------------------------------------------------------------
@@ -61,7 +61,7 @@ function saveState(){
       groupIds:pendingMode?pendingMode.groupIds:(state.group?state.group.agents.map(a=>a.id):[])};
     try{localStorage.setItem(STORE_KEY,JSON.stringify(payload));}
     catch(_){
-      // Quota exceeded — cached html and image dataURLs are the bulk.
+      // Quota exceeded - cached html and image dataURLs are the bulk.
       // Persist a text-only copy; messages re-render on load.
       payload.conversations=payload.conversations.map(c=>({...c,
         msgs:(c.msgs||[]).map(m=>({...m,html:undefined,images:undefined}))}));
@@ -78,7 +78,7 @@ function syncToServer(){
   _syncT=setTimeout(async()=>{
     for(const c of state.conversations){
       try{
-        // Text-only payload — html/images are render caches, not data.
+        // Text-only payload - html/images are render caches, not data.
         const msgs=(c.msgs||[]).map(m=>({
           role:m.role,text:m.text,t:m.t,model:m.model,
           agentName:m.agentName,person:m.person||null,failed:!!m.failed}));
@@ -126,7 +126,7 @@ function loadState(){
     const s=JSON.parse(raw);
     if(!s.conversations||!s.conversations.length)return false;
     state.conversations=s.conversations;
-    // Resume the session the user was in — only fall back to a fresh chat
+    // Resume the session the user was in - only fall back to a fresh chat
     // when the stored session is gone or the state is stale (>30 days).
     const STALE_MS=30*24*3600*1000;
     const prev=s.currentId&&state.conversations.find(c=>c.id===s.currentId);
@@ -148,7 +148,7 @@ function mkConv(name){return{id:Math.random().toString(36).slice(2,9),name,msgs:
 function seed(){
   const c=mkConv('Welcome chat');
   c.msgs.push({role:'assistant',t:Date.now(),
-    text:"Welcome to **iChat Chat** — powered by your iChat Gateway.\n\nTry:\n- Asking me anything (I stream replies)\n- Typing `/` for commands\n- Agents & modes from **＋** in the message box\n- Switching models in the top bar"});
+    text:"Welcome to **iChat Chat** - powered by your iChat Gateway.\n\nTry:\n- Asking me anything (I stream replies)\n- Typing `/` for commands\n- Agents & modes from **＋** in the message box\n- Switching models in the top bar"});
   state.conversations.push(c);state.current=c;
 }
 
@@ -316,7 +316,7 @@ function heroEl(){
       <div class="ui-card ui-card-pad ui-card-hover" data-q="Explain how streaming APIs work" style="cursor:pointer;text-align:left"><b class="t-sm">Explain a concept</b><div class="t-xs tx-2" style="margin-top:4px">How do streaming APIs work under the hood?</div></div>
       <div class="ui-card ui-card-pad ui-card-hover" data-q="Write a python function to chunk text" style="cursor:pointer;text-align:left"><b class="t-sm">Write some code</b><div class="t-xs tx-2" style="margin-top:4px">A Python function to chunk text for embeddings</div></div>
       <div class="ui-card ui-card-pad ui-card-hover" data-q="Design a rate limiter for my API" style="cursor:pointer;text-align:left"><b class="t-sm">Design a system</b><div class="t-xs tx-2" style="margin-top:4px">Sketch a rate limiter for a public API</div></div>
-      <div class="ui-card ui-card-pad ui-card-hover" data-q="Compare REST vs gRPC" style="cursor:pointer;text-align:left"><b class="t-sm">Compare options</b><div class="t-xs tx-2" style="margin-top:4px">REST vs gRPC — tradeoffs and when to pick each</div></div>
+      <div class="ui-card ui-card-pad ui-card-hover" data-q="Compare REST vs gRPC" style="cursor:pointer;text-align:left"><b class="t-sm">Compare options</b><div class="t-xs tx-2" style="margin-top:4px">REST vs gRPC - tradeoffs and when to pick each</div></div>
     </div></div>`;
   d.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{$('#input').value=el.dataset.q;send();});
   return d;
@@ -466,7 +466,7 @@ async function send(){
       text+=`\n\n--- file: ${f.name} ---\n${body.slice(0,20000)}${body.length>20000?'\n…(truncated)':''}`;
     }catch(_){}
   }
-  // A detached job may still be answering — attach to it instead of
+  // A detached job may still be answering - attach to it instead of
   // stacking a second send onto the same conversation.
   const live=await liveStatus(c.id);
   if(live&&live.running){toast('Still answering the previous message…');resumeLive(c);return;}
@@ -513,7 +513,7 @@ function handleSlash(q){
   }
   if(q.startsWith('/forget')){
     const id=q.slice(7).trim();
-    if(!id){c.msgs.push({role:'assistant',t:Date.now(),text:'Usage: `/forget <id>` — see `/memories`'});return;}
+    if(!id){c.msgs.push({role:'assistant',t:Date.now(),text:'Usage: `/forget <id>` - see `/memories`'});return;}
     adminFetch('/admin/memories/'+id,{method:'DELETE'})
       .then(()=>{c.msgs.push({role:'assistant',t:Date.now(),text:`Memory ${id} deleted.`});renderAll();})
       .catch(()=>toast('Delete failed','err'));
@@ -541,18 +541,18 @@ async function checkLive(c){
   if(!j)return;
   if(j.running){resumeLive(c);return;}
   if(j.interrupted){
-    // A run was in flight when the server restarted — the in-memory job is
+    // A run was in flight when the server restarted - the in-memory job is
     // gone. Drop the dead typing placeholder and say so instead of going
     // silent.
     const last=c.msgs[c.msgs.length-1];
     if(last&&last.role==='assistant'&&!last.text)c.msgs.pop();
-    const st=$('#chatStatus');if(st)st.textContent='previous run interrupted — send again to retry';
-    toast('The previous run was interrupted (server restarted) — send again to retry.');
+    const st=$('#chatStatus');if(st)st.textContent='previous run interrupted - send again to retry';
+    toast('The previous run was interrupted (server restarted) - send again to retry.');
     renderAll();
     return;
   }
   if(j.done&&j.reply){
-    // Reply finished while the page was away — merge it if not already here.
+    // Reply finished while the page was away - merge it if not already here.
     const last=c.msgs[c.msgs.length-1];
     if(last&&last.role==='assistant'&&!last.text)c.msgs.pop();
     const cur=c.msgs[c.msgs.length-1];
@@ -564,7 +564,7 @@ async function checkLive(c){
     }
     return;
   }
-  // No live job and nothing to merge — a trailing empty assistant
+  // No live job and nothing to merge - a trailing empty assistant
   // placeholder is a fossil of an interrupted run; drop it.
   const tail=c.msgs[c.msgs.length-1];
   if(tail&&tail.role==='assistant'&&!tail.text){
@@ -765,7 +765,7 @@ function editUserMessage(m){
   c.msgs.splice(idx); // rollback: drop this message and everything after
   $('#input').value=text;autogrow();ta.focus();
   renderAll();
-  toast('Edit and resend — history rolled back');
+  toast('Edit and resend - history rolled back');
 }
 function regenerate(m,row){
   if(state.streaming)return;
@@ -795,7 +795,7 @@ const SLASH=[
 ];
 async function adminFetch(path,opts={}){
   // Admin ops ride on the user session (X-User-Token); a 401/403 means
-  // the account lacks the admin role — never prompt for a second password.
+  // the account lacks the admin role - never prompt for a second password.
   return fetch(API_BASE+path,{...opts,headers:apiHeaders(true)});
 }
 function renderSlash(q){
@@ -828,7 +828,7 @@ function updateModelVia(){
     el.textContent='→ '+servedModel.split('/').pop();
     el.title=sel.startsWith('auto')
       ?('auto routed to '+servedModel)
-      :('Selected model unavailable — last reply served by '+servedModel);
+      :('Selected model unavailable - last reply served by '+servedModel);
   }
 }
 function renderModels(){
@@ -890,7 +890,7 @@ function renderAgentMenu(agents){
   const list=$('#agentList');
   const gm=state.groupMode;
   if(!agents.length){list.innerHTML='<div style="padding:10px;color:var(--text-3);font-size:12.5px">No agents yet. Click ＋ to create one.</div>';return;}
-  const head=gm?`<div class="mi-head">${state.multiMode!=='parallel'?'Pick agents — click order = speaking/stage order':'Pick the group agents — click to add/remove'}</div>`:'';
+  const head=gm?`<div class="mi-head">${state.multiMode!=='parallel'?'Pick agents - click order = speaking/stage order':'Pick the group agents - click to add/remove'}</div>`:'';
   list.innerHTML=head+agents.map(a=>{
     const inGroup=state.group&&state.group.agents.some(x=>x.id===a.id);
     return `<div class="mi agent-opt ${!gm&&state.agent&&state.agent.id===a.id?'sel':''}" data-id="${a.id}">
@@ -941,7 +941,7 @@ function renderGroupBar(){
   });
   bar.querySelector('#gExit').onclick=()=>{exitGroupMode();};
   if(state.multiMode!=='parallel'){
-    // Drag & drop reorder — array order IS the speaking/stage order.
+    // Drag & drop reorder - array order IS the speaking/stage order.
     bar.querySelectorAll('.gagent').forEach(el=>{
       el.draggable=true;
       el.ondragstart=e=>{e.dataTransfer.setData('text/plain',el.dataset.name);el.classList.add('dragging');};
@@ -1240,7 +1240,7 @@ async function streamResearchReply(c){
           if(ev&&ev.event==='research_answer'){answer=ev.answer||answer;meta=ev;continue;}
           if(ev&&ev.event==='error'){addAct({event:'error',text:ev.text});continue;}
           if(ev)addAct(ev);
-          // OpenAI delta chunks ACCUMULATE — the terminal answer is the
+          // OpenAI delta chunks ACCUMULATE - the terminal answer is the
           // full concatenation, never just the last chunk.
           else if(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content){answer=(answer||'')+j.choices[0].delta.content;}
         }catch(_){}
@@ -1251,7 +1251,7 @@ async function streamResearchReply(c){
     const steps=trow?trow.querySelector('.act-steps'):null;
     if(actLog)actLog.finish();
     if(steps){steps.removeAttribute('open');
-      if(actLbl)actLbl.textContent=`⚡ ${stepCount()} step${stepCount()!==1?'s':''} — click to expand`;}
+      if(actLbl)actLbl.textContent=`⚡ ${stepCount()} step${stepCount()!==1?'s':''} - click to expand`;}
     if(trow)trow.remove();trow=null;
     const msg={role:'assistant',text:answer,t:Date.now(),model:'research',agentName:'Research'};
     if(meta){msg.research={depth:meta.depth,sources:meta.sources,findings:meta.findings,verified:meta.verified,seconds:meta.seconds,rounds:meta.rounds,run_id:meta.run_id};}
@@ -1300,7 +1300,7 @@ $('#agentGroupBtn').onclick=()=>{
   if(!state.group)state.group={agents:[]};
   renderAgentMenu(state._agents||[]);
   renderGroupBar();
-  toast('Group mode — click agents to add them');
+  toast('Group mode - click agents to add them');
 };
 // --- Roleplay --------------------------------------------------------------
 const RP_CHARS_KEY='nova_rp_chars',RP_CHAR_KEY='nova_rp_char';
@@ -1335,7 +1335,7 @@ async function rpServerSync(){
   }catch(_){}
 }
 function rpPersona(ch){
-  return `You are ${ch.name}${ch.tagline?' — '+ch.tagline:''}. ${ch.desc||''} `
+  return `You are ${ch.name}${ch.tagline?' - '+ch.tagline:''}. ${ch.desc||''} `
     +`Personality: ${ch.personality||'warm, engaging'}. `
     +(ch.style?`Speaking style: ${ch.style}. `:'')
     +'Stay in character at all times: never mention being an AI or that this is roleplay, never break character. '
@@ -1348,11 +1348,11 @@ function paintRpBtn(){const b=$('#rpBtn');if(!b)return;
 function renderRpMenu(){
   const list=$('#rpList');if(!list)return;list.innerHTML='';
   const cs=rpChars();
-  if(!cs.length){const d=document.createElement('div');d.className='mi';d.style.color='var(--text-3)';d.textContent='No characters yet — create one';list.appendChild(d);}
+  if(!cs.length){const d=document.createElement('div');d.className='mi';d.style.color='var(--text-3)';d.textContent='No characters yet - create one';list.appendChild(d);}
   cs.forEach((ch,i)=>{
     const d=document.createElement('div');d.className='mi';
     d.style.display='flex';d.style.alignItems='center';d.style.gap='6px';
-    d.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ch.emoji||'🎭'} ${esc(ch.name)}${ch.tagline?` <span style="opacity:.6">— ${esc(ch.tagline)}</span>`:''}</span>`
+    d.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ch.emoji||'🎭'} ${esc(ch.name)}${ch.tagline?` <span style="opacity:.6">- ${esc(ch.tagline)}</span>`:''}</span>`
       +`<span class="rp-edit" data-i="${i}" title="Edit" style="opacity:.5;cursor:pointer">✏️</span>`
       +`<span class="rp-del" data-i="${i}" title="Delete" style="opacity:.5;cursor:pointer;color:var(--error)">🗑</span>`;
     d.querySelector('.rp-edit').onclick=e=>{e.stopPropagation();rpOpenModal(i);$('#rpMenu').style.display='none';};
@@ -1394,7 +1394,7 @@ document.querySelectorAll('#multiSub .multi-opt').forEach(o=>{
     paintMulti();renderAgentMenu(state._agents||[]);
     $('#agentMenu').style.display='block';renderGroupBar();
     $('#multiSub').style.display='none';saveState();
-    toast(MULTI_MODES[state.multiMode][1]+': pick agents — click order = order');
+    toast(MULTI_MODES[state.multiMode][1]+': pick agents - click order = order');
   };
 });
 $('#rpBtn').onclick=()=>{renderRpMenu();const m=$('#rpMenu');m.style.display=(m.style.display==='none')?'block':'none';};
@@ -1420,7 +1420,7 @@ $('#rpSave').onclick=()=>{
   if(i>=0&&cs[i])cs[i]=ch;else cs.push(ch);
   rpSaveChars(cs);$('#rpModal').style.display='none';renderRpMenu();
   if(state.rpChar&&state.rpChar.name===ch.name){state.rpChar=ch;localStorage.setItem(RP_CHAR_KEY,JSON.stringify(ch));paintRpBtn();}
-  toast((i>=0)?'Character updated':'Character saved — pick it from 🎭 Roleplay');
+  toast((i>=0)?'Character updated':'Character saved - pick it from 🎭 Roleplay');
 };
 paintRpBtn();
 rpServerSync();
@@ -1462,7 +1462,7 @@ $('#shareBtn').onclick=async()=>{
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();
     const url=location.origin+d.url;
-    try{await navigator.clipboard.writeText(url);toast('Link copied — opening…');}
+    try{await navigator.clipboard.writeText(url);toast('Link copied - opening…');}
     catch(_){toast('Shared: '+url);}
     window.open(url,'_blank');
   }catch(e){toast('Share failed: '+e.message,'err');}
@@ -1499,7 +1499,7 @@ function loadMentions(){
       ...agentList.filter(a=>a.enabled!==false)
         .map(a=>({name:a.name,kind:'agent',desc:a.description||'delegate this turn'})),
       ...(skills||[]).map(s=>({name:s.name,kind:'skill',desc:s.description||'skill'})),
-      ...(tools||[]).map(t=>({name:t.name,kind:'tool',desc:t.description||'tool — runs inline'})),
+      ...(tools||[]).map(t=>({name:t.name,kind:'tool',desc:t.description||'tool - runs inline'})),
     ];
     return _mentionDefs;
   });
@@ -1530,7 +1530,7 @@ async function renderMentions(){
   const upto=ta.value.slice(0,ta.selectionStart??ta.value.length);
   if(upto.startsWith('/'))return;   // slash command context wins
   const m=/@(?:(agent|skill|tool)s?:)?([\w-]*)$/.exec(upto);
-  if(!m)return;                     // not inside an @token — leave menu alone
+  if(!m)return;                     // not inside an @token - leave menu alone
   const menu=$('#slashMenu');
   const defs=await loadMentions().catch(()=>[]);
   let kind=(m[1]||'').replace(/s$/,'');            // '' = any kind
@@ -1556,7 +1556,7 @@ async function renderMentions(){
 
 // --- Input events ------------------------------------------------------------
 const ta=$('#input');
-function autogrow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px';}
+function autogrow(){ta.style.height='44px';const h=Math.max(44,Math.min(ta.scrollHeight,180));ta.style.height=h+'px';ta.style.overflowY=ta.scrollHeight>180?'auto':'hidden';}
 ta.addEventListener('input',()=>{autogrow();renderSlash(ta.value);renderMentions();});
 ta.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
@@ -1623,7 +1623,7 @@ function maybeSwitchVision(){
       renderModels();saveState();
       toast(`Switched to ${vm.id} (vision)`);
     }else if(!vm){
-      toast('No vision-capable model found in /v1/models — image may be ignored','err');
+      toast('No vision-capable model found in /v1/models - image may be ignored','err');
     }
   }
 }

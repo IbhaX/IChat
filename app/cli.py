@@ -17,7 +17,7 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 
 
 def _open_browser(url: str) -> None:
-    # Termux / Android: no webbrowser support — use the Termux opener or am.
+    # Termux / Android: no webbrowser support - use the Termux opener or am.
     if "com.termux" in sys.prefix or shutil.which("termux-open-url"):
         if shutil.which("termux-open-url"):
             subprocess.run(["termux-open-url", url], check=False)
@@ -46,7 +46,7 @@ def _server_running() -> bool:
         ) as resp:
             return resp.status == 200
     except Exception:
-        # Something else holds the port, or health check missing — treat as
+        # Something else holds the port, or health check missing - treat as
         # "not ours" so we don't silently claim it's up.
         return False
 
@@ -64,10 +64,10 @@ def _open_when_up(url: str) -> None:
 def main() -> None:
     url = f"http://localhost:{PORT}/"
     if _server_running():
-        # Already running — reopening the URL would spawn a duplicate tab
+        # Already running - reopening the URL would spawn a duplicate tab
         # (browsers can't navigate an arbitrary existing tab), so just point
         # the user at it instead of stacking tabs.
-        print(f"Nova is already running — open {url} in your existing tab.")
+        print(f"Nova is already running - open {url} in your existing tab.")
         return
     threading.Thread(target=_open_when_up, args=(url,), daemon=True).start()
     uvicorn.run("app.main:app", host=HOST, port=PORT)

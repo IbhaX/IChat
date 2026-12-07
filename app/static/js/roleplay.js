@@ -1,4 +1,4 @@
-/* The Stage — immersive roleplay: streaming turns, presence, swipe,
+/* The Stage - immersive roleplay: streaming turns, presence, swipe,
    narrator/ooc/whisper composer modes, director panel. */
 (function(){
   const $=s=>document.querySelector(s);
@@ -63,7 +63,7 @@
     ]).then(([skills,tools])=>{
       _mDefs=[
         ...(skills||[]).map(s=>({name:s.name,kind:'skill',desc:s.description||'skill'})),
-        ...(tools||[]).map(t=>({name:t.name,kind:'tool',desc:t.description||'tool — runs inline'})),
+        ...(tools||[]).map(t=>({name:t.name,kind:'tool',desc:t.description||'tool - runs inline'})),
       ];
       return _mDefs;
     });
@@ -193,7 +193,7 @@
     $('#input').dataset.mode=m;
     const ph={talk:'Say something… (Enter to run, Shift+Enter for newline)',
       narrate:'Describe what happens in the scene…',
-      ooc:'((Direction for the characters — not spoken in scene))',
+      ooc:'((Direction for the characters - not spoken in scene))',
       whisper:'Whisper so only one character hears…'};
     $('#input').placeholder=ph[m];
     const sel=$('#whisperTo');
@@ -261,10 +261,10 @@
     }
     if(streamCtl){try{streamCtl.abort();}catch(_){}}
     streaming=false;setRunning(false);streamCtl=null;
-    $('#queueLine').textContent='⏹ interrupted — partial replies kept';
+    $('#queueLine').textContent='⏹ interrupted - partial replies kept';
   }
 
-  // Stop lives in its own stable control beside Run — queueLine text is
+  // Stop lives in its own stable control beside Run - queueLine text is
   // rewritten by turn_queue/tool/note events and must not own the button.
   let neuralTl=null;
   function paintNeural(on){
@@ -344,7 +344,7 @@
   }
 
   // Public activity/finding/answer events belong to the character currently
-  // writing — not the transient queue line.
+  // writing - not the transient queue line.
   function routeToHolder(ev){
     const holder=document.querySelector('#transcript .st-msg.writing');
     if(!holder)return false;
@@ -417,7 +417,7 @@
         if(el){el.classList.remove('writing');el._streaming=false;
           if(el._cid!=null)presence(el._cid,false);
           const txt=el.querySelector('.txt');
-          // authoritative envelope replaces any draft — never appended twice
+          // authoritative envelope replaces any draft - never appended twice
           const finalTxt=ev.env_text||ev.text||'';
           if(el._sr){try{el._sr.abort();}catch(_){}}
           if(ev.env_text)renderRich(el,ev.env_text,{fallback:ev.text||''});
@@ -616,7 +616,7 @@
     $('#stageEmpty').style.display=msgs.length?'none':'';
     $('#btnBegin').style.display=msgs.length?'none':'';
     $('#emptyText').textContent=msgs.length?'':
-      'The stage is set. Raise the curtain — the cast opens with their greetings.';
+      'The stage is set. Raise the curtain - the cast opens with their greetings.';
     msgs.forEach(appendMsg);
     $('#scroll').style.removeProperty('--st-tail-space');
     scroll();
@@ -653,7 +653,7 @@
         v1Api(`/v1/roleplay/rooms/${room.id}`,{method:'PATCH',
           body:JSON.stringify({character_ids:room.character_ids})})
           .catch(()=>{});
-        toast2(`${c.name} left the stage — re-add them from the cast sheet`);
+        toast2(`${c.name} left the stage - re-add them from the cast sheet`);
         renderCast();renderChips();renderDirector();};
       el.ondragover=e=>e.preventDefault();
       el.ondrop=e=>{e.preventDefault();
@@ -692,7 +692,7 @@
     $('#dNotes').value=room.director_notes||'';
     $('#dTools').checked=!!room.tools_enabled;
     paintSceneModel();
-    $('#dSummary').textContent=room.summary||'No recap yet — it builds as the scene runs.';
+    $('#dSummary').textContent=room.summary||'No recap yet - it builds as the scene runs.';
     $('#backdrop').dataset.mood=room.mood||'';
     $('#scenarioLine').textContent=room.scenario||'';
     const host=$('#turnOrder');host.innerHTML='';
@@ -764,7 +764,7 @@
     const current=(room&&room.model)||'auto';
     const entry=sceneModelEntry(current);
     hidden.value=current;
-    $('#sceneModelLabel').textContent=`${entry.label} — ${entry.detail}`;
+    $('#sceneModelLabel').textContent=`${entry.label} - ${entry.detail}`;
     btn.disabled=!room||modelBusy;
     btn.setAttribute('aria-expanded',
       String($('#sceneModelMenu').classList.contains('open')));
@@ -807,7 +807,7 @@
       +ids.length+' models…" value="'+esc(sceneModelQuery)+'">'
       +'<div class="mi-head">'+(q?list.length+' of '+ids.length:'Model')+'</div>'
       +(avail.length?avail.map(row).join(''):'')
-      +(cool.length?'<div class="mi-head">Cooling down — provider temporarily unavailable</div>'+cool.map(row).join(''):'')
+      +(cool.length?'<div class="mi-head">Cooling down - provider temporarily unavailable</div>'+cool.map(row).join(''):'')
       +(list.length?'':'<div class="mi-empty">No models match “'+esc(sceneModelQuery)+'”</div>');
     const search=menu.querySelector('.mi-search');
     search.addEventListener('input',()=>{sceneModelQuery=search.value;renderSceneModels();
@@ -871,7 +871,7 @@
     $('#btnBegin').style.display='none';
     $('#worldStrip').hidden=true;
     $('#choices').hidden=true;
-    $('#emptyText').textContent='Pick a scene — or raise the curtain on a new one.';
+    $('#emptyText').textContent='Pick a scene - or raise the curtain on a new one.';
     renderCast();$('#turnOrder').innerHTML='';
   }
 
@@ -943,12 +943,12 @@
       el.onclick=()=>{
         if(castPicks.includes(c.id))castPicks=castPicks.filter(x=>x!==c.id);
         else if(castPicks.length<6)castPicks.push(c.id);
-        else return toast2('Cast is full — 6 max');
+        else return toast2('Cast is full - 6 max');
         renderCastCards();};
       el.querySelector('.edit-btn').onclick=e=>{e.stopPropagation();openEditor(c);};
       host.appendChild(el);
     });
-    if(!chars.length)host.innerHTML='<div style="color:var(--stage-faint);padding:14px">No characters yet — create one below.</div>';
+    if(!chars.length)host.innerHTML='<div style="color:var(--stage-faint);padding:14px">No characters yet - create one below.</div>';
     if(window.NovaMotion){
       if(!renderCastCards._painted){renderCastCards._painted=1;
         NovaMotion.stagger(host.querySelectorAll('.st-card'),
@@ -1031,7 +1031,7 @@
     }catch(_){bar.hidden=true;}
   }
 
-  /* world state panel — shows only real room state */
+  /* world state panel - shows only real room state */
   async function patchWorld(keys){
     try{
       const r=await v1Api(`/v1/roleplay/rooms/${room.id}`,{method:'PATCH',
@@ -1044,7 +1044,7 @@
     const w=worldOf(),host=$('#worldPanel');
     $('#wTitle').textContent=w.title||room.name;
     $('#wPremise').textContent=w.premise||room.scenario||
-      'A stage you set — give it a place, a time, and rules.';
+      'A stage you set - give it a place, a time, and rules.';
     const cast=(room.character_ids||[]).map(charById).filter(Boolean);
     const MODE_OPTS=['story','free','simulation','character','ensemble','director']
       .map(m=>`<option ${w.mode===m?'selected':''}>${m}</option>`).join('');
@@ -1069,13 +1069,13 @@
         <div class="wp-events">${(w.events||[]).slice().reverse().map(e=>
           `<div class="wp-ev"><span class="k">${esc(e.kind||'note')}</span>
            <span>${esc(e.text)}</span></div>`).join('')||
-          '<span class="wp-sum">Nothing recorded yet — log the moments that matter.</span>'}</div>
+          '<span class="wp-sum">Nothing recorded yet - log the moments that matter.</span>'}</div>
         <div class="wp-ev-form">
-          <input id="wpEvText" placeholder="Log an event — what just changed?">
+          <input id="wpEvText" placeholder="Log an event - what just changed?">
           <button id="wpEvAdd">＋ Log</button></div>
         <div class="wp-h">Story so far</div>
         <div class="wp-sum">${esc(room.summary||
-          'No recap yet — it builds as the scene runs.')}</div>
+          'No recap yet - it builds as the scene runs.')}</div>
       </div>`;
     host.querySelectorAll('.wp-char').forEach(el=>
       el.onclick=()=>openDossier(parseInt(el.dataset.cid)));
@@ -1092,7 +1092,7 @@
       }catch(e){toast2(e.message);}};
   }
 
-  /* character dossier — everything the persona actually holds */
+  /* character dossier - everything the persona actually holds */
   function openDossier(cid){
     const c=charById(cid);if(!c)return;
     const w=worldOf();
@@ -1123,7 +1123,7 @@
         ${sec('In their own voice',c.example_dialogue||c.greeting,true)}
         ${rels.length?`<div class="dos-sec"><h5>Bonds</h5>
           <div class="dos-rels">${rels.map(r=>`<span class="dos-rel">${
-            esc(relName(r.from))} — <b>${esc(r.kind)}</b> — ${esc(relName(r.to))}${
+            esc(relName(r.from))} - <b>${esc(r.kind)}</b> - ${esc(relName(r.to))}${
             r.label?` · ${esc(r.label)}`:''}</span>`).join('')}</div></div>`:''}
         ${lines.length?`<div class="dos-sec"><h5>Lately, in their own words</h5>
           <div class="dos-lines">${lines.map(m=>
@@ -1142,7 +1142,7 @@
     if(window.NovaMotion)NovaMotion.veil($('#dossierVeil'),true);
   }
 
-  /* relationship constellation — edges are director-curated state */
+  /* relationship constellation - edges are director-curated state */
   const REL_STYLE={trust:{c:'#4dd8ff',d:''},friendship:{c:'#4dd8ff',d:''},
     loyalty:{c:'#4dd8ff',d:''},family:{c:'#7ce8b5',d:''},
     romance:{c:'#ff7eb0',d:''},debt:{c:'#ffd166',d:'6 3'},
@@ -1161,7 +1161,7 @@
     $('#relFrom').innerHTML=opts;$('#relTo').innerHTML=opts;
     if($('#relTo').options.length>1)$('#relTo').selectedIndex=1;
     if(!nodeIds.length){host.innerHTML='<div class="rel-empty">'+
-      'No one on stage — add characters to see their bonds.</div>';return;}
+      'No one on stage - add characters to see their bonds.</div>';return;}
     const W=440,H=340,cx=W/2,cy=H/2,R=Math.min(W,H)/2-52;
     const pos={};
     nodeIds.forEach((id,i)=>{
@@ -1210,7 +1210,7 @@
     $('#relLabel').value='';renderConstellation();
   }
 
-  /* narrative timeline — transcript + recorded events, honestly ordered */
+  /* narrative timeline - transcript + recorded events, honestly ordered */
   function renderTimeline(){
     const w=worldOf(),host=$('#timeline');
     const msgs=room.messages||[];
@@ -1238,7 +1238,7 @@
       `<div class="tl-item ${i.cls}"><div class="tl-dot">${i.dot}</div>
        <div class="tl-body"><span class="who">${esc(i.who)}</span>
        <span class="t">${esc(i.text)}</span></div></div>`).join('')
-      :'<div class="tl-empty">The story hasn\'t started — write the first beat.</div>';
+      :'<div class="tl-empty">The story hasn\'t started - write the first beat.</div>';
   }
 
   AppNav.attach(document.getElementById('appNavBtn'),'roleplay');

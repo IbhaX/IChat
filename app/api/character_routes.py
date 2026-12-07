@@ -1,4 +1,4 @@
-"""/v1/characters — roleplay characters synced from the chat UI."""
+"""/v1/characters - roleplay characters synced from the chat UI."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   landing.js — Nova landing page
+   landing.js - Nova landing page
    GSAP 3 + ScrollTrigger motion system, Three.js hero scene, and all
    micro-interactions. Every dependency is optional: the page must render
    and stay fully usable if a CDN script fails to load.
@@ -298,7 +298,7 @@
   })();
 
   /* ======================================================================
-     THREE.JS hero scene — abstract wireframe orb + particle field.
+     THREE.JS hero scene - abstract wireframe orb + particle field.
      Mobile gets reduced geometry; WebGL failure gets a CSS orb fallback;
      the render loop pauses when the hero is off-screen.
      ====================================================================== */
@@ -306,7 +306,7 @@
     var canvas = q("#lpGL");
     var hero = q("#lpHero");
     if (!canvas) return;
-    /* Orb removed — hide canvas entirely */
+    /* Orb removed - hide canvas entirely */
     canvas.style.display = "none";
     return;
 
@@ -368,7 +368,7 @@
     ring.rotation.x = Math.PI / 2.4;
     group.add(ring);
 
-    // particle field — points scattered on a shell
+    // particle field - points scattered on a shell
     var pcount = mobile ? 260 : 700;
     var pos = new Float32Array(pcount * 3);
     for (var i = 0; i < pcount; i++) {
@@ -432,7 +432,7 @@
   })();
 
   /* ---------- showcase mock: live typed conversations ---------- */
-  /* Four demo conversations — each types its question, then reveals a   */
+  /* Four demo conversations - each types its question, then reveals a   */
   /* different rich component and types its lines in turn. Sidebar items */
   /* are clickable; the deck auto-advances while the panel is on screen. */
   var mock = q(".lp-mock");
@@ -444,7 +444,7 @@
           + '<div class="row"><div class="ph"></div><div>'
           + '<div class="nm" data-t>Marie Curie</div>'
           + '<div class="ds" data-t>Physicist and chemist (1867–1934)</div>'
-          + '<div class="ex" data-t>Pioneer of radioactivity research — the first person to win two Nobel Prizes in two different sciences.</div>'
+          + '<div class="ex" data-t>Pioneer of radioactivity research - the first person to win two Nobel Prizes in two different sciences.</div>'
           + '</div></div>'
           + '<div class="fx"><div><i>Born</i><b data-t>Nov 7, 1867</b></div>'
           + '<div><i>Field</i><b data-t>Physics · Chemistry</b></div>'
@@ -454,7 +454,7 @@
         q: "q3 research report",
         html: '<div class="hd"><b>RESEARCH BRIEF</b><span>FILE R-2204 · SYNTHESIZED</span></div>'
           + '<div class="nm" data-t>Q3 revenue grew 18% year over year</div>'
-          + '<div class="ex" data-t>Enterprise expansion drove most of the gain — APAC led all regions at +31%.</div>'
+          + '<div class="ex" data-t>Enterprise expansion drove most of the gain - APAC led all regions at +31%.</div>'
           + '<div class="bars">'
           + '<div class="bar" style="--h:38%;--d:.1s"><i>Q1</i></div>'
           + '<div class="bar" style="--h:56%;--d:.25s"><i>Q2</i></div>'
@@ -467,7 +467,7 @@
       {
         q: "roleplay: the citadel",
         html: '<div class="hd"><b>ROLEPLAY SCENE</b><span>ACT II · THE CITADEL</span></div>'
-          + '<div class="ex" data-t>The iron gates groan open. "Who enters the keep at this hour?" — Kael\u2019s hand finds his dagger as torchlight floods the courtyard.</div>'
+          + '<div class="ex" data-t>The iron gates groan open. "Who enters the keep at this hour?" - Kael\u2019s hand finds his dagger as torchlight floods the courtyard.</div>'
           + '<div class="chips">'
           + '<span class="chip lp-pop" style="--d:.15s">Kael · rogue</span>'
           + '<span class="chip lp-pop" style="--d:.3s">Mira · mage</span>'

@@ -1,4 +1,4 @@
-"""User-specific connectors — per-account credentials for external services.
+"""User-specific connectors - per-account credentials for external services.
 
 Each connector is a named spec (fields + docs). Users store their own
 credentials via ``PUT /v1/connectors/<service>``; the whole config blob is
@@ -117,7 +117,7 @@ SPEC_BY_NAME: dict[str, ConnectorSpec] = {s.name: s for s in SPECS}
 
 
 def spec_dicts() -> list[dict[str, Any]]:
-    """Public spec view — field metadata only, never user values."""
+    """Public spec view - field metadata only, never user values."""
     return [
         {
             "name": s.name, "label": s.label, "icon": s.icon,
@@ -184,7 +184,7 @@ async def remove(user_id: int, service: str) -> bool:
 
 
 async def configured(user_id: int) -> dict[str, Any]:
-    """Field hints + timestamps for the user's connected services —
+    """Field hints + timestamps for the user's connected services -
     raw secret values never leave this layer."""
     from sqlalchemy import select
 
@@ -215,7 +215,7 @@ async def configured(user_id: int) -> dict[str, Any]:
 
 
 async def config_for_user(user_id: int, service: str) -> dict[str, str] | None:
-    """Decrypted config for an explicit user — used by the Test endpoint."""
+    """Decrypted config for an explicit user - used by the Test endpoint."""
     from sqlalchemy import select
 
     from app.db import get_session_factory
@@ -250,7 +250,7 @@ async def _need(service: str) -> dict[str, str] | str:
     spec = SPEC_BY_NAME[service]
     cfg = await _config_for(service)
     if cfg is None:
-        return (f"error: {spec.label} is not connected — add your credentials "
+        return (f"error: {spec.label} is not connected - add your credentials "
                 f"on the Connectors page (/connectors). Connector credentials "
                 f"are per-user, so connect it under your own account.")
     return cfg
@@ -260,14 +260,14 @@ async def _need(service: str) -> dict[str, str] | str:
 
 async def probe(service: str, cfg: dict[str, str]) -> str:
     """Lightweight live check used by the Test button. Returns a short
-    human string ('ok — user: octocat') or raises with a useful error."""
+    human string ('ok - user: octocat') or raises with a useful error."""
     if service == "github":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(
             "https://api.github.com/user",
             headers={"Authorization": f"Bearer {cfg['token']}",
                      "Accept": "application/vnd.github+json"})
         r.raise_for_status()
-        return f"ok — logged in as {r.json().get('login')}"
+        return f"ok - logged in as {r.json().get('login')}"
     if service == "slack":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).post(
             "https://slack.com/api/auth.test",
@@ -275,14 +275,14 @@ async def probe(service: str, cfg: dict[str, str]) -> str:
         j = r.json()
         if not j.get("ok"):
             raise ValueError(j.get("error", "auth.test failed"))
-        return f"ok — team {j.get('team')} as {j.get('user')}"
+        return f"ok - team {j.get('team')} as {j.get('user')}"
     if service == "notion":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(
             "https://api.notion.com/v1/users/me",
             headers={"Authorization": f"Bearer {cfg['token']}",
                      "Notion-Version": "2022-06-28"})
         r.raise_for_status()
-        return f"ok — bot {r.json().get('name')}"
+        return f"ok - bot {r.json().get('name')}"
     if service == "linear":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).post(
             "https://api.linear.app/graphql",
@@ -292,24 +292,24 @@ async def probe(service: str, cfg: dict[str, str]) -> str:
         v = r.json().get("data", {}).get("viewer") or {}
         if not v:
             raise ValueError(str(r.json())[:200])
-        return f"ok — {v.get('name')} ({v.get('email')})"
+        return f"ok - {v.get('name')} ({v.get('email')})"
     if service == "jira":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(
             f"https://{cfg['domain']}/rest/api/3/myself",
             auth=(cfg["email"], cfg["api_token"]))
         r.raise_for_status()
-        return f"ok — {r.json().get('displayName')}"
+        return f"ok - {r.json().get('displayName')}"
     if service == "telegram":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(
             f"https://api.telegram.org/bot{cfg['bot_token']}/getMe")
         j = r.json()
         if not j.get("ok"):
             raise ValueError(j.get("description", "getMe failed"))
-        return f"ok — @{j['result'].get('username')}"
+        return f"ok - @{j['result'].get('username')}"
     if service == "discord":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(cfg["webhook_url"])
         r.raise_for_status()
-        return f"ok — webhook {r.json().get('name', '?')}"
+        return f"ok - webhook {r.json().get('name', '?')}"
     if service == "smtp":
         import aiosmtplib
 
@@ -321,21 +321,21 @@ async def probe(service: str, cfg: dict[str, str]) -> str:
             await smtp.login(cfg["username"], cfg["password"])
         finally:
             await smtp.quit()
-        return f"ok — {cfg['username']}@{cfg['host']}"
+        return f"ok - {cfg['username']}@{cfg['host']}"
     if service == "database":
         await _db_run(cfg["url"], "SELECT 1")
-        return "ok — query succeeded"
+        return "ok - query succeeded"
     if service == "webhook":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).get(cfg["url"])
-        return f"ok — endpoint responded {r.status_code}"
+        return f"ok - endpoint responded {r.status_code}"
     if service == "tavily":
         r = await httpx.AsyncClient(timeout=_HTTP_TIMEOUT).post(
             "https://api.tavily.com/search",
             json={"api_key": cfg["api_key"], "query": "ping",
                   "max_results": 1})
         r.raise_for_status()
-        return "ok — key accepted"
-    return "ok — saved"
+        return "ok - key accepted"
+    return "ok - saved"
 
 
 # ---------- database connector ----------
@@ -359,7 +359,7 @@ async def _db_run(url: str, sql: str) -> list[dict[str, Any]]:
             return [dict(r) for r in rows]
         finally:
             await conn.close()
-    raise ValueError("unsupported database URL — use postgresql:// or sqlite:///")
+    raise ValueError("unsupported database URL - use postgresql:// or sqlite:///")
 
 
 _READ_ONLY_SQL = ("select", "with", "explain", "pragma", "show")
@@ -399,7 +399,7 @@ async def _github_repos(query: str = "", limit: int = 10) -> str:
             return f"error: github {r.status_code}: {r.text[:200]}"
     return "\n".join(
         f"{i['full_name']} ★{i.get('stargazers_count', 0)} "
-        f"— {(i.get('description') or '')[:80]} ({i.get('html_url')})"
+        f"- {(i.get('description') or '')[:80]} ({i.get('html_url')})"
         for i in items) or "(no repos)"
 
 
@@ -454,7 +454,7 @@ async def _slack_channels(limit: int = 50) -> str:
     j = r.json()
     if not j.get("ok"):
         return f"error: {j.get('error')}"
-    return "\n".join(f"#{ch['name']} ({ch['id']}) — {ch.get('num_members',0)} members"
+    return "\n".join(f"#{ch['name']} ({ch['id']}) - {ch.get('num_members',0)} members"
                      for ch in j.get("channels", [])) or "(no channels)"
 
 
@@ -468,7 +468,7 @@ async def _slack_post(channel: str, text: str) -> str:
                          json={"channel": channel.lstrip("#"), "text": text})
     j = r.json()
     if not j.get("ok"):
-        return f"error: {j.get('error')} — use a channel id/name the bot can see"
+        return f"error: {j.get('error')} - use a channel id/name the bot can see"
     return f"posted to #{channel.lstrip('#')} (ts {j.get('ts')})"
 
 
@@ -492,7 +492,7 @@ async def _notion_search(query: str = "", limit: int = 10) -> str:
         if not title and it.get("object") == "database":
             title = "".join(t.get("plain_text", "")
                             for t in it.get("title", []))
-        out.append(f"[{it.get('object')}] {title or '(untitled)'} — {it.get('id')}")
+        out.append(f"[{it.get('object')}] {title or '(untitled)'} - {it.get('id')}")
     return "\n".join(out) or "(nothing found)"
 
 
@@ -535,7 +535,7 @@ async def _linear_issues(query: str = "", limit: int = 20) -> str:
                          json={"query": gql})
     nodes = r.json().get("data", {}).get("issues", {}).get("nodes", [])
     return "\n".join(
-        f"{i['identifier']} [{i['state']['name']}] {i['title']} — {i['url']}"
+        f"{i['identifier']} [{i['state']['name']}] {i['title']} - {i['url']}"
         for i in nodes) or "(no issues)"
 
 
@@ -563,7 +563,7 @@ async def _linear_create_issue(title: str, description: str = "",
     d = r.json().get("data", {}).get("issueCreate", {})
     if not d.get("success"):
         return f"error: {json.dumps(r.json())[:200]}"
-    return f"created {d['issue']['identifier']} — {d['issue']['url']}"
+    return f"created {d['issue']['identifier']} - {d['issue']['url']}"
 
 
 async def _jira_search(jql: str = "", limit: int = 20) -> str:
@@ -588,7 +588,7 @@ async def _jira_search(jql: str = "", limit: int = 20) -> str:
     base = f"https://{cfg['domain']}/browse/"
     return "\n".join(
         f"{i['key']} [{i['fields']['status']['name']}] "
-        f"{i['fields']['summary']} — {base}{i['key']}"
+        f"{i['fields']['summary']} - {base}{i['key']}"
         for i in r.json().get("issues", [])) or "(no issues)"
 
 
@@ -613,7 +613,7 @@ async def _jira_create_issue(project: str, summary: str,
     if r.status_code not in (200, 201):
         return f"error: {r.status_code} {r.text[:300]}"
     key = r.json().get("key")
-    return f"created {key} — https://{cfg['domain']}/browse/{key}"
+    return f"created {key} - https://{cfg['domain']}/browse/{key}"
 
 
 async def _telegram_send(text: str) -> str:
@@ -669,7 +669,7 @@ async def _db_query(sql: str) -> str:
         return cfg
     cleaned = sql.strip().rstrip(";")
     if not cleaned.lower().startswith(_READ_ONLY_SQL):
-        return ("error: read-only connector — only SELECT/WITH/EXPLAIN/"
+        return ("error: read-only connector - only SELECT/WITH/EXPLAIN/"
                 "PRAGMA/SHOW queries are allowed")
     try:
         rows = await _db_run(cfg["url"], cleaned)
@@ -709,7 +709,7 @@ async def _tavily_search(query: str, limit: int = 5) -> str:
     if r.status_code != 200:
         return f"error: {r.status_code} {r.text[:200]}"
     return "\n".join(
-        f"{x.get('title')} — {x.get('url')}\n  {(x.get('content') or '')[:160]}"
+        f"{x.get('title')} - {x.get('url')}\n  {(x.get('content') or '')[:160]}"
         for x in r.json().get("results", [])) or "(no results)"
 
 

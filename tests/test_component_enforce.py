@@ -91,7 +91,7 @@ def test_enforce_repair_then_fallback():
     assert "tools" not in sent and sent["stream"] is False
     # The renderer agent's prompt carries the convert instruction.
     assert "Rewrite your previous answer" in sent["messages"][-1]["content"]
-    # The envelope comes back re-serialized through ResponseEnvelope —
+    # The envelope comes back re-serialized through ResponseEnvelope -
     # same components, not necessarily byte-identical text.
     env_out = extract_envelope(r["choices"][0]["message"]["content"])
     assert env_out is not None
@@ -400,7 +400,7 @@ def test_card_and_carousel_for_strong_match(monkeypatch):
 
 def test_carousel_replaces_weak_match_card(monkeypatch):
     """A fuzzy wiki match ("Alvin Anthons" for "albin anthony") must not
-    become the answer — the carousel of real candidates leads instead."""
+    become the answer - the carousel of real candidates leads instead."""
     async def wrong_person(name):
         return _person(name="Alvin Anthons")
 
@@ -422,7 +422,7 @@ def test_carousel_replaces_weak_match_card(monkeypatch):
 
 
 def test_profile_followup_uses_history_name(monkeypatch):
-    """"give me all the profiles you can find" carries no name — the
+    """"give me all the profiles you can find" carries no name - the
     subject is resolved from the earlier who-is turn and the carousel
     of real candidates is injected."""
     async def no_person(name):
@@ -453,7 +453,7 @@ def test_profile_followup_uses_history_name(monkeypatch):
 
 def test_unverified_model_card_dropped_for_carousel(monkeypatch):
     """A model-emitted person_card with no source URL is a guess, not a
-    dossier — when lookup finds no notable person, the real candidates
+    dossier - when lookup finds no notable person, the real candidates
     lead and the thin card is removed."""
     async def no_person(name):
         return None
@@ -539,7 +539,7 @@ def test_markdown_fallback_extracts_trailing_sources():
         "Intro sentence.\n\n"
         "- point one\n- point two\n\n"
         "---\n**Sources**\n"
-        "[1] REST vs gRPC guide — Example Pub · https://example.com/a\n"
+        "[1] REST vs gRPC guide - Example Pub · https://example.com/a\n"
         "[2] gRPC docs · https://grpc.io/docs\n"
     )
     fence = markdown_to_envelope(md)
@@ -551,6 +551,6 @@ def test_markdown_fallback_extracts_trailing_sources():
     assert len(env["sources"]) == 2
     assert env["sources"][0]["url"] == "https://example.com/a"
     assert env["sources"][0]["title"] == "REST vs gRPC guide"
-    # the Sources block is removed from prose — answer ends at content
+    # the Sources block is removed from prose - answer ends at content
     assert "Sources" not in env["content"]
     assert "example.com" not in env["content"]

@@ -2,7 +2,7 @@
 
 One OpenAI-compatible endpoint (`http://localhost:8000/v1`) that unifies the free
 tiers of many LLM providers, with multi-key rotation, quota tracking, cooldowns,
-and provider failover — so a coding agent never stalls on a rate limit.
+and provider failover - so a coding agent never stalls on a rate limit.
 
 ## Quick start
 
@@ -12,10 +12,10 @@ cp .env.example .env          # set ADMIN_TOKEN and any provider keys you have
 uvicorn app.main:app --port 8000
 ```
 
-Or one command — starts the server and opens the chat UI in Chrome:
+Or one command - starts the server and opens the chat UI in Chrome:
 
 ```bash
-pip install -e .    # once — installs the `chat` command
+pip install -e .    # once - installs the `chat` command
 chat                # or: python -m chat
 ```
 
@@ -58,14 +58,14 @@ Point the agent's OpenAI-compatible base URL at the gateway:
 | **OpenAI SDK** | `OpenAI(base_url="http://localhost:8000/v1", api_key="<user-token>")` |
 
 Authentication is via user accounts: `/v1/auth/register` or `/v1/auth/login`
-returns a session token — pass it as the bearer `api_key` (or as an
+returns a session token - pass it as the bearer `api_key` (or as an
 `X-User-Token` header) on any `/v1` endpoint. When `NOVA_AUTH_REQUIRED` is
 off, `/v1` is open and any placeholder API key works.
 
 ## Adding keys
 
 - **Startup**: set env vars (`GROQ_API_KEY`, `GEMINI_API_KEY`, …; comma-separate
-  multiples) — imported automatically for providers with no keys.
+  multiples) - imported automatically for providers with no keys.
 - **Dashboard**: paste keys per provider at `/`.
 - **API**:
   ```bash
@@ -77,13 +77,13 @@ off, `/v1` is open and any placeholder API key works.
   `POST /admin/keys/import-env` (`{"groq":"GROQ_API_KEY"}`).
 
 `quota_group`: keys that share a server-side quota (e.g. several keys in the same
-Google project) belong to one pool — cooldowns and rotation apply group-wide.
+Google project) belong to one pool - cooldowns and rotation apply group-wide.
 
 ## Rotation, cooldowns, failover
 
 - Strategies per provider: `least_used`, `round_robin`, `weighted`, `priority_failover`.
 - On 429/401/403/5xx the key enters cooldown (Retry-After honored, else exponential
-  backoff + jitter; auth failures cool until the provider's daily reset —
+  backoff + jitter; auth failures cool until the provider's daily reset -
   Gemini = midnight Pacific, Cloudflare = 00:00 UTC). The request transparently
   retries on the next key, then the next provider.
 - Local sliding-window RPM/RPD/TPM/TPD tracking skips keys *before* they'd 429.
@@ -95,7 +95,7 @@ Google project) belong to one pool — cooldowns and rotation apply group-wide.
 
 ## Adding a provider
 
-Add a block to `providers.yaml` (or `POST /admin/providers`) — no code needed if
+Add a block to `providers.yaml` (or `POST /admin/providers`) - no code needed if
 it's OpenAI-compatible. Custom adapters live in `app/providers/`; register in
 `app/providers/registry.py::ADAPTERS`.
 
@@ -115,17 +115,17 @@ it's OpenAI-compatible. Custom adapters live in `app/providers/`; register in
 
 ## Free-tier caveats
 
-- Free tiers change **without notice** — check `verified_on` / `docs_url` in
+- Free tiers change **without notice** - check `verified_on` / `docs_url` in
   `providers.yaml` and update `limits` there (never hardcoded in code).
 - Some providers (Cohere trial, NVIDIA) prohibit commercial/production use.
 - Free models may be deprioritized, log prompts for training, or disappear.
-- Per-*account* quotas mean extra keys don't multiply capacity — use `quota_group`.
+- Per-*account* quotas mean extra keys don't multiply capacity - use `quota_group`.
 - Don't point two gateway instances at the same keys; quota tracking is local.
 
-## Memory (Astra DB — optional)
+## Memory (Astra DB - optional)
 
 Set these env vars to give chats and agents vector memory on DataStax Astra DB
-(no embedding model needed — uses Astra's built-in NVIDIA `$vectorize`):
+(no embedding model needed - uses Astra's built-in NVIDIA `$vectorize`):
 
 ```bash
 ASTRA_DB_APPLICATION_TOKEN=AstraCS:...   # Database Administrator token

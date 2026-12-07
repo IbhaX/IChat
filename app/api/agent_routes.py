@@ -33,7 +33,7 @@ chat_router = APIRouter(
     dependencies=[Depends(require_user)])
 # Admin CRUD router
 admin_router = APIRouter(prefix="/admin/agents", dependencies=[Depends(require_admin)])
-# Read-only listing — signed-in users browse agents; only writes need admin.
+# Read-only listing - signed-in users browse agents; only writes need admin.
 admin_read_router = APIRouter(
     prefix="/admin/agents", dependencies=[Depends(require_user_or_admin)])
 
@@ -213,7 +213,7 @@ async def agent_chat(
         evq.put_nowait({
             "event": "route", "kind": "decide", "status": "done",
             "level": "normal", "actor": a.name,
-            "title": f"Delegating to @{a.name} — model "
+            "title": f"Delegating to @{a.name} - model "
                      f"{body.model or a.model or 'auto'} · "
                      f"tools: {'all' if _tools == ['*'] else ', '.join(_tools) or 'none'} · "
                      f"skills: {', '.join(_skills) or 'none'}"})
@@ -287,11 +287,19 @@ async def agent_chat(
             media_type="text/event-stream",
             headers={"X-Agent-Name": a.name, "Cache-Control": "no-cache"},
         )
+    _tok = {"in": 0, "out": 0}
+    def _capture_usage(ev: dict) -> None:
+        if isinstance(ev, dict) and ev.get("event") == "usage":
+            _tok["in"] += int(ev.get("tokens_in") or 0)
+            _tok["out"] += int(ev.get("tokens_out") or 0)
     try:
         result = await run_agent(gw, a, body.message, body.history,
                                  custom_instructions=custom, conversation_id=body.conversation_id,
-                                 model_override=body.model, user=_user)
+                                 model_override=body.model, emit=_capture_usage,
+                                 user=_user)
     except Exception as e:
+        from app.services import usage as _usage
+        await _usage.settle_tokens(_usage_ev_id, _tok["in"], _tok["out"])
         async with factory() as ls:
             await agent_log.finish_run(ls, arun, "failed",
                 meta={"error": str(e)[:200]},
@@ -301,6 +309,8 @@ async def agent_chat(
             status_code=502,
             content={"error": {"message": str(e), "type": "agent_error"}},
         )
+    from app.services import usage as _usage
+    await _usage.settle_tokens(_usage_ev_id, _tok["in"], _tok["out"])
     from app.services import knowledge_capture
 
     knowledge_capture.schedule(
@@ -355,7 +365,7 @@ async def list_agent_runs(
 @chat_router.get("/runs/{run_id}")
 async def get_agent_run(run_id: int,
                         session: AsyncSession = Depends(get_session)) -> dict:
-    """Full trace of one run — normalized activity events for replay."""
+    """Full trace of one run - normalized activity events for replay."""
     from app.models import AgentRun
     from app.services import agent_log
     r = await session.get(AgentRun, run_id)

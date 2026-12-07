@@ -102,7 +102,7 @@ _KEY_ARG_RE: tuple[re.Pattern[str], ...] = tuple(
 
 
 def pretty_args(targs: str) -> str:
-    """``"max_results='5', query='x'"`` → ``"x"`` — the argument a human cares about."""
+    """``"max_results='5', query='x'"`` → ``"x"`` - the argument a human cares about."""
     for rx in _KEY_ARG_RE:
         m = rx.search(targs or "")
         if m:
@@ -335,7 +335,7 @@ def normalize(
     }
 
 
-# Fields a producer may set explicitly — enrich must not clobber them with
+# Fields a producer may set explicitly - enrich must not clobber them with
 # normalized guesses (roleplay messages reuse ``kind`` for dialogue kinds,
 # and structured emitters pin their own status/title/parent/meta).
 _PRESERVE = ("kind", "status", "title", "parent", "meta", "actor",
@@ -384,7 +384,7 @@ def _channel_for(ev: dict[str, Any]) -> str:
     return "activity"
 
 
-# Frame events produced by roleplay/chat SSE plumbing — never normalized
+# Frame events produced by roleplay/chat SSE plumbing - never normalized
 # into activity steps (they carry their own UI semantics).
 _NON_ACTIVITY_EVENTS = frozenset({
     "beat", "char_start", "char_delta", "char_end", "char_skip",
@@ -415,7 +415,7 @@ def enrich(ev: dict[str, Any]) -> dict[str, Any]:
         norm = normalize(ev)
         for k, v in norm.items():
             if k == "status":
-                # canonical state only — never keep a raw legacy alias
+                # canonical state only - never keep a raw legacy alias
                 raw = str(ev.get("status") or "").lower()
                 if raw in STATUSES:
                     continue
@@ -472,7 +472,7 @@ def to_agent_event_fields(ev: dict[str, Any]) -> dict[str, Any]:
     """Extract the ledger columns for a normalized event.
 
     ``payload`` stores the *enriched* dict (raw keys + normalized fields)
-    so replay via ``list_events`` is full-fidelity — including ``group``
+    so replay via ``list_events`` is full-fidelity - including ``group``
     and ``parent``, which have no ledger column.
     """
     a = ev if "kind" in ev else normalize(ev)

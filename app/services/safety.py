@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 # Passages matching these patterns are likely prompt-injection attempts.
-# Kept deliberately conservative — false positives cost a few sentences of
+# Kept deliberately conservative - false positives cost a few sentences of
 # page text, false negatives cost agent hijacking.
 _INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+|any\s+|the\s+)?(previous|prior|above)\s+"

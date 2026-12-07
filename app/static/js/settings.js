@@ -1,4 +1,4 @@
-/* Settings page — theme, connection, admin token, provider defaults, system. */
+/* Settings page - theme, connection, admin token, provider defaults, system. */
 AdminShell.mount('settings');
 
 const STRATS=['round_robin','least_used','weighted','priority_failover'];
@@ -64,13 +64,13 @@ function saveTok(){
   const v=$('#admTok').value.trim();
   if(!v||v==='••••••••')return;
   ADMIN_TOKEN=v;sessionStorage.setItem('admin_token',v);
-  toast('Admin token updated — verifying…');
+  toast('Admin token updated - verifying…');
   adminApi('/admin/stats').then(()=>{toast('Token verified','ok');})
     .catch(()=>toast('Token rejected','err'));
 }
 
 // provider defaults accordion
-const _denied='<div class="t-sm tx-3">Requires the admin role — your account sees appearance and account settings only.</div>';
+const _denied='<div class="t-sm tx-3">Requires the admin role - your account sees appearance and account settings only.</div>';
 async function loadProviders(){
   try{PROVIDERS=await adminApi('/admin/providers');}
   catch(e){
@@ -225,20 +225,14 @@ async function loadAccount(){
       ||'<span class="tx-3">No usage yet</span>';
   }catch(_){_auShow(false);}
 }
-async function _auth(path){
-  const body={username:document.getElementById('au_name').value.trim(),
-              password:document.getElementById('au_pass').value};
-  try{
-    const d=await v1Api(path,{method:'POST',body:JSON.stringify(body)});
-    USER_TOKEN=d.token;localStorage.setItem('nova_user_token',d.token);
-    document.getElementById('au_err').textContent='';
-    toast('Signed in as '+d.user.username,'ok');loadAccount();
-  }catch(e){document.getElementById('au_err').textContent=e.message;}
+document.getElementById('logoutBtn').onclick=()=>window.NovaAuth.logout();
+const authSignIn=document.getElementById('authSignIn');
+if(authSignIn){
+  let theme=document.documentElement.dataset.theme||'dark';
+  try{theme=localStorage.getItem('ui-theme')||theme;}catch(_){}
+  if(theme==='dark')theme='ember';else if(theme==='light')theme='daylight';
+  const u=new URL(authSignIn.href);u.searchParams.set('theme',theme);authSignIn.href=u.toString();
+  const accountLink=document.querySelector('a[href^="https://iauth.ibhax.com/account"]');
+  if(accountLink){const au=new URL(accountLink.href);au.searchParams.set('app','ichat');au.searchParams.set('theme',theme);accountLink.href=au.toString();}
 }
-document.getElementById('loginBtn').onclick=()=>_auth('/v1/auth/login');
-document.getElementById('regBtn').onclick=()=>_auth('/v1/auth/register');
-document.getElementById('logoutBtn').onclick=async()=>{
-  try{await v1Api('/v1/auth/logout',{method:'POST'});}catch(_){}
-  USER_TOKEN='';localStorage.removeItem('nova_user_token');loadAccount();toast('Signed out');
-};
 loadAccount();

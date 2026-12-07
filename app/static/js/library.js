@@ -1,4 +1,4 @@
-/* Knowledge Library — collections, uploads, hybrid retrieval. */
+/* Knowledge Library - collections, uploads, hybrid retrieval. */
 (function(){
   const $=s=>document.querySelector(s);
   AdminShell.mount('library');
@@ -58,12 +58,12 @@
           :'<span class="pill mut">processing</span>';
         tr.innerHTML=`<td>${esc(doc.name)}</td><td class="tx-3">${esc(doc.mime)}</td>
           <td class="tx-3">${(doc.size/1024).toFixed(0)} KB</td>
-          <td class="tx-3">${doc.meta?.chunks??'—'}</td><td>${st}</td>
+          <td class="tx-3">${doc.meta?.chunks??'-'}</td><td>${st}</td>
           <td style="text-align:right"><button class="ui-btn ui-btn-sm ui-btn-danger">Del</button></td>`;
         tr.querySelector('button').onclick=async()=>{await v1Api('/v1/knowledge/documents/'+doc.id,{method:'DELETE'});loadDocs();};
         tb.appendChild(tr);
       });
-      if(!(d.documents||[]).length)tb.innerHTML='<tr><td colspan="6" class="tx-3" style="text-align:center;padding:18px">No documents yet — upload one above.</td></tr>';
+      if(!(d.documents||[]).length)tb.innerHTML='<tr><td colspan="6" class="tx-3" style="text-align:center;padding:18px">No documents yet - upload one above.</td></tr>';
       if(window.NovaMotion&&!loadDocs._painted){loadDocs._painted=1;
         NovaMotion.stagger(tb.children,{y:8,dur:.28,stagger:.03});}
     }catch(e){toast(e.message,'err');}

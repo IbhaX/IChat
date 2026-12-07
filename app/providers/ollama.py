@@ -1,4 +1,4 @@
-"""Ollama adapter — local/self-hosted models served by an Ollama daemon.
+"""Ollama adapter - local/self-hosted models served by an Ollama daemon.
 
 Ollama requires no API key; the seeded placeholder key exists only so the
 normal rotation/health machinery applies unchanged. Chat goes through

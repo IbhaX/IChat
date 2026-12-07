@@ -31,7 +31,7 @@ Read all their answers, reconcile disagreements, deduplicate, and produce
 ONE final best answer for the user.
 
 Always reply with exactly one fenced code block tagged `nova-response`
-containing valid JSON — and nothing else:
+containing valid JSON - and nothing else:
 
 ```nova-response
 {"response_type": "complex",
@@ -55,7 +55,7 @@ components list is fine):
   json_viewer {data}
 
 Never invent agents' names, never mention "specialists" or that you are
-an orchestrator — speak as the single voice of the answer."""
+an orchestrator - speak as the single voice of the answer."""
 
 
 class GroupChatRequest(BaseModel):
@@ -64,14 +64,14 @@ class GroupChatRequest(BaseModel):
     agent_ids: list[int]
     conversation_id: str | None = None  # scopes short-term vector memory
     # Multi-agent orchestration modes:
-    #   "parallel"   — agents answer independently, Orchestrator merges.
-    #   "pipeline"   — sequential chain in agent_ids order; each stage gets
+    #   "parallel"   - agents answer independently, Orchestrator merges.
+    #   "pipeline"   - sequential chain in agent_ids order; each stage gets
     #                  the previous agent's output; last output is final.
-    #   "debate"     — parallel opening statements, one sequential rebuttal
+    #   "debate"     - parallel opening statements, one sequential rebuttal
     #                  round, Orchestrator delivers the verdict.
-    #   "roundtable" — agents speak once in agent_ids order seeing the
+    #   "roundtable" - agents speak once in agent_ids order seeing the
     #                  running discussion; Orchestrator wraps up.
-    #   "brainstorm" — divergent ideas in parallel; Orchestrator clusters
+    #   "brainstorm" - divergent ideas in parallel; Orchestrator clusters
     #                  and ranks them into a board.
     mode: str = "parallel"
 
@@ -101,7 +101,7 @@ async def group_stream(
     then the built-in Orchestrator synthesizes one structured reply.
 
     SSE events are `{"nova": {...}}` meta chunks:
-    agent_start / agent_message / group_done — plus a terminal error event.
+    agent_start / agent_message / group_done - plus a terminal error event.
     """
     agents = (
         (await session.execute(
@@ -122,6 +122,8 @@ async def group_stream(
         )
     gw = _gateway(request)
     conv_id = str(body.conversation_id) if body.conversation_id else None
+    _usage_ev_id = None
+    _usage_tokens = {"in": 0, "out": 0}
     if user is not None:
         from app.services import usage
         ok, reason = await usage.check_quota(
@@ -131,7 +133,8 @@ async def group_stream(
                 status_code=429,
                 content={"error": {"message": reason,
                                    "type": "quota_exceeded"}})
-        await usage.record(session, subject_for(user), "chat")
+        _usage_ev = await usage.record(session, subject_for(user), "chat")
+        _usage_ev_id = _usage_ev.id if _usage_ev is not None else None
         # Commit now: the flush holds SQLite's single write lock for the
         # whole stream; the detached job's own session would deadlock.
         try:
@@ -182,7 +185,7 @@ async def group_stream(
 
     custom = await get_custom_instructions(session)
     tenant = astra_memory.tenant_key(user)
-    # astrapy calls are synchronous HTTP — never block the loop on them.
+    # astrapy calls are synchronous HTTP - never block the loop on them.
     asyncio.ensure_future(asyncio.to_thread(astra_memory.ensure_collections))
     if conv_id:
         asyncio.ensure_future(asyncio.to_thread(
@@ -217,7 +220,12 @@ async def group_stream(
             return f"*(orchestrator error: {e})*"
 
     evq: asyncio.Queue = asyncio.Queue()
-    emit = evq.put_nowait
+
+    def emit(ev: dict) -> None:
+        if isinstance(ev, dict) and ev.get("event") == "usage":
+            _usage_tokens["in"] += int(ev.get("tokens_in") or 0)
+            _usage_tokens["out"] += int(ev.get("tokens_out") or 0)
+        evq.put_nowait(ev)
 
     async def gen():
         async def _live(task: asyncio.Task[Any]) -> AsyncIterator[bytes]:
@@ -233,7 +241,7 @@ async def group_stream(
             if body.mode == "pipeline":
                 # Sequential chain: each agent's output becomes the next
                 # agent's input; the last agent's output is the final answer
-                # (no orchestrator — that is the difference from "parallel").
+                # (no orchestrator - that is the difference from "parallel").
                 yield _meta({"event": "group_start",
                              "text": f"Pipeline: {names}",
                              "agents": [a.name for a in agents]})
@@ -324,7 +332,7 @@ async def group_stream(
                              "content": f"[opening] {text}"})
                         yield _meta({"event": "agent_message",
                                      "agent": a.name, "content": text})
-                # Rebuttal round — sequential so each debater can answer the
+                # Rebuttal round - sequential so each debater can answer the
                 # latest arguments, not just the openings.
                 for a in agents:
                     yield _meta({"event": "agent_start", "agent": a.name,
@@ -393,7 +401,7 @@ async def group_stream(
                         f"{body.message}\n\n"
                         f"Discussion so far:\n{discussion}\n\n"
                         f"Speak next as {a.name}: give your take on the topic "
-                        "and respond to your colleagues' points — agree, push "
+                        "and respond to your colleagues' points - agree, push "
                         "back, or add what they missed. Use the component "
                         "format for anything with more than one fact.")))
                     async for _f in _live(_t):
@@ -445,7 +453,7 @@ async def group_stream(
                         f"Brainstorm on the user's message:\n{body.message}\n\n"
                         f"Conversation so far:\n{transcript_txt}\n\n"
                         f"As {a.name}, generate your boldest and most varied "
-                        "ideas from your expertise — quantity and novelty over "
+                        "ideas from your expertise - quantity and novelty over "
                         "polish; no idea is too wild at this stage. Use the "
                         "component format for anything with more than one "
                         "fact."
@@ -498,7 +506,7 @@ async def group_stream(
             yield _meta({"event": "group_start",
                          "text": f"Orchestrating: {names}",
                          "agents": [a.name for a in agents] + [ORCHESTRATOR_NAME]})
-            # Phase 1 — every agent answers solo, in parallel.
+            # Phase 1 - every agent answers solo, in parallel.
             for a in agents:
                 yield _meta({"event": "agent_start",
                              "agent": a.name,
@@ -521,7 +529,7 @@ async def group_stream(
                     )
                     yield _meta({"event": "agent_message",
                                  "agent": a.name, "content": text})
-            # Phase 2 — orchestrator combines everything and decides the
+            # Phase 2 - orchestrator combines everything and decides the
             # rendered components itself via a nova-response envelope.
             yield _meta({"event": "agent_start",
                          "agent": ORCHESTRATOR_NAME,
@@ -565,11 +573,15 @@ async def group_stream(
         except Exception as e:
             yield _meta({"event": "error", "text": f"group error: {e}"})
             yield b"data: [DONE]\n\n"
+        finally:
+            from app.services import usage as _usage
+            await _usage.settle_tokens(
+                _usage_ev_id, _usage_tokens["in"], _usage_tokens["out"])
 
     if conv_id:
         from app.services import chat_jobs
 
-        # Detached job owns `session` — the pump closes it in `finally`.
+        # Detached job owns `session` - the pump closes it in `finally`.
         job = chat_jobs.start(conv_id, gen(), session)
         return StreamingResponse(
             job.stream(), media_type="text/event-stream",

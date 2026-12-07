@@ -34,7 +34,7 @@ class TestUsableFilter:
             assert {"auto", "auto:coding", "auto:fast"} <= set(usable)
 
     def test_keyless_provider_usable_without_key(self):
-        """auth_style='none' providers (e.g. Ollama) need no API key — they
+        """auth_style='none' providers (e.g. Ollama) need no API key - they
         must show as usable/keyed without one."""
         with TestClient(app) as c:
             _mk_provider(c, "keyless-prov", auth_style="none")
@@ -117,7 +117,7 @@ class TestPricing:
 
 
 def test_ensure_collections_runs_once(monkeypatch):
-    """ensure_collections must not hit the remote API on every request —
+    """ensure_collections must not hit the remote API on every request -
     list_collection_names runs once per process."""
     from app.services import astra_memory
 

@@ -28,7 +28,7 @@ def session_factory():
 @pytest.fixture(autouse=True)
 def _patch_factory(monkeypatch, session_factory):
     """knowledge_capture resolves the app session factory lazily inside
-    capture() — point it at the test engine."""
+    capture() - point it at the test engine."""
     monkeypatch.setattr("app.db.get_session_factory",
                         lambda: session_factory)
 

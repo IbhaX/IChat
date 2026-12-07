@@ -1,4 +1,4 @@
-"""/v1/knowledge — collections, document upload, retrieval, and Q&A."""
+"""/v1/knowledge - collections, document upload, retrieval, and Q&A."""
 
 from __future__ import annotations
 

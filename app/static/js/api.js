@@ -1,4 +1,4 @@
-/* Shared API helpers — gateway connection + admin auth + toast. */
+/* Shared API helpers - gateway connection + admin auth + toast. */
 (function(){
   const $=s=>document.querySelector(s);
   window.$=$;
@@ -40,7 +40,7 @@
       throw Object.assign(new Error('Authentication required'),{status:401,body:j});
     }
     if(r.status===403&&type==='admin_required'){
-      // Signed in but not admin — pages render a restricted state instead
+      // Signed in but not admin - pages render a restricted state instead
       // of bouncing to /chat; background probes pass noRedirect anyway.
       window.dispatchEvent(new Event('admin-auth-fail'));
       throw Object.assign(new Error('Admin role required'),{status:403,body:j});
@@ -62,7 +62,7 @@
 
   window.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  /* Plan gating — 403 upgrade_required helpers shared by gated pages. */
+  /* Plan gating - 403 upgrade_required helpers shared by gated pages. */
   window.isUpgradeRequired=e=>e&&e.status===403&&e.body&&e.body.detail
     &&e.body.detail.error&&e.body.detail.error.type==='upgrade_required';
   window.upgradeWall=(e)=>{

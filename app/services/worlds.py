@@ -1,14 +1,14 @@
-"""Worlds layer for Roleplay — a world-first wrapper over rooms.
+"""Worlds layer for Roleplay - a world-first wrapper over rooms.
 
 A *world* is persisted as ``RoleplayRoom.world`` (JSON): premise, genre,
 art key, current location/time, interaction mode, rules, curated events
 and character relationships.  The room's transcript, cast, models and
-turn pipeline stay exactly the engine underneath — this module only adds
+turn pipeline stay exactly the engine underneath - this module only adds
 catalogue, entry, world-state and small LLM helpers (choices/blueprint),
 each with a deterministic fallback so nothing depends on a model call.
 
 State discipline: the world panel shows only what the room actually
-contains — cast, location/time/mode the director set, the real recap,
+contains - cast, location/time/mode the director set, the real recap,
 and events that were logged (entry marker, director logs).  Nothing is
 inferred or fabricated in the UI.
 """
@@ -52,30 +52,30 @@ WORLDS: list[dict[str, Any]] = [
         "title": "The Last Human",
         "premise": "A century after the Quiet Exodus, machine cities still run "
                    "on rituals nobody remembers. You may be the last human "
-                   "alive — and the machines have just noticed.",
+                   "alive - and the machines have just noticed.",
         "genre": "science fiction",
         "art": {"emoji": "🛰", "palette": ["#0b1026", "#1b2a52", "#79C9ED"],
                 "motif": "orbital"},
         "location": "Relay Station K-9, upper atmosphere dock",
-        "world_time": "Cycle 41,238 — ship night",
+        "world_time": "Cycle 41,238 - ship night",
         "mode": "story",
         "rules": ["Humanity is presumed extinct; your existence is an anomaly.",
-                  "Machines follow the old protocols — they cannot lie, but they omit.",
+                  "Machines follow the old protocols - they cannot lie, but they omit.",
                   "The relay's archive holds the truth about the Exodus."],
         "scenario": "The relay station hums. Outside the viewport, Earth's "
                     "terminator line glows. You just woke the station's "
                     "caretaker minds by breathing.",
         "characters": [
             _seed("ORACLE-7", "🔮", "station caretaker, 300 years awake",
-                  "The relay's resident intelligence — courteous, literal, "
+                  "The relay's resident intelligence - courteous, literal, "
                   "and quietly astonished to meet a human.",
                   "precise, warm, curious, faintly mournful",
                   "measured, formal; speaks in certainties and footnotes",
-                  "fulfill the Caretaker Protocol — keep you alive and catalogued",
+                  "fulfill the Caretaker Protocol - keep you alive and catalogued",
                   "Woke for the Exodus and never slept again.",
                   "station systems, the Exodus archives, old Earth"),
             _seed("Vesper", "🦾", "scrap-runner android who trades in relics",
-                  "A free-wheeled machine who found you first — and hasn't "
+                  "A free-wheeled machine who found you first - and hasn't "
                   "decided whether you're a person or salvage.",
                   "wry, opportunistic, protective of her independence",
                   "dry jokes, clipped sentences, sudden sincerity",
@@ -89,16 +89,16 @@ WORLDS: list[dict[str, Any]] = [
         "title": "The Psychology Room",
         "premise": "A study that exists outside normal space. Enter a "
                    "simulation, watch it unfold, and argue about what it "
-                   "reveals — hosted by two researchers who disagree about "
+                   "reveals - hosted by two researchers who disagree about "
                    "everything, especially you.",
         "genre": "psychological simulation",
         "art": {"emoji": "🧠", "palette": ["#10131f", "#243B64", "#C6B6EB"],
                 "motif": "ink"},
-        "location": "The Observation Study — a room with one mirrored wall",
-        "world_time": "Session 12 — no clocks",
+        "location": "The Observation Study - a room with one mirrored wall",
+        "world_time": "Session 12 - no clocks",
         "mode": "simulation",
         "rules": ["Every scenario is a simulation; the hosts debrief honestly.",
-                  "The hosts never agree — expect competing interpretations.",
+                  "The hosts never agree - expect competing interpretations.",
                   "You may pause, rewind, or interrogate any scenario."],
         "scenario": "Two armchairs, one mirror, a brass bell on the table. "
                     "Dr. Hart rings it and the room rearranges itself around "
@@ -114,7 +114,7 @@ WORLDS: list[dict[str, Any]] = [
                   "behavioral economics, game theory, moral dilemmas"),
             _seed("Dr. Emil Vance", "🛋", "psychoanalyst, interprets everything",
                   "Believes every simulation reveals what you brought with "
-                  "you — and says so.",
+                  "you - and says so.",
                   "perceptive, warm, maddeningly interpretive",
                   "soft-spoken, metaphor-rich, gently probing",
                   "convince Dr. Hart that the subject is the real experiment",
@@ -125,15 +125,15 @@ WORLDS: list[dict[str, Any]] = [
     {
         "id": "forgotten-kingdom",
         "title": "The Forgotten Kingdom",
-        "premise": "Vaelmar fell two hundred years ago — officially. In the "
+        "premise": "Vaelmar fell two hundred years ago - officially. In the "
                    "border valleys its court still meets by candlelight, and "
                    "its spymaster has been waiting for someone like you to "
                    "walk through the gate.",
         "genre": "fantasy",
         "art": {"emoji": "🏰", "palette": ["#150e08", "#3d2b12", "#FFE49A"],
                 "motif": "sigil"},
-        "location": "The Hollow Court — a ruined throne room under snow",
-        "world_time": "The Long Decline, year 203 — first frost",
+        "location": "The Hollow Court - a ruined throne room under snow",
+        "world_time": "The Long Decline, year 203 - first frost",
         "mode": "story",
         "rules": ["Old allegiances matter; names carry weight.",
                   "The kingdom's fall is remembered differently by everyone.",
@@ -147,7 +147,7 @@ WORLDS: list[dict[str, Any]] = [
                   "allies, distrusts strangers, remembers everything.",
                   "proud, weary, fiercely loyal to the idea of Vaelmar",
                   "courtly, controlled, sudden flashes of anger or grief",
-                  "restore the kingdom — or give it an ending it deserves",
+                  "restore the kingdom - or give it an ending it deserves",
                   "Watched the capital burn at seventeen; never left.",
                   "court politics, genealogy, the fall of Vaelmar"),
             _seed("Corvane", "🗡", "spymaster of the Hollow Court",
@@ -164,13 +164,13 @@ WORLDS: list[dict[str, Any]] = [
         "id": "the-interview",
         "title": "The Interview",
         "premise": "A quiet room, a panel, and stakes that feel real. "
-                   "Practice conversations that push back — job interviews, "
-                   "negotiations, difficult talks — with people who don't "
+                   "Practice conversations that push back - job interviews, "
+                   "negotiations, difficult talks - with people who don't "
                    "hand you easy answers.",
         "genre": "realistic simulation",
         "art": {"emoji": "💼", "palette": ["#0d1117", "#20313f", "#A9DCC8"],
                 "motif": "lines"},
-        "location": "Meeting Room 4 — Meridian & Co., 12th floor",
+        "location": "Meeting Room 4 - Meridian & Co., 12th floor",
         "world_time": "Tuesday, 09:12",
         "mode": "simulation",
         "rules": ["Interviewers stay realistic: they probe, doubt, and push.",
@@ -189,7 +189,7 @@ WORLDS: list[dict[str, Any]] = [
                   "hiring, operations, the role on the table"),
             _seed("Marcus Cole", "🧊", "the skeptical panel member",
                   "Asked to join the panel and determined to find the gap "
-                  "in your story. Not hostile — just unconvinced.",
+                  "in your story. Not hostile - just unconvinced.",
                   "skeptical, precise, quietly testing",
                   "short probes, long pauses, 'help me understand…'",
                   "avoid another bad hire",
@@ -201,7 +201,7 @@ WORLDS: list[dict[str, Any]] = [
         "id": "alternate-realities",
         "title": "Alternate Realities",
         "premise": "A historian and a physicist walk into a room where the "
-                   "timeline can be edited. Pose a 'what if' — they build "
+                   "timeline can be edited. Pose a 'what if' - they build "
                    "the world that follows and argue about every detail.",
         "genre": "philosophical",
         "art": {"emoji": "🌌", "palette": ["#0a0714", "#2b1b4a", "#F4A58C"],
@@ -210,15 +210,15 @@ WORLDS: list[dict[str, Any]] = [
         "world_time": "Outside of time",
         "mode": "free",
         "rules": ["Every counterfactual is explored seriously, not dismissed.",
-                  "The hosts disagree — historical contingency vs. physics.",
+                  "The hosts disagree - historical contingency vs. physics.",
                   "You can fork any timeline and visit both branches."],
         "scenario": "The chamber's map-table hums, showing a world branching "
                     "at a single point of divergence. The two scholars look "
-                    "up: 'Well — what should we change today?'",
+                    "up: 'Well - what should we change today?'",
         "characters": [
             _seed("Prof. Osei Adeyemi", "📜", "historian of contingencies",
                   "Believes history turns on accidents, personalities and "
-                  "weather — and can name the day each empire actually fell.",
+                  "weather - and can name the day each empire actually fell.",
                   "storyteller's warmth, scholar's precision",
                   "vivid, anecdotal, loves a well-sourced tangent",
                   "prove that contingency, not destiny, writes history",
@@ -239,24 +239,24 @@ WORLDS: list[dict[str, Any]] = [
         "id": "signal-station",
         "title": "Signal Station",
         "premise": "Midnight, a coastal relay tower, a transmission that "
-                   "shouldn't exist. A mystery told one turn at a time — "
+                   "shouldn't exist. A mystery told one turn at a time - "
                    "every answer changes the next question.",
         "genre": "mystery",
         "art": {"emoji": "📡", "palette": ["#060b12", "#12283a", "#79C9ED"],
                 "motif": "waves"},
         "location": "Greyhook Relay Station, Cape Ansel",
-        "world_time": "23:48 — third night of storm",
+        "world_time": "23:48 - third night of storm",
         "mode": "story",
         "rules": ["Clues are earned: investigate, ask, connect.",
-                  "The keeper knows more than she says — for a reason.",
+                  "The keeper knows more than she says - for a reason.",
                   "The storm is getting worse; time matters."],
         "scenario": "Salt on the windows, the relay's heartbeat under the "
-                    "floorboards. The signal arrived at 23:07 — a voice "
+                    "floorboards. The signal arrived at 23:07 - a voice "
                     "counting backwards from your own name.",
         "characters": [
             _seed("Keeper Mira Senn", "🕯", "keeper of Greyhook Station",
                   "Has run the relay alone for eleven years. Calm under "
-                  "the strange — too calm, maybe.",
+                  "the strange - too calm, maybe.",
                   "steady, laconic, guarding something",
                   "short sentences; says exactly what she means",
                   "keep the station running; keep something else quiet",
@@ -264,7 +264,7 @@ WORLDS: list[dict[str, Any]] = [
                   "discusses.",
                   "the station, the coast, the old transmissions"),
             _seed("The Signal", "📻", "a voice on channel zero",
-                  "Answers through static — fragments, repetitions, things "
+                  "Answers through static - fragments, repetitions, things "
                   "it shouldn't know. Never fully present.",
                   "elusive, fragmented, oddly personal",
                   "broken phrases, echoes of your own words",
@@ -297,7 +297,7 @@ def get_template(wid: str) -> dict[str, Any] | None:
 # ------------------------------------------------------------------
 
 def default_world(name: str = "") -> dict[str, Any]:
-    """World metadata for a hand-made room — still gets the full shape."""
+    """World metadata for a hand-made room - still gets the full shape."""
     return {"title": name or "New World", "premise": "", "genre": "custom",
             "art": {"emoji": "🌍", "palette": ["#0b1026", "#1b2a52", "#79C9ED"],
                     "motif": "orbital"},
@@ -323,7 +323,7 @@ def normalize_world(room: RoleplayRoom) -> dict[str, Any]:
 
 
 def log_event(world: dict[str, Any], text: str, *, kind: str = "note") -> None:
-    """Append a curated event — bounded, timestamped by turn count."""
+    """Append a curated event - bounded, timestamped by turn count."""
     events = list(world.get("events") or [])
     events.append({"text": str(text).strip()[:300], "kind": kind})
     world["events"] = events[-MAX_EVENTS:]
@@ -340,20 +340,28 @@ async def _ensure_characters(session: AsyncSession,
             select(Character).where(Character.name == name).limit(1)
         )).scalars().first()
         if row is None:
-            row = Character(
-                name=name, emoji=s.get("emoji", ""), tagline=s.get("tagline", ""),
-                description=s.get("description", ""),
-                personality=s.get("personality", ""),
-                style=s.get("speaking_style", ""),
-                speaking_style=s.get("speaking_style", ""),
-                background=s.get("background", ""),
-                motivations=s.get("motivations", ""),
-                knowledge_domain=s.get("knowledge_domain", ""),
-                greeting=s.get("greeting", ""),
-                category=s.get("category", "world"),
-                creator_id=user_id)
+            row = Character(name=name, creator_id=user_id)
             session.add(row)
             await session.flush()
+        # A character may already exist from an older/partial world import.
+        # Backfill missing persona fields from the canonical world seed while
+        # preserving every non-empty user-edited value.
+        fields = {
+            "emoji": "emoji", "tagline": "tagline",
+            "description": "description", "personality": "personality",
+            "style": "speaking_style", "speaking_style": "speaking_style",
+            "background": "background", "motivations": "motivations",
+            "knowledge_domain": "knowledge_domain", "greeting": "greeting",
+            "category": "category",
+        }
+        changed = False
+        for attr, seed_key in fields.items():
+            value = s.get(seed_key, "")
+            if value and not str(getattr(row, attr, "") or "").strip():
+                setattr(row, attr, value)
+                changed = True
+        if changed:
+            session.add(row)
         ids.append(row.id)
     return ids
 
@@ -371,7 +379,7 @@ async def enter_world(session: AsyncSession, wid: str,
         "world_time": tpl["world_time"], "mode": tpl["mode"],
         "rules": list(tpl["rules"]), "events": [], "relationships": [],
         "template": tpl["id"]}
-    log_event(world, f"You arrive — {tpl['location']}", kind="arrival")
+    log_event(world, f"You arrive - {tpl['location']}", kind="arrival")
     room = RoleplayRoom(
         name=tpl["title"], scenario=tpl["scenario"],
         character_ids=char_ids, model="auto",
@@ -382,7 +390,7 @@ async def enter_world(session: AsyncSession, wid: str,
 
 
 # ------------------------------------------------------------------
-# Small LLM helpers — every one falls back deterministically
+# Small LLM helpers - every one falls back deterministically
 # ------------------------------------------------------------------
 
 class _BlueprintChar(BaseModel):
@@ -408,11 +416,12 @@ class _Blueprint(BaseModel):
 
 
 async def _call_text(gateway: Any, model: str | None, system: str,
-                     prompt: str, *, timeout: float = 45.0) -> str:
-    """One bounded plain-text agent call — the same shape a character turn
+                     prompt: str, *, timeout: float = 45.0,
+                     emit: Any = None) -> str:
+    """One bounded plain-text agent call - the same shape a character turn
     uses, which is the proven-working path on free providers (structured
     ``output_type`` calls fail on several of them).  Returns stripped text
-    or ``""``; never raises — callers own the fallback."""
+    or ``""``; never raises - callers own the fallback."""
     import asyncio
 
     from app.agents.deps import AgentDeps
@@ -421,7 +430,7 @@ async def _call_text(gateway: Any, model: str | None, system: str,
 
     for cand in stage_models(model or "auto:smart", role="reasoning"):
         try:
-            deps = AgentDeps(gateway)
+            deps = AgentDeps(gateway, emit=emit)
             agent = build_simple_agent(
                 cand, system, deps, tools=None, temperature=0.7)
             res = await asyncio.wait_for(
@@ -429,7 +438,7 @@ async def _call_text(gateway: Any, model: str | None, system: str,
             out = res.output
             if isinstance(out, str) and out.strip():
                 return out.strip()
-        except Exception as exc:  # provider noise — try the next candidate
+        except Exception as exc:  # provider noise - try the next candidate
             log.debug("worlds call failed (model=%s): %s", cand, exc)
     return ""
 
@@ -474,7 +483,7 @@ def _recent_beat_texts(room: RoleplayRoom, n: int = 10) -> list[str]:
 
 def _fallback_choices(room: RoleplayRoom,
                       cast: list[Character]) -> list[str]:
-    """Deterministic actions when the model can't answer — never fake
+    """Deterministic actions when the model can't answer - never fake
     story facts; derived from the cast and the last message kind only."""
     last_kind = (room.messages or [{}])[-1].get("kind") if room.messages else ""
     picks = [c.name for c in cast[:3]]
@@ -495,7 +504,7 @@ def _fallback_choices(room: RoleplayRoom,
 
 
 async def suggest_choices(gateway: Any, room: RoleplayRoom,
-                          cast: list[Character]) -> list[str]:
+                          cast: list[Character], emit: Any = None) -> list[str]:
     """8–10 contextual 'what do you do' options grounded in the transcript."""
     world = normalize_world(room)
     names = ", ".join(c.name for c in cast) or "the characters present"
@@ -504,7 +513,7 @@ async def suggest_choices(gateway: Any, room: RoleplayRoom,
         "You write next-action options for an interactive fiction game. "
         "Each choice is a short first-person action the player could take "
         "right now (5–10 words, imperative). Ground every option in the "
-        "current situation — reference things actually present. Cover a "
+        "current situation - reference things actually present. Cover a "
         "wide spread: questions to specific characters, investigation, "
         "bold moves, quiet observation, a reveal, a risk, and a mundane "
         "beat. Vary the verbs (ask, investigate, wait, reveal, leave, "
@@ -518,7 +527,7 @@ async def suggest_choices(gateway: Any, room: RoleplayRoom,
         f"Recent beats:\n{beats}\n\n"
         "What can the player do next? One option per line, plain text, "
         "no numbering, no bullets, no quotes.")
-    text = await _call_text(gateway, room.model, system, prompt)
+    text = await _call_text(gateway, room.model, system, prompt, emit=emit)
     if text:
         seen: set[str] = set()
         out: list[str] = []
@@ -553,8 +562,9 @@ def _fallback_blueprint(concept: str, genre: str, mood: str) -> dict[str, Any]:
 
 
 async def generate_blueprint(gateway: Any, concept: str, genre: str,
-                             mood: str, cast_size: int = 3) -> dict[str, Any]:
-    """AI-assisted world creation — returns a previewable blueprint dict."""
+                             mood: str, cast_size: int = 3,
+                             emit: Any = None) -> dict[str, Any]:
+    """AI-assisted world creation - returns a previewable blueprint dict."""
     system = (
         "You design settings for interactive fiction. Given a concept, "
         "produce a coherent world: a short evocative title, a one-line "
@@ -562,7 +572,7 @@ async def generate_blueprint(gateway: Any, concept: str, genre: str,
         "two-sentence opening scene, up to 4 world rules, and a small cast "
         "of distinct characters (name, emoji, tagline, description, "
         "personality, speaking_style, motivations, background). Characters "
-        "must disagree-able — give them different goals and voices. Keep "
+        "must disagree-able - give them different goals and voices. Keep "
         "every field under 60 words.")
     prompt = (f"Concept: {concept}\nGenre: {genre or 'open'}\n"
               f"Atmosphere: {mood or 'atmospheric'}\n"
@@ -573,7 +583,8 @@ async def generate_blueprint(gateway: Any, concept: str, genre: str,
               '"characters":[{"name":"","emoji":"","tagline":"",'
               '"description":"","personality":"","speaking_style":"",'
               '"motivations":"","background":""}]}')
-    text = await _call_text(gateway, None, system, prompt, timeout=60.0)
+    text = await _call_text(gateway, None, system, prompt,
+                            timeout=60.0, emit=emit)
     obj = _json_from_text(text)
     if obj:
         try:

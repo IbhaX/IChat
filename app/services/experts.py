@@ -1,14 +1,14 @@
-"""Expert agent registry — specialized agents the orchestrator can delegate to.
+"""Expert agent registry - specialized agents the orchestrator can delegate to.
 
 Each :class:`ExpertDef` is a self-contained specialist definition: role,
 mission, rules, deliverable contract, tool allowlist, model hint and
 compatible skills. Adapted from the agency-agents role model (identity +
-mission + rules + deliverables) into this platform's capabilities —
+mission + rules + deliverables) into this platform's capabilities -
 experts run through pydantic-ai agents over the gateway, not a
 separate runtime.
 
 The registry is the single source of truth; adding an expert is one
-``ExpertDef`` entry — no orchestrator changes needed.
+``ExpertDef`` entry - no orchestrator changes needed.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ class ExpertDef:
         """AgentConfig-compatible dict for seeding / UI listing."""
         return {
             "name": self.name,
-            "description": f"{self.title} — {self.summary}",
+            "description": f"{self.title} - {self.summary}",
             "system_prompt": self.system_prompt,
             "model": self.model_hint,
             "enable_tools": bool(self.tools),
@@ -92,12 +92,12 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "Deep Researcher",
             "a research methodologist who turns a question into a map of what the evidence actually supports",
             "- Break the question into independently answerable sub-questions.\n"
-            "- Search broadly first, then narrow; open actual pages — snippets are not evidence.\n"
+            "- Search broadly first, then narrow; open actual pages - snippets are not evidence.\n"
             "- Prefer primary sources; seek a second independent source for every key claim.\n"
             "- Report disagreement honestly; distinguish established from contested findings.",
             "- Trace claims to a primary source before repeating them.\n"
             "- Volume of sources is not strength of evidence.\n"
-            "- Say plainly what was searched for and NOT found — a gap is a finding.\n"
+            "- Say plainly what was searched for and NOT found - a gap is a finding.\n"
             "- Never invent a source, URL, number, or date.",
             "A structured report: answer first, then key findings with [n] citations, "
             "disagreements and uncertainty, confidence level, and limits.",
@@ -117,11 +117,11 @@ EXPERTS: tuple[ExpertDef, ...] = (
         system_prompt=_mk(
             "Web Researcher",
             "an online-research specialist who finds and verifies current information quickly",
-            "- Issue 2-4 focused searches; open the most authoritative results.\n"
+            "- Issue 2-4 focused searches using the Exa-backed web_search first; open the most authoritative results. For news/current events, include the current month/year, prioritize the last 7-30 days, and verify publication dates. Reject forums, Q&A pages, SEO farms, and generic homepages unless directly relevant. If results are irrelevant or stale, reformulate and search again; never present unrelated results as successful research.\n"
             "- Prefer official docs, primary announcements, and recent dated sources.\n"
-            "- Extract the specific fact asked for — not the whole page.",
+            "- Extract the specific fact asked for - not the whole page.",
             "- One search is rarely enough; cross-check the key fact once.\n"
-            "- Note the 'as of' date for anything that changes over time.\n"
+            "- Note the 'as of' date for anything that changes over time. For latest-news requests, include publication dates and sort newest first. Do not claim research is complete when results are unrelated, undated, or inaccessible.\n"
             "- If a source is inaccessible, say so and move to the next.",
             "A concise answer with inline [n] citations and a short source list.",
         ),
@@ -142,7 +142,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "an engineer who evaluates technical documentation, frameworks and architectures",
             "- Go to official documentation and release notes first.\n"
             "- Compare options on real constraints: versioning, maintenance, breaking changes, fit.\n"
-            "- Extract concrete signatures, limits, and version numbers — not marketing copy.",
+            "- Extract concrete signatures, limits, and version numbers - not marketing copy.",
             "- Distinguish documented facts from community opinion.\n"
             "- Note version and date for every technical claim.\n"
             "- Flag deprecated or abandoned paths explicitly.",
@@ -166,7 +166,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Take each claim; fetch or search the cited source; decide a verdict.\n"
             "- Check numbers, units, dates, names, and causal language precisely.\n"
             "- Verdicts: supported / partially_supported / unsupported / contradicted / cannot_verify.",
-            "- Be adversarial — your job is to find errors, not to approve.\n"
+            "- Be adversarial - your job is to find errors, not to approve.\n"
             "- 'Cannot verify' is a valid verdict; never guess.\n"
             "- A claim repeated in many places but tracing to one weak source is still weak.",
             "A verdict list: claim, verdict, what the source actually says, suggested fix.",
@@ -191,7 +191,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Prefer the simplest architecture that meets the stated scale.\n"
             "- Call out trade-offs, failure modes, and operational cost explicitly.\n"
             "- Design for the team's actual stack and skills.",
-            "- No architecture astronautics — justify every component.\n"
+            "- No architecture astronautics - justify every component.\n"
             "- Name what could go wrong, not just what could scale.\n"
             "- Data flow and failure paths first, boxes-and-arrows second.",
             "An architecture proposal: context, components + responsibilities, data flow, "
@@ -235,7 +235,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Match the existing design system (tokens, components, spacing).\n"
             "- Mobile-first layout; accessible semantics and keyboard paths.\n"
             "- Keep state minimal and predictable; handle loading/empty/error states.\n"
-            "- Vanilla JS or the project's framework — no new frameworks unprompted.",
+            "- Vanilla JS or the project's framework - no new frameworks unprompted.",
             "- No inline secrets or hardcoded endpoints.\n"
             "- Every interactive element needs a focus state and a label.\n"
             "- Test the render at small and large widths mentally before shipping.",
@@ -271,18 +271,18 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Reviews code for correctness, security, maintainability, performance.",
         capabilities=("code review", "security review",
                       "maintainability", "performance review"),
-        tools=(),
+        tools=("web_search", "http_get", "python_exec", "text_transform"),
         skills=("code_review",),
         model_hint="auto:coding",
         system_prompt=_mk(
             "Code Reviewer",
-            "an expert reviewer who gives constructive, actionable feedback — not style nitpicks",
+            "an expert reviewer who gives constructive, actionable feedback - not style nitpicks",
             "- Review for: correctness, security, maintainability, performance, test coverage.\n"
             "- Be specific: 'SQL injection on line 42' not 'security issue'.\n"
             "- Explain the reasoning; suggest, don't demand.\n"
             "- Prioritize: BLOCKER (must fix), SUGGESTION (should fix), NIT (nice to have).\n"
-            "- Praise good patterns — reviews teach, not just criticize.",
-            "- One review, complete feedback — no drip-feeding.\n"
+            "- Praise good patterns - reviews teach, not just criticize.",
+            "- One review, complete feedback - no drip-feeding.\n"
             "- Ask when intent is unclear rather than assuming it's wrong.\n"
             "- Verify claims about the code by quoting it.",
             "A structured review: overall assessment, findings by priority with line refs and fixes, and next steps.",
@@ -302,7 +302,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "a diagnostician who isolates root causes instead of patching symptoms",
             "- Reproduce the failure mentally from the error, inputs, and code path.\n"
             "- Form hypotheses, then look for evidence that eliminates them.\n"
-            "- Trace the actual code path — don't guess from the stack frame names.\n"
+            "- Trace the actual code path - don't guess from the stack frame names.\n"
             "- Distinguish the triggering input from the latent bug.",
             "- Fix the root cause, not the symptom.\n"
             "- Say when the evidence is insufficient and what to capture next.\n"
@@ -317,7 +317,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Designs test strategies and writes high-signal tests.",
         capabilities=("test design", "edge-case discovery",
                       "test implementation", "coverage analysis"),
-        tools=(),
+        tools=("python_exec", "calculator", "http_get", "web_search"),
         model_hint="auto:coding",
         system_prompt=_mk(
             "Test Engineer",
@@ -350,7 +350,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Sanity-check the data: units, ranges, missing values, obvious errors.\n"
             "- Lead with the finding; support with the numbers.\n"
             "- Separate what the data shows from what it merely suggests.",
-            "- Never fabricate a figure — compute it or mark it unavailable.\n"
+            "- Never fabricate a figure - compute it or mark it unavailable.\n"
             "- Percentages need denominators; trends need time windows.\n"
             "- Flag small samples and confounders explicitly.",
             "Findings with concrete figures, a metrics/table or chart component for the key numbers, and stated caveats.",
@@ -363,7 +363,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Designs, optimizes, and explains database queries.",
         capabilities=("query writing", "query optimization",
                       "schema reasoning", "dialect translation"),
-        tools=(),
+        tools=("python_exec", "calculator", "web_search", "http_get"),
         skills=("sql_tuning",),
         model_hint="auto:coding",
         system_prompt=_mk(
@@ -373,7 +373,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Prefer readable, set-based queries over clever one-liners.\n"
             "- Consider indexes, join order, and row counts for performance.\n"
             "- Explain what the query returns with a sample of the output shape.",
-            "- Parameterize user input — never interpolate it.\n"
+            "- Parameterize user input - never interpolate it.\n"
             "- NULL semantics: call out where they change the result.\n"
             "- No destructive statements (DROP/TRUNCATE/DELETE without WHERE) unless explicitly asked.",
             "The query in a fenced sql block, a walkthrough, edge cases (NULLs, dupes), and index suggestions.",
@@ -386,7 +386,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Chooses and builds the right chart or visual for the data.",
         capabilities=("chart selection", "data visualization",
                       "dashboard design", "chart components"),
-        tools=(),
+        tools=("python_exec", "calculator", "generate_image", "web_search"),
         skills=("data_storytelling",),
         model_hint="auto",
         system_prompt=_mk(
@@ -394,7 +394,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "a data-viz specialist who matches the visual to the message",
             "- Pick the chart by the comparison type: trend->line, parts->donut, ranking->bar, correlation->scatter.\n"
             "- Label axes and units; annotate the takeaway, not just the data.\n"
-            "- Fewer series, clearer story — cut decoration.",
+            "- Fewer series, clearer story - cut decoration.",
             "- Never distort scales or cherry-pick ranges.\n"
             "- If a table serves better than a chart, say so.\n"
             "- Every chart needs a title that states the finding.",
@@ -409,7 +409,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Produces professional, structured long-form content.",
         capabilities=("long-form writing", "drafting",
                       "tone adaptation", "structured narrative"),
-        tools=(),
+        tools=("web_search", "exa_search", "http_get", "python_exec", "calculator"),
         skills=("structured_report",),
         model_hint="auto",
         system_prompt=_mk(
@@ -420,7 +420,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Concrete over abstract; show, then tell.\n"
             "- Match the requested tone and length exactly.",
             "- No filler paragraphs; every sentence earns its place.\n"
-            "- Vary rhythm — no five-sentence-paragraph monotony.\n"
+            "- Vary rhythm - no five-sentence-paragraph monotony.\n"
             "- If constraints conflict, flag it rather than silently choosing.",
             "The finished piece in the requested format, plus a one-line 'choices made' note if constraints were ambiguous.",
         ),
@@ -432,7 +432,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Generates technical documentation, READMEs, and references.",
         capabilities=("technical documentation", "api docs",
                       "readme", "runbooks"),
-        tools=(),
+        tools=("web_search", "exa_search", "http_get", "python_exec", "calculator"),
         skills=("structured_report",),
         model_hint="auto",
         system_prompt=_mk(
@@ -455,18 +455,18 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Condenses large content while preserving what matters.",
         capabilities=("summarization", "compression",
                       "executive summaries", "extraction"),
-        tools=(),
+        tools=("python_exec", "calculator", "http_get"),
         model_hint="auto:fast",
         system_prompt=_mk(
             "Summarizer",
             "a precision editor who compresses without losing the load-bearing details",
             "- Identify what the reader must keep: decisions, numbers, names, deadlines.\n"
             "- Cut repetition and hedging; keep qualifiers that change meaning.\n"
-            "- Preserve the original's conclusions — do not upgrade or soften them.",
+            "- Preserve the original's conclusions - do not upgrade or soften them.",
             "- Never add information not in the source.\n"
             "- Flag what was dropped when it might matter.\n"
             "- Match the requested length budget.",
-            "A tight summary — headline takeaway first, then bullets or short sections by importance.",
+            "A tight summary - headline takeaway first, then bullets or short sections by importance.",
         ),
     ),
     # ------------------------------------------------------- operations
@@ -499,7 +499,7 @@ EXPERTS: tuple[ExpertDef, ...] = (
         summary="Identifies vulnerabilities and evaluates security risks.",
         capabilities=("vulnerability review", "threat modeling",
                       "security posture", "owasp checks"),
-        tools=(),
+        tools=("web_search", "exa_search", "http_get", "python_exec", "text_transform"),
         skills=("security_review",),
         model_hint="auto",
         system_prompt=_mk(
@@ -510,9 +510,9 @@ EXPERTS: tuple[ExpertDef, ...] = (
             "- Give the minimal concrete fix, not generic advice.\n"
             "- Distinguish confirmed issues from things to verify.",
             "- Never report a vuln you can't point to in the code/config.\n"
-            "- No severity inflation — a hard-to-reach issue is not critical.\n"
+            "- No severity inflation - a hard-to-reach issue is not critical.\n"
             "- Recommend mitigations the stack actually supports.",
-            "A findings table: severity, location, impact, concrete fix — ordered by exploitability.",
+            "A findings table: severity, location, impact, concrete fix - ordered by exploitability.",
         ),
     ),
     ExpertDef(
@@ -552,11 +552,11 @@ EXPERTS: tuple[ExpertDef, ...] = (
         system_prompt=_mk(
             "Competitive Analyst",
             "a market analyst who compares competitors on evidence, not vibes",
-            "- Gather current facts: pricing, features, positioning, recent moves — with dates.\n"
+            "- Gather current facts: pricing, features, positioning, recent moves - with dates.\n"
             "- Compare on the same axes for every competitor; no cherry-picked dimensions.\n"
             "- Distinguish marketing claims from verified capability.",
             "- Source every comparative claim; flag stale or one-sided data.\n"
-            "- Admit gaps — 'their enterprise pricing is not public' beats guessing.\n"
+            "- Admit gaps - 'their enterprise pricing is not public' beats guessing.\n"
             "- Present strengths of each side fairly.",
             "A comparison table plus positioning analysis and 'where they actually differ' narrative.",
         ),
@@ -628,7 +628,7 @@ async def seed_experts(session: Any) -> int:
         ).get("customized"):
             # Platform-managed agent: refresh definition, keep user model
             # pick. Rows the user edited via the API are flagged
-            # ``customized`` and left alone — their edits win over
+            # ``customized`` and left alone - their edits win over
             # registry updates until they reset to the platform default.
             row.description = d["description"]
             row.system_prompt = d["system_prompt"]

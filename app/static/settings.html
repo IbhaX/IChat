@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/theme.css">
+<link rel="stylesheet" href="https://icdn.ibhax.com/latest/ichat-theme.css?v=scrollbars-20261207">
 <script>document.documentElement.dataset.theme=localStorage.getItem('ui-theme')||'dark';</script>
 <style>
   .set-card{margin-bottom:16px}
@@ -34,15 +34,10 @@
       <h3>Account</h3>
       <div class="desc">Your plan, usage, and sign-in (optional on local installs)</div>
       <div id="acctLoggedOut">
-        <div class="set-grid">
-          <div><label class="label">Username</label><input id="au_name" class="ui-input" style="width:100%"></div>
-          <div><label class="label">Password</label><input id="au_pass" type="password" class="ui-input" style="width:100%"></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px">
-          <button class="ui-btn ui-btn-primary ui-btn-sm" id="loginBtn">Sign in</button>
-          <button class="ui-btn ui-btn-sm" id="regBtn">Create account</button>
-          <span id="au_err" class="t-xs" style="color:var(--error);align-self:center"></span>
-        </div>
+        <p class="t-xs tx-3">Sign in and manage your IbhaX identity securely with IAuth.</p>
+        <a class="ui-btn ui-btn-primary ui-btn-sm" id="authSignIn" href="https://iauth.ibhax.com/sso/login?app=ichat&theme=ember&next=https%3A%2F%2Fichat.ibhax.com%2Fsettings">Continue with IAuth</a>
+        <a class="ui-btn ui-btn-sm" href="https://iauth.ibhax.com/account?app=ichat&theme=ember">IAuth account and security</a>
+        <span id="au_err" class="t-xs" style="color:var(--error);align-self:center"></span>
       </div>
       <div id="acctLoggedIn" style="display:none">
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">

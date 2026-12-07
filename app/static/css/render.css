@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nova Render Engine — component styles.
+   Nova Render Engine - component styles.
    Layered on top of theme.css tokens (--bg-*, --surface-*, --text-*, etc).
    Dark and light themes are both supported via the token system.
    ========================================================================== */
@@ -257,7 +257,7 @@
 .nova-file-meta{display:flex;gap:8px;font-size:11px;color:var(--text-3);margin-top:2px}
 .nova-file-link{font-size:11px;font-weight:500;display:inline-block;margin-top:3px}
 
-/* ---------- Person card — dossier ---------- */
+/* ---------- Person card - dossier ---------- */
 .nova-person{margin:10px 0;padding:14px;background:var(--surface-1);border:1px solid var(--border-1);border-radius:var(--r-md)}
 .np-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--border-1);font-family:var(--font-mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase}
 .np-doctype{color:var(--accent);font-weight:700}
@@ -282,7 +282,7 @@
 .nova-person-social{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:var(--surface-2);border:1px solid var(--border-1);color:var(--text-2);text-decoration:none}
 .nova-person-social:hover{border-color:var(--accent);color:var(--accent)}
 
-/* ---------- People carousel — multiple dossier cards ---------- */
+/* ---------- People carousel - multiple dossier cards ---------- */
 .nova-people{margin:10px 0;padding:14px;background:var(--surface-1);border:1px solid var(--border-1);border-radius:var(--r-md)}
 .nova-people-row{display:flex;align-items:stretch;gap:8px}
 .nova-people-track{display:flex;gap:12px;flex:1;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:2px}
@@ -489,7 +489,7 @@
 }
 
 /* ==========================================================================
-   POLISH LAYER — refined typography and component finish.
+   POLISH LAYER - refined typography and component finish.
    Declared last so it wins over earlier base rules.
    ========================================================================== */
 

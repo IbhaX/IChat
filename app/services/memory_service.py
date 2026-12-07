@@ -1,4 +1,4 @@
-"""MemoryService — the centralized facade for all private memory access.
+"""MemoryService - the centralized facade for all private memory access.
 
 Every private-memory read, write, search, mutation and graph operation in
 the application funnels through this class (or the lower-level
@@ -8,13 +8,13 @@ the service derives the immutable tenant key itself and fails closed when
 there is none.
 
 Isolation model: application-enforced filtering on shared Astra
-collections — ``{"user_id": tenant}`` is injected into every query,
+collections - ``{"user_id": tenant}`` is injected into every query,
 including similarity search, so cross-tenant retrieval, mutation, and
 relationship construction are impossible by construction. This is not
 database-level row security; the Astra application token is trusted to
 run only through this service.
 
-Static class — state lives in Astra + SQLite, never in the process.
+Static class - state lives in Astra + SQLite, never in the process.
 """
 
 from __future__ import annotations
@@ -54,14 +54,14 @@ class MemoryService:
     @classmethod
     def update_memory(cls, user: Any | None, doc_id: str, content: str,
                       *, collection: str = astra_memory.LONG) -> bool:
-        """Rewrite a memory's text — only when owned by the caller."""
+        """Rewrite a memory's text - only when owned by the caller."""
         return astra_memory.update_doc_text(
             cls._tenant(user), collection, doc_id, content)
 
     @classmethod
     def delete_memory(cls, user: Any | None, doc_id: str,
                       *, collection: str = astra_memory.LONG) -> int:
-        """Delete a memory — only when owned by the caller. 0 = denied."""
+        """Delete a memory - only when owned by the caller. 0 = denied."""
         return astra_memory.delete_doc(cls._tenant(user), collection, doc_id)
 
     # ------------------------------------------------------------- read
@@ -70,14 +70,14 @@ class MemoryService:
     def retrieve_memory(cls, user: Any | None, doc_id: str,
                         *, collection: str = astra_memory.LONG
                         ) -> Optional[dict[str, Any]]:
-        """Fetch one memory — returns None unless the caller owns it."""
+        """Fetch one memory - returns None unless the caller owns it."""
         return astra_memory.get_doc(cls._tenant(user), collection, doc_id)
 
     @classmethod
     def search_memories(cls, user: Any | None, query: str, limit: int = 6,
                         *, conversation_id: Optional[str] = None
                         ) -> list[str]:
-        """Semantic search — vectorized, filtered by tenant inside Astra."""
+        """Semantic search - vectorized, filtered by tenant inside Astra."""
         tenant = cls._tenant(user)
         hits = astra_memory.recall_long(tenant, query, limit)
         if conversation_id:
@@ -88,14 +88,14 @@ class MemoryService:
     @classmethod
     def list_memories(cls, user: Any | None, limit: int = 100
                       ) -> list[dict[str, Any]]:
-        """This user's graph nodes (bounded) — the tenant-scoped listing."""
-        return memory_graph._fetch_docs(  # noqa: SLF001 — same package
+        """This user's graph nodes (bounded) - the tenant-scoped listing."""
+        return memory_graph._fetch_docs(  # noqa: SLF001 - same package
             astra_memory.LONG, cls._tenant(user), limit)
 
     @classmethod
     def retrieve_related_memories(cls, user: Any | None, doc_id: str
                                   ) -> list[dict[str, Any]]:
-        """Memories connected to ``doc_id`` — within the caller's graph
+        """Memories connected to ``doc_id`` - within the caller's graph
         only; edges can never reach another tenant's nodes."""
         graph = memory_graph.graph_cached(cls._tenant(user))
         related: list[dict[str, Any]] = []
@@ -111,7 +111,7 @@ class MemoryService:
 
     @classmethod
     def inspect_memory_graph(cls, user: Any | None) -> dict[str, Any]:
-        """The caller's Memory Explorer graph — nodes, edges, stats."""
+        """The caller's Memory Explorer graph - nodes, edges, stats."""
         return memory_graph.graph_cached(cls._tenant(user))
 
     # -------------------------------------------------------- lifecycle
@@ -129,7 +129,7 @@ class MemoryService:
     async def summarize_memories(cls, user: Any | None, query: str = "",
                                  conversation_id: Optional[str] = None
                                  ) -> str:
-        """Prompt-ready memory block — tenant-scoped SQL + vector recall."""
+        """Prompt-ready memory block - tenant-scoped SQL + vector recall."""
         from app.services.agents import get_memory_text
 
         return await get_memory_text(query, conversation_id, user=user)

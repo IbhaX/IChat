@@ -1,8 +1,8 @@
-"""Multi-tenant memory isolation — cross-tenant security contracts.
+"""Multi-tenant memory isolation - cross-tenant security contracts.
 
 Uses an in-memory fake of the Astra collection API that applies the
 *actual* filter dicts the service passes in, so tests prove the
-``user_id`` constraint reaches the query — not just that results are
+``user_id`` constraint reaches the query - not just that results are
 post-filtered.
 """
 
@@ -127,7 +127,7 @@ def test_writes_reject_legacy_quarantine(fake_astra: dict) -> None:
 
 
 def test_forged_user_id_from_payload_is_not_special(fake_astra: dict) -> None:
-    """A caller passing another user's id only gets that tenant's own docs —
+    """A caller passing another user's id only gets that tenant's own docs -
     the service treats the arg as authoritative, so routes must pass the
     *verified* subject (which they do); what matters is a forged value can
     never widen access beyond its own namespace."""
@@ -246,7 +246,7 @@ def test_graph_cache_is_keyed_per_tenant(monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setattr(mg, "_fetch_docs", fake_fetch)
     g1 = mg.graph_cached("u1")
-    g1b = mg.graph_cached("u1")          # cache hit — no new fetch
+    g1b = mg.graph_cached("u1")          # cache hit - no new fetch
     g2 = mg.graph_cached("u2")
     assert all(n["id"].startswith("u1-") for n in g1["nodes"])
     assert len(g1["nodes"]) == 2         # one doc per collection
@@ -257,7 +257,7 @@ def test_graph_cache_is_keyed_per_tenant(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_similarity_never_links_across_tenants(
         monkeypatch: pytest.MonkeyPatch, fake_astra: dict) -> None:
-    """Identical embeddings in different tenants must produce no edge —
+    """Identical embeddings in different tenants must produce no edge -
     nodes never even co-exist in one graph build."""
     monkeypatch.setattr(am, "enabled", lambda: True)
     vec = [1.0] + [0.0] * 7
@@ -297,7 +297,7 @@ async def test_get_memory_text_scopes_persistent_memories(
     import app.db as db
     import app.services.agents as agents_mod
 
-    # get_memory_text opens its own session — point it at the test engine.
+    # get_memory_text opens its own session - point it at the test engine.
     orig = db.get_session_factory
     db.get_session_factory = lambda: factory  # type: ignore[assignment]
     try:

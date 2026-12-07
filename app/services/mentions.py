@@ -1,4 +1,4 @@
-"""@mention resolution — ``@agent``, ``@skill`` and ``@tool`` invocations.
+"""@mention resolution - ``@agent``, ``@skill`` and ``@tool`` invocations.
 
 A message may reference registered entities inline: ``@backend_developer``
 adopts that agent's persona and model, ``@web_research`` grafts the skill's
@@ -41,7 +41,7 @@ class Resolved:
 
 def _arg_text(text: str, mention: str) -> str:
     """Text following the full ``@mention`` (including any ``kind:`` prefix)
-    up to the next mention or end — the natural-language argument for
+    up to the next mention or end - the natural-language argument for
     ``@tool`` invocations."""
     start = text.find(mention)
     if start < 0:
@@ -105,7 +105,7 @@ _AUTO_STOP = frozenset(
     "into over after before between under again more some any all each "
     "from".split())
 
-# Name tokens shared across many tools/skills — a hit on these alone is weak
+# Name tokens shared across many tools/skills - a hit on these alone is weak
 # evidence ('page' → notion_page, 'create' → jira_create_issue).
 _WEAK_TOKS = frozenset(
     "create post send make list get new page issue issues search check read "
@@ -142,7 +142,7 @@ def _score_entity(words: list[str], name: str, desc: str) -> tuple[int, bool]:
 
 
 def auto_select(text: str) -> dict[str, list[str]]:
-    """Pick skills and tools that clearly match the query — the automatic
+    """Pick skills and tools that clearly match the query - the automatic
     counterpart of explicit ``@skill``/``@tool`` mentions.
 
     Skills need a name-token hit (they inject large instruction blocks, so

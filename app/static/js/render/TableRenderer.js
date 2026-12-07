@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TableRenderer — interactive, responsive tables.
+   TableRenderer - interactive, responsive tables.
 
    Features:
      - Horizontal scrolling for wide tables.
@@ -21,7 +21,7 @@
 
   // Values arrive already entity-decoded (markdown via parseMdTable, DOM
   // tables via textContent, JSON via JSON.parse). Rendering with textContent
-  // keeps them exact — do NOT decode entities here or "&amp;" becomes "&amp;amp;".
+  // keeps them exact - do NOT decode entities here or "&amp;" becomes "&amp;amp;".
   function cellText(v) {
     return String(v ?? "");
   }

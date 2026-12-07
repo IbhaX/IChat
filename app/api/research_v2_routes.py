@@ -2,7 +2,7 @@
 
 Runs are durable jobs: POST creates the run and returns immediately;
 progress is streamed from ``run_events`` over SSE with ``Last-Event-ID``
-resume. The v1 pipeline currently executes inside the run — the adaptive
+resume. The v1 pipeline currently executes inside the run - the adaptive
 v2 engine slots in behind the same contract in Phase 2.
 """
 
@@ -96,14 +96,19 @@ async def create_run(
             session, subject_for(user), "research", user.plan)
         if not ok:
             return _err(429, "quota_exceeded", reason)
-        await usage.record(session, subject_for(user), "research",
-                           model="auto")
     run, created = await rv2.create_run(
         session, question=body.question, depth=depth,
         options=body.options, budget_override=body.budget_override,
         owner_id=user.id if user else None,
         conversation_id=body.conversation_id,
         idempotency_key=idem)
+    if created and user is not None:
+        from app.services import usage
+        _usage_ev = await usage.record(
+            session, subject_for(user), "research", model="auto")
+        if _usage_ev is not None:
+            run.options = {**(run.options or {}),
+                           "_usage_event_id": _usage_ev.id}
     await session.commit()
     payload = _run_view(run)
     payload["created"] = created
@@ -175,14 +180,28 @@ async def cancel_run(run_id: str, session: AsyncSession = Depends(get_session)):
 
 
 @router.post("/runs/{run_id}/resume")
-async def resume_run(run_id: str, session: AsyncSession = Depends(get_session)):
+async def resume_run(run_id: str, session: AsyncSession = Depends(get_session),
+                     user=Depends(optional_user)):
     run = await _get_run(session, run_id)
     if run is None:
         return _err(404, "not_found", "unknown run")
     if run.state not in ("failed", "cancelled", "degraded"):
         return _err(409, "invalid_state",
                     f"cannot resume a run in state '{run.state}'")
+    if user is not None:
+        from app.services import usage
+        ok, reason = await usage.check_quota(
+            session, subject_for(user), "research", user.plan)
+        if not ok:
+            return _err(429, "quota_exceeded", reason)
     job = await rv2.resume_run(session, run)
+    if user is not None:
+        from app.services import usage
+        event = await usage.record(
+            session, subject_for(user), "research", model="auto")
+        if event is not None:
+            run.options = {**(run.options or {}),
+                           "_usage_event_id": event.id}
     await session.commit()
     return {"state": run.state, "job_id": job.id}
 

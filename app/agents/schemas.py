@@ -1,7 +1,7 @@
 """Typed contracts for agent I/O and inter-agent communication.
 
 ``ResponseEnvelope`` (the nova-response contract) stays in
-``app.response_protocol`` — these models cover the orchestration layer:
+``app.response_protocol`` - these models cover the orchestration layer:
 plans, delegation payloads and run metadata exchanged *between* agents.
 """
 
@@ -59,7 +59,7 @@ class ProfileCluster(BaseModel):
 
 
 class PersonSynthesis(BaseModel):
-    """Synthesizer output — one fused view across N profile candidates.
+    """Synthesizer output - one fused view across N profile candidates.
 
     Produced by the dedicated synthesizer agent from raw ``lookup_people``
     results: which profiles likely describe the same person, a one-line

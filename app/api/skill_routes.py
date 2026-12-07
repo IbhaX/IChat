@@ -1,4 +1,4 @@
-"""/v1/skills/manage — custom (user-defined) skills CRUD."""
+"""/v1/skills/manage - custom (user-defined) skills CRUD."""
 
 from __future__ import annotations
 

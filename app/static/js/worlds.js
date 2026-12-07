@@ -1,4 +1,4 @@
-/* Worlds — the cinematic roleplay hub: hero, featured catalogue, your
+/* Worlds - the cinematic roleplay hub: hero, featured catalogue, your
    universe, genre discovery and the AI-assisted World Studio. */
 (function(){
   const $=s=>document.querySelector(s);
@@ -103,7 +103,7 @@
     const list=worlds.filter(w=>!genre||w.genre===genre||
       (genre==='realistic'&&/interview/i.test(w.id)));
     if(!list.length){box.innerHTML='<div class="wl-empty">'+
-      'Nothing here yet — create it in the World Studio.</div>';return;}
+      'Nothing here yet - create it in the World Studio.</div>';return;}
     list.forEach(w=>box.appendChild(card(w)));
   }
 
@@ -114,7 +114,7 @@
     setTimeout(()=>$('#stConcept').focus(),60);}
   async function generate(){
     const concept=$('#stConcept').value.trim();
-    if(!concept&&!confirm('No concept given — generate a world from thin air?'))return;
+    if(!concept&&!confirm('No concept given - generate a world from thin air?'))return;
     $('#stStatus').textContent='Dreaming up a world…';
     $('#stGenerate').disabled=true;
     try{

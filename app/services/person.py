@@ -1,4 +1,4 @@
-"""Person lookup for chat cards — Wikipedia/Wikimedia summaries.
+"""Person lookup for chat cards - Wikipedia/Wikimedia summaries.
 
 LinkedIn and social networks block automated fetching, so public figures
 are resolved through Wikipedia (opensearch + page summary). Results are
@@ -30,7 +30,7 @@ _UA = {
 }
 _TAG_RE = re.compile(r"<[^>]+>")
 
-# Person-question detection — lowercase-tolerant ("who is muhammad ali?").
+# Person-question detection - lowercase-tolerant ("who is muhammad ali?").
 # Words after the question stem are captured, then cut at the first
 # function word so "who is X and what did Y" keeps only the name.
 _WHO_IS_RE = re.compile(
@@ -108,7 +108,7 @@ def profile_followup_name(
     """Name for profile-ish follow-ups that name nobody.
 
     "give me all the profiles you can find" or "can you provide more
-    context?" carry no name — the subject lives in an earlier turn. When
+    context?" carry no name - the subject lives in an earlier turn. When
     ``question`` matches the follow-up pattern, scan prior user messages
     (most recent first) for an extractable person name.
     """
@@ -131,7 +131,7 @@ _people_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 def name_matches(query: str, title: str) -> bool:
     """True when every meaningful query token appears in ``title``.
 
-    Opensearch is fuzzy — "albin anthony" returns "Alvin Anthons" —
+    Opensearch is fuzzy - "albin anthony" returns "Alvin Anthons" -
     so callers use this to tell a real match from a fuzzy neighbour.
     """
     want = {w.strip(".-,'\"")
@@ -146,9 +146,9 @@ async def lookup_people(name: str) -> list[dict[str, Any]]:
     Wikipedia covers notable people, GitHub user search covers regular
     people with public profiles, and a web search surfaces social
     profile listings (LinkedIn, Facebook, Instagram, X, Threads,
-    TikTok, Reddit, …) — profile URLs and snippets only, profiles
+    TikTok, Reddit, …) - profile URLs and snippets only, profiles
     themselves are never scraped. Used for ambiguous or non-notable
-    names where no single dossier exists — real data only.
+    names where no single dossier exists - real data only.
     """
     name = (name or "").strip()
     if len(name) < 3 or len(name) > 80:
@@ -197,7 +197,7 @@ def _fetch_wiki_people(name: str) -> list[dict[str, Any]]:
         r.raise_for_status()
         data = r.json()
         titles = data[1] if isinstance(data, list) and len(data) > 1 else []
-        # Opensearch is fuzzy — "albin anthony" can return "Anthony Alabi".
+        # Opensearch is fuzzy - "albin anthony" can return "Anthony Alabi".
         # Keep only titles containing every query token so candidates
         # really are the person asked about.
         out: list[dict[str, Any]] = []
@@ -240,7 +240,7 @@ _GH = {
 
 
 def _fetch_github_people(name: str) -> list[dict[str, Any]]:
-    """Public GitHub users matching the name — avatars, bios, stats."""
+    """Public GitHub users matching the name - avatars, bios, stats."""
     try:
         r = requests.get(
             "https://api.github.com/search/users",
@@ -301,7 +301,7 @@ def _fetch_github_people(name: str) -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
-# Web/social profile discovery — public profile *listings* found through web
+# Web/social profile discovery - public profile *listings* found through web
 # search (DuckDuckGo lite → Bing → Exa when keyed). Only result URLs, titles
 # and snippets are used; the profile pages themselves are never scraped, so
 # LinkedIn/Facebook robots rules are respected.
@@ -353,7 +353,7 @@ def _strip_html(s: str) -> str:
 
 
 def _ddg_results(query: str, num: int) -> list[dict[str, str]]:
-    """DuckDuckGo lite result links — keyless."""
+    """DuckDuckGo lite result links - keyless."""
     from urllib.parse import unquote
     try:
         r = requests.get("https://lite.duckduckgo.com/lite/",
@@ -380,7 +380,7 @@ def _ddg_results(query: str, num: int) -> list[dict[str, str]]:
 
 
 def _bing_results(query: str, num: int) -> list[dict[str, str]]:
-    """Bing HTML results — keyless fallback when DDG is unreachable."""
+    """Bing HTML results - keyless fallback when DDG is unreachable."""
     import base64
     from html import unescape as _un
     try:
@@ -414,7 +414,7 @@ def _bing_results(query: str, num: int) -> list[dict[str, str]]:
 
 def _exa_key() -> str:
     """EXA_API_KEY from env or pydantic Settings (sync variant of
-    tools._exa_api_key — the settings-table read needs a session and is
+    tools._exa_api_key - the settings-table read needs a session and is
     skipped here)."""
     import os
     env = os.environ.get("EXA_API_KEY", "").strip()
@@ -429,7 +429,7 @@ def _exa_key() -> str:
 
 
 def _exa_results(query: str, num: int) -> list[dict[str, str]]:
-    """Exa neural search — higher recall on names than keyword scrapers.
+    """Exa neural search - higher recall on names than keyword scrapers.
     No-op without a configured key."""
     key = _exa_key()
     if not key:
@@ -458,14 +458,14 @@ def _exa_results(query: str, num: int) -> list[dict[str, str]]:
 def _clean_result_name(title: str, fallback: str) -> str:
     """'albinanthony (Albin Anthony) · GitHub' → 'Albin Anthony'."""
     t = (title or "").strip()
-    for sep in (" | ", " — ", " – ", " • ", " · ", " :: "):
+    for sep in (" | ", " - ", " – ", " • ", " · ", " :: "):
         if sep in t:
             t = t.split(sep, 1)[0].strip()
     paren = re.search(r"\(([^)]{3,60})\)", t)
     t = re.sub(r"\([^)]*\)", "", t).strip()
     t = re.sub(r"\s*-\s*(Facebook|LinkedIn|Instagram|Twitter|X|"
                r"GitHub|YouTube|TikTok|Reddit|Medium|Pinterest|Threads)"
-               r"\s*$", "", t, flags=re.I).strip(" -–—")
+               r"\s*$", "", t, flags=re.I).strip(" -–-")
     if paren and len(paren.group(1).split()) >= 2:
         cand = paren.group(1).strip()
         if len(t.split()) < 2 or len(cand) > len(t):
@@ -613,7 +613,7 @@ def _fetch(name: str) -> dict[str, Any] | None:
 
 
 # ---------------------------------------------------------------------------
-# Wikidata enrichment — biographical facts + social handles (never invented).
+# Wikidata enrichment - biographical facts + social handles (never invented).
 # ---------------------------------------------------------------------------
 
 _WD_API = "https://www.wikidata.org/w/api.php"
@@ -675,7 +675,7 @@ def _snak_qty(claims: dict, prop: str) -> tuple[float, str] | None:
     return None
 
 
-# Unit conversions — Wikidata may state height in centimetres etc.
+# Unit conversions - Wikidata may state height in centimetres etc.
 _M_FACTOR = {"Q11573": 1.0, "Q174728": 0.01, "Q200323": 0.1,
              "Q174789": 0.001, "Q218593": 0.0254, "Q3710": 0.3048}
 _KG_FACTOR = {"Q11570": 1.0, "Q100995": 0.453592, "Q483261": 0.0283495,
@@ -716,7 +716,7 @@ def _age(born_wd: str) -> int | None:
 
 
 def _wd_get(params: dict) -> requests.Response | None:
-    """Wikidata GET with one retry — transient failures are common on
+    """Wikidata GET with one retry - transient failures are common on
     filtered networks and must not blank the whole card."""
     for _ in range(2):
         try:
@@ -766,7 +766,7 @@ _WD_RECORD_QIDS = [
 
 def _wikidata(title: str) -> dict[str, Any]:
     """Resolve the enwiki article to its Wikidata entity and extract a
-    dossier — grouped biographical facts + social links. Best-effort:
+    dossier - grouped biographical facts + social links. Best-effort:
     any failure returns an empty dict so the base card is unaffected."""
     try:
         r = _wd_get({"action": "wbgetentities", "sites": "enwiki",

@@ -3,7 +3,7 @@
 A job row is the unit of work. A worker claims a queued job by setting
 ``status='running'`` with a lease; the lease is renewed while the handler
 runs. If the worker dies, another worker reclaims the job once the lease
-expires and re-runs it — handlers are responsible for checking
+expires and re-runs it - handlers are responsible for checking
 ``ctx.checkpoint()`` so completed stages are not repeated (and not paid
 for twice).
 
@@ -173,7 +173,7 @@ class JobRunner:
         lease_until = now + timedelta(seconds=self.lease_s)
         async with self.factory() as session:
             # Sweep: running jobs past their lease that exhausted attempts
-            # are unclaimable — mark them failed rather than stuck.
+            # are unclaimable - mark them failed rather than stuck.
             stale = (await session.execute(
                 select(Job)
                 .where(Job.status == "running",
@@ -261,7 +261,7 @@ class JobRunner:
         except JobCancelled:
             await self._finish(job.id, "cancelled", error="cancelled by user")
         except asyncio.CancelledError:
-            # Process shutting down — release the lease so another worker
+            # Process shutting down - release the lease so another worker
             # can reclaim promptly instead of waiting for expiry.
             await self._finish(job.id, "queued", error="worker shutdown")
             raise

@@ -1,8 +1,8 @@
 """Deterministic judges for the research eval harness (spec §16.2).
 
-These metrics need no LLM. They are lower-bound proxies — a fact counted
+These metrics need no LLM. They are lower-bound proxies - a fact counted
 only when its literal text (or an ``a|b`` alternative) appears in the
-report — so they under-count paraphrased coverage. An optional LLM judge
+report - so they under-count paraphrased coverage. An optional LLM judge
 can layer on top later via ``run_eval --judge-model``.
 """
 

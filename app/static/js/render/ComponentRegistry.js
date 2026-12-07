@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ComponentRegistry — maps response/component types to renderer functions.
+   ComponentRegistry - maps response/component types to renderer functions.
    Renderers register themselves at load time. The registry is the single
    place the frontend consults to resolve "what renders this type?".
 

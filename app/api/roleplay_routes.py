@@ -1,7 +1,8 @@
-"""/v1/roleplay — persistent multi-character rooms."""
+"""/v1/roleplay - persistent multi-character rooms."""
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -21,6 +22,36 @@ from app.services.auth import plan_limits
 
 router = APIRouter(prefix="/v1/roleplay", tags=["roleplay"],
                    dependencies=[Depends(require_user)])
+
+
+async def _meter_roleplay_stream(source: Any, event_id: int | None):
+    """Forward roleplay SSE while settling provider-reported token usage."""
+    tokens_in = tokens_out = 0
+    try:
+        async for chunk in source:
+            try:
+                for part in chunk.split(b"data:"):
+                    part = part.strip()
+                    if not part or part == b"[DONE]":
+                        continue
+                    event = (json.loads(part) or {}).get("nova") or {}
+                    if event.get("event") == "usage":
+                        tokens_in += int(event.get("tokens_in") or 0)
+                        tokens_out += int(event.get("tokens_out") or 0)
+            except Exception:
+                pass
+            yield chunk
+    finally:
+        await usage.settle_tokens(event_id, tokens_in, tokens_out)
+
+
+def _capture_usage_totals():
+    totals = {"in": 0, "out": 0}
+    def capture(event: dict) -> None:
+        if isinstance(event, dict) and event.get("event") == "usage":
+            totals["in"] += int(event.get("tokens_in") or 0)
+            totals["out"] += int(event.get("tokens_out") or 0)
+    return totals, capture
 
 
 class RoomIn(BaseModel):
@@ -118,7 +149,7 @@ async def create_room(body: RoomIn,
 async def _owned_room(session: AsyncSession, rid: int,
                       user: User | None) -> RoleplayRoom:
     """Fetch a room AND enforce ownership. A room owned by another user is
-    indistinguishable from a missing one — 404, no existence leak. Rooms
+    indistinguishable from a missing one - 404, no existence leak. Rooms
     with no owner (pre-tenancy legacy) stay readable by anyone."""
     room = await session.get(RoleplayRoom, rid)
     if room is None or (room.owner_id is not None
@@ -131,6 +162,17 @@ async def _owned_room(session: AsyncSession, rid: int,
 async def get_room(rid: int, session: AsyncSession = Depends(get_session),
                    user: User | None = Depends(optional_user)):
     room = await _owned_room(session, rid, user)
+    # Repair legacy rooms whose seeded character rows were created before
+    # persona fields were populated. Keep custom character edits untouched.
+    world = wd.normalize_world(room)
+    template = wd.get_template(str(world.get("template") or ""))
+    if template:
+        ids = await wd._ensure_characters(
+            session, template.get("characters") or [], room.owner_id)
+        if ids and ids != (room.character_ids or []):
+            room.character_ids = ids
+            session.add(room)
+        await session.commit()
     return _room_out(room)
 
 
@@ -148,21 +190,31 @@ async def send_message(rid: int, body: MessageIn, request: Request,
                        session: AsyncSession = Depends(get_session),
                        user: User | None = Depends(optional_user)):
     room = await _owned_room(session, rid, user)
+    _usage_ev_id = None
+    _usage_tokens = {"in": 0, "out": 0}
     if user is not None:
         ok, reason = await usage.check_quota(
             session, subject_for(user), "chat", user.plan)
         if not ok:
             raise HTTPException(429, reason)
-    from app.services import artifacts as _artifacts
+        _uev = await usage.record(session, subject_for(user), "chat",
+                                  model=room.model or "")
+        _usage_ev_id = _uev.id if _uev is not None else None
 
+    def _capture_usage(ev: dict) -> None:
+        if isinstance(ev, dict) and ev.get("event") == "usage":
+            _usage_tokens["in"] += int(ev.get("tokens_in") or 0)
+            _usage_tokens["out"] += int(ev.get("tokens_out") or 0)
+
+    from app.services import artifacts as _artifacts
     _artifacts.set_context(
         source="roleplay", owner_id=user.id if user else None)
-    replies = await rp.room_turn(_gateway(request), session, room,
-                                 body.text, speaker_filter=body.speaker)
-    if user is not None:
-        await usage.record(session, subject_for(user), "chat",
-                           model=room.model or "")
+    replies = await rp.room_turn(
+        _gateway(request), session, room, body.text,
+        speaker_filter=body.speaker, emit=_capture_usage)
     await session.commit()
+    await usage.settle_tokens(
+        _usage_ev_id, _usage_tokens["in"], _usage_tokens["out"])
     return {"replies": replies, "messages": room.messages}
 
 
@@ -195,6 +247,7 @@ async def run_turn(rid: int, body: TurnIn, request: Request,
         _uev = await usage.record(session, subject_for(user), "chat",
                                   model=room.model or "")
         _usage_ev_id = _uev.id if _uev is not None else None
+        await session.commit()
     from app.services import artifacts as _artifacts
 
     _artifacts.set_context(
@@ -277,12 +330,22 @@ async def turn_live_stream(rid: int,
 async def retry_turn(rid: int, body: RetryIn, request: Request,
                      session: AsyncSession = Depends(get_session),
                      user: User | None = Depends(optional_user)):
-    """Regenerate one character turn — appends a swipe variant (SSE)."""
+    """Regenerate one character turn - appends a swipe variant (SSE)."""
     room = await _owned_room(session, rid, user)
+    _usage_ev_id = None
+    if user is not None:
+        ok, reason = await usage.check_quota(
+            session, subject_for(user), "chat", user.plan)
+        if not ok:
+            raise HTTPException(429, reason)
+        _uev = await usage.record(session, subject_for(user), "chat",
+                                  model=room.model or "")
+        _usage_ev_id = _uev.id if _uev is not None else None
+        await session.commit()
     from app.db import get_session_factory
     agen = rp.retry_stream(_gateway(request), get_session_factory(), rid,
                            message_id=body.message_id)
-    return _stream_job(rid, agen)
+    return _stream_job(rid, _meter_roleplay_stream(agen, _usage_ev_id))
 
 
 @router.patch("/rooms/{rid}/messages/{mid}")
@@ -345,8 +408,19 @@ async def summarize(rid: int, request: Request,
                     session: AsyncSession = Depends(get_session),
                     user: User | None = Depends(optional_user)):
     room = await _owned_room(session, rid, user)
+    _usage_ev_id = None
+    if user is not None:
+        ok, reason = await usage.check_quota(
+            session, subject_for(user), "chat", user.plan)
+        if not ok:
+            raise HTTPException(429, reason)
+        _uev = await usage.record(session, subject_for(user), "chat",
+                                  model=room.model or "")
+        _usage_ev_id = _uev.id if _uev is not None else None
+        await session.commit()
     from app.db import get_session_factory
     agen = rp.summarize_stream(_gateway(request), get_session_factory(), rid)
+    agen = _meter_roleplay_stream(agen, _usage_ev_id)
     job = chat_jobs.start(f"rp-sum-{rid}", agen)
     return StreamingResponse(
         job.stream(), media_type="text/event-stream",
@@ -379,19 +453,34 @@ async def list_worlds():
 
 
 @router.post("/worlds/blueprint")
-async def world_blueprint(body: BlueprintIn, request: Request):
-    """AI-assisted world creation — returns a previewable blueprint."""
-    bp = await wd.generate_blueprint(
-        _gateway(request), body.concept, body.genre, body.mood,
-        cast_size=body.cast_size)
-    return {"blueprint": bp}
+async def world_blueprint(body: BlueprintIn, request: Request,
+                          session: AsyncSession = Depends(get_session),
+                          user: User | None = Depends(optional_user)):
+    """AI-assisted world creation - returns a previewable blueprint."""
+    event_id = None
+    totals, capture = _capture_usage_totals()
+    if user is not None:
+        ok, reason = await usage.check_quota(
+            session, subject_for(user), "chat", user.plan)
+        if not ok:
+            raise HTTPException(429, reason)
+        event = await usage.record(session, subject_for(user), "chat")
+        event_id = event.id if event is not None else None
+        await session.commit()
+    try:
+        bp = await wd.generate_blueprint(
+            _gateway(request), body.concept, body.genre, body.mood,
+            cast_size=body.cast_size, emit=capture)
+        return {"blueprint": bp}
+    finally:
+        await usage.settle_tokens(event_id, totals["in"], totals["out"])
 
 
 @router.post("/worlds/{wid}/enter", status_code=201)
 async def enter_world(wid: str, body: WorldEnterIn,
                       session: AsyncSession = Depends(get_session),
                       user: User | None = Depends(optional_user)):
-    """Enter a catalogue world — or materialize a studio blueprint."""
+    """Enter a catalogue world - or materialize a studio blueprint."""
     uid = user.id if user else None
     if wid == "custom":
         bp = body.blueprint or {}
@@ -402,7 +491,7 @@ async def enter_world(wid: str, body: WorldEnterIn,
             if bp.get(k):
                 world[k] = bp[k]
         wd.log_event(world,
-                     f"You arrive — {world['location'] or world['title']}",
+                     f"You arrive - {world['location'] or world['title']}",
                      kind="arrival")
         room = RoleplayRoom(
             name=world["title"], scenario=str(bp.get("scenario") or ""),
@@ -423,9 +512,24 @@ async def room_choices(rid: int, request: Request,
                        user: User | None = Depends(optional_user)):
     """Contextual 'what do you do' options for the current beat."""
     room = await _owned_room(session, rid, user)
-    cast = await rp.room_characters(session, room)
-    choices = await wd.suggest_choices(_gateway(request), room, cast)
-    return {"choices": choices}
+    event_id = None
+    totals, capture = _capture_usage_totals()
+    if user is not None:
+        ok, reason = await usage.check_quota(
+            session, subject_for(user), "chat", user.plan)
+        if not ok:
+            raise HTTPException(429, reason)
+        event = await usage.record(session, subject_for(user), "chat",
+                                   model=room.model or "")
+        event_id = event.id if event is not None else None
+        await session.commit()
+    try:
+        cast = await rp.room_characters(session, room)
+        choices = await wd.suggest_choices(
+            _gateway(request), room, cast, emit=capture)
+        return {"choices": choices}
+    finally:
+        await usage.settle_tokens(event_id, totals["in"], totals["out"])
 
 
 @router.post("/rooms/{rid}/world/events")

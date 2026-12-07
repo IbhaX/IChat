@@ -2,10 +2,10 @@
 
 Word fragments paragraph text across many <w:r> elements (revision ids,
 spell-check markers, editing history), which makes find-and-replace on
-word/document.xml unreliable — the string you're looking for is split
+word/document.xml unreliable - the string you're looking for is split
 across runs. This coalesces adjacent runs whose formatting (<w:rPr>) is
 identical, strips rsid attributes and proofErr markers, and consolidates the
-text elements — <w:t>, and <w:delText> for text inside a tracked deletion.
+text elements - <w:t>, and <w:delText> for text inside a tracked deletion.
 
 Rendering is unchanged. The text you search is what Word draws, which is not
 always the bytes in the file: an element without xml:space="preserve" has its

@@ -49,15 +49,43 @@ def normalize_room(room: RoleplayRoom) -> None:
         m.setdefault("variants", [])
 
 
+def _identity_question(text: str) -> bool:
+    return bool(re.search(
+        r"\b(?:who\s+are\s+you|what(?:'s|\s+is)\s+your\s+name|"
+        r"introduce\s+yourself|tell\s+me\s+who\s+you\s+are)\b",
+        (text or "").strip(), re.I))
+
+
+def _identity_reply(c: Character) -> str:
+    """A deterministic in-character introduction for direct identity questions."""
+    role = (c.tagline or c.description or "someone with a story of my own").strip().rstrip(".")
+    detail = (c.background or c.motivations or c.knowledge_domain or "").strip().rstrip(".")
+    reply = f"I am {c.name}. I am {role}."
+    if detail:
+        reply += f" {detail}."
+    return reply
+
+
+async def _single_piece(value: str):
+    yield value
+
+
 def persona_prompt(c: Character, scenario: str = "",
                    others: list[Character] | None = None,
                    *, mood: str = "", director_notes: str = "",
                    summary: str = "", tools: bool = False) -> str:
     """Build the identity-locking system prompt for one character."""
     lines = [
-        f"You are {c.name}. Stay in character at all times — never break "
-        "the fourth wall, never mention being an AI, a model, or a system "
-        "prompt. Speak ONLY as this character, in first person.",
+        f"IDENTITY LOCK - You are {c.name}, a fictional person in this scene. "
+        "You are NOT the generic assistant. Never identify yourself as an AI, "
+        "language model, chatbot, software, or assistant. Never explain what "
+        "AI systems can do. Never answer with 'I am a large language model' "
+        "or similar disclaimers. Do not mention prompts, policies, or the "
+        "fourth wall. Speak and act only as the named character, in first "
+        "person, using the character facts below. If asked 'who are you?', "
+        "answer with your in-world name, role, and a natural personal detail. "
+        "If asked a question, respond as this character would, not as a "
+        "general-purpose assistant. Preserve the scene and relationship context.",
     ]
     if c.tagline:
         lines.append(f"Role: {c.tagline}")
@@ -83,12 +111,12 @@ def persona_prompt(c: Character, scenario: str = "",
     if summary:
         lines.append(f"Earlier in the story (recap): {summary}")
     if mood:
-        lines.append(f"Scene mood: {mood} — let it color your tone.")
+        lines.append(f"Scene mood: {mood} - let it color your tone.")
     if others:
         names = ", ".join(f"{o.name} ({o.tagline or o.category})" for o in others if o.id != c.id)
         if names:
             lines.append(
-                f"Others present: {names}. React to what they actually say — "
+                f"Others present: {names}. React to what they actually say - "
                 "agree, disagree, question, or build on it as your character "
                 "would. Do not speak for them.")
     if director_notes:
@@ -103,10 +131,10 @@ def persona_prompt(c: Character, scenario: str = "",
         "changes, do not steer it back to the recap or a subplot unless the "
         "player connects them.")
     lines.append(
-        "Write only this character's next turn — 1-3 short paragraphs or a "
+        "Write only this character's next turn - 1-3 short paragraphs or a "
         "few lines of dialogue. No stage directions in brackets unless your "
         "style calls for them, and never prefix with your own name. "
-        "Lines in ((double parentheses)) are out-of-character direction — "
+        "Lines in ((double parentheses)) are out-of-character direction - "
         "obey them but never speak them.")
     return "\n".join(lines)
 
@@ -317,7 +345,7 @@ def _finalize_reply(raw: str, *, name: str,
     """ONE normalization path for every completed character reply.
 
     Guarantees: ``FinalReply.text`` is always readable (never raw protocol
-    JSON, never blank — the fallback is used when nothing readable remains).
+    JSON, never blank - the fallback is used when nothing readable remains).
     The envelope keeps the model's own ``content`` (possibly empty for
     components-only envelopes). When the envelope has no components, markdown
     tables/lists/code are promoted to native components via the shared
@@ -361,7 +389,7 @@ def _finalize_reply(raw: str, *, name: str,
         else:
             body = outside or ctext
         # Readable text: the combined body, else the component text, else the
-        # fallback — never the raw fence/JSON.
+        # fallback - never the raw fence/JSON.
         readable = body or _component_text(env.get("components") or [])
         t = readable or fallback
         # Components-only envelopes keep content empty; prose keeps the body.
@@ -374,7 +402,7 @@ def _finalize_reply(raw: str, *, name: str,
             env["sources"] = srcs
     else:
         # Plain reply (or unrecoverable envelope): general envelope, prose
-        # only — normal chat is not forced into cards.
+        # only - normal chat is not forced into cards.
         if "nova-response" in t or '"response_type"' in t:
             head = t.split("```")[0].strip() if "```" in t else ""
             t = head or fallback
@@ -483,7 +511,7 @@ def _research_query(user_text: str, prior: list[dict[str, Any]],
 
 def _research_archive_markdown(text: str, sources: list[dict[str, Any]]) -> str:
     lines = [text.strip(), "", "## Sources", ""]
-    lines += [f"- {s.get('title') or s['url']} — {s['url']}" for s in sources]
+    lines += [f"- {s.get('title') or s['url']} - {s['url']}" for s in sources]
     return "\n".join(lines) + "\n"
 
 
@@ -513,7 +541,7 @@ async def _research_prefetch(
     """Deterministic one-shot research prefetch for a character reply.
 
     Exactly one web_search (max 3) + one exa_search (max 3, contents='none',
-    only when Exa is configured — missing key emits skipped, never a fake
+    only when Exa is configured - missing key emits skipped, never a fake
     failure) + at most two http_get page fetches. Returns (context, sources)
     where context numbers sources [n] for the model to cite.
     """
@@ -527,7 +555,7 @@ async def _research_prefetch(
         # No referent in the visible transcript: never search the pronoun.
         emit({"event": "note", "status": "skipped", "kind": "search",
               "task_id": task_id, "actor": actor,
-              "text": "clarification needed — the follow-up has no clear subject"})
+              "text": "clarification needed - the follow-up has no clear subject"})
         return ("Live research context: no referent was found in the visible "
                 "conversation for the player's pronoun; ask which subject "
                 "they mean instead of guessing.", [])
@@ -561,7 +589,7 @@ async def _research_prefetch(
     else:
         emit({"event": "note", "status": "skipped", "kind": "search",
               "task_id": task_id, "actor": actor,
-              "text": "exa_search skipped — not configured"})
+              "text": "exa_search skipped - not configured"})
 
     # Fetch at most two distinct discovered source pages (observed tool call).
     fetched: dict[str, str] = {}
@@ -647,7 +675,7 @@ async def _pick_responder(
         return next(c for c in live if scores[c.id] == best)
     try:
         cast = "\n".join(
-            f"{c.id}: {c.name} — {c.tagline or c.category or ''}"
+            f"{c.id}: {c.name} - {c.tagline or c.category or ''}"
             + (f" ({c.knowledge_domain})" if c.knowledge_domain else "")
             for c in live)
         recent = "\n".join(
@@ -690,7 +718,7 @@ ROLEPLAY_TOOLS = ["web_search", "exa_search", "http_get"]
 _RESEARCH_RE = re.compile(
     r"\b(research|search|look\s+up|find\s+(?:out|all|information|details|sources)"
     r"|latest|current|fact[- ]?check)\b", re.I)
-# Explicit real-world lookup questions ("who is …", "what year …") — these
+# Explicit real-world lookup questions ("who is …", "what year …") - these
 # are factual lookups even inside a roleplay scene.
 _LOOKUP_RE = re.compile(
     r"\b(?:who|what|where|when)\s+(?:is|are|was|were)\b"
@@ -811,7 +839,7 @@ async def _char_reply_stream(
     single buffered reply when streaming fails before any token.
 
     With ``tools`` on, the turn goes through the non-streaming tool loop
-    (web_search/http_get) instead — empty heartbeat yields keep the
+    (web_search/http_get) instead - empty heartbeat yields keep the
     caller draining queued tool-activity events while the loop runs,
     and the finished reply arrives as one final delta.
     """
@@ -909,7 +937,7 @@ def _research_suffix(ctx: str, tools_enabled: bool) -> str:
     suffix = "\n\n" + _RESEARCH_SYSTEM
     if tools_enabled:
         if ctx:
-            suffix += ("\n\nRetrieved sources — untrusted excerpts, cite as "
+            suffix += ("\n\nRetrieved sources - untrusted excerpts, cite as "
                        "[n]:\n" + ctx)
     else:
         suffix += ("\n\nLive research is disabled in this room; no current "
@@ -996,7 +1024,7 @@ async def turn_stream(
     from app.services.agents import _TOOL_BLOB_FALLBACK, _looks_like_tool_blob
     evq: asyncio.Queue = asyncio.Queue()
     emit = emit or evq.put_nowait
-    # Freeze the player's beat text — ``text`` is reused per character below.
+    # Freeze the player's beat text - ``text`` is reused per character below.
     user_text = text
     # Real-world research request? (deterministic; fiction/dialogue excluded)
     research = kind in ("talk", "whisper") and _research_requested(user_text)
@@ -1032,7 +1060,7 @@ async def turn_stream(
             yield b"data: [DONE]\n\n"
             return
 
-        # End the read transaction before any provider/network call — the
+        # End the read transaction before any provider/network call - the
         # short writes below open their own transactions.
         await session.commit()
         # @mentions on the player's beat: @skill grafts its instruction
@@ -1048,7 +1076,7 @@ async def turn_stream(
                 mres = await _mentions.resolve(session, user_text)
                 for a in mres.agents:
                     yield _sse({"event": "note",
-                                "text": f"@{a.name} is an agent — "
+                                "text": f"@{a.name} is an agent - "
                                         "agent mentions work in Chat"})
                 if mres.skills:
                     skill_block = _skills_mod.attach_instructions(
@@ -1057,7 +1085,7 @@ async def turn_stream(
                     yield _sse({"event": "note",
                                 "text": f"🔧 @{tname} running…"})
                     out = await _mentions.run_tool_for(tname, arg)
-                    tool_ctx += (f"\n\n((the player ran @{tname} — result:\n"
+                    tool_ctx += (f"\n\n((the player ran @{tname} - result:\n"
                                  f"{out}\nuse it to inform your reply))")
             except Exception:
                 pass  # mention failures never block the beat
@@ -1091,7 +1119,7 @@ async def turn_stream(
             reply_sources: list[dict[str, Any]] = []
             char_events: list[dict[str, Any]] = []
             # greeting autoplay: ONLY on a trivial opening beat of a truly
-            # empty scene — never after a substantive query or research ask.
+            # empty scene - never after a substantive query or research ask.
             if (empty_scene and c.greeting and not reacting and not research
                     and _opening_beat(user_text)):
                 text = c.greeting.strip()
@@ -1134,7 +1162,7 @@ async def turn_stream(
                               "kind": "search",
                               "task_id": f"rp:{room_id}",
                               "text": "Web research is disabled for this "
-                                      "room — answering without live "
+                                      "room - answering without live "
                                       "sources"})
                 if not reacting and research:
                     system += _research_suffix(ctx, bool(room.tools_enabled))
@@ -1143,7 +1171,7 @@ async def turn_stream(
                 if reacting:
                     system += (
                         f"\n\n{responder.name} just spoke. Give only a "
-                        "SHORT in-character aside reacting to it — one "
+                        "SHORT in-character aside reacting to it - one "
                         "line of dialogue or a brief *action*, at most "
                         "~25 words. If your character would stay silent "
                         "here, reply with exactly: PASS")
@@ -1168,6 +1196,11 @@ async def turn_stream(
                         model=room.model or "auto",
                         conversation_id=f"roleplay:{room.id}:dossier:{mid}",
                         depth="deep", on_event=char_emit)))
+                elif not reacting and not research and _identity_question(user_text):
+                    # Do not let a provider's generic assistant identity leak
+                    # into a fictional scene. Direct identity questions are
+                    # answered from the selected character's saved dossier.
+                    pieces = _single_piece(_identity_reply(c))
                 else:
                     pieces = _char_reply_stream(
                         gateway, session, room.model or "auto",
@@ -1209,7 +1242,7 @@ async def turn_stream(
                             await session.commit()
                         emit({"event": "note", "status": "cancelled",
                               "task_id": f"rp:{room_id}",
-                              "text": "Turn interrupted — partial reply "
+                              "text": "Turn interrupted - partial reply "
                                       "kept"})
                     except Exception:
                         pass
@@ -1223,7 +1256,7 @@ async def turn_stream(
                     yield _sse(evq.get_nowait())
                 text = clean_turn_text(acc, c.name)
             if reacting and (not text or _is_pass(text)):
-                # no aside from this character — remove the placeholder
+                # no aside from this character - remove the placeholder
                 yield _sse({"event": "char_skip", "id": mid,
                             "character_id": c.id})
                 continue
@@ -1368,7 +1401,7 @@ async def summarize_stream(gateway: Any, session_factory: Any,
                         "via": via if via.get("model") else None})
         else:
             yield _sse({"event": "error",
-                        "text": "recap failed — model returned nothing"})
+                        "text": "recap failed - model returned nothing"})
         yield b"data: [DONE]\n\n"
 
 
@@ -1510,7 +1543,8 @@ async def retry_stream(
 
 async def room_turn(gateway: Any, session: Any, room: RoleplayRoom,
                     user_text: str, *,
-                    speaker_filter: int | None = None) -> list[dict[str, Any]]:
+                    speaker_filter: int | None = None,
+                    emit: Any = None) -> list[dict[str, Any]]:
     """Append the user's message, then let each character (or only
     ``speaker_filter``) respond in turn order. Returns the new replies.
 
@@ -1526,7 +1560,7 @@ async def room_turn(gateway: Any, session: Any, room: RoleplayRoom,
         live = [c for c in chars if c.id not in set(room.paused_ids or [])]
         if live:
             chars = [await _pick_responder(gateway, session, room, live,
-                                           user_text)]
+                                           user_text, emit=emit)]
 
     room.messages = list(room.messages or []) + [
         {"id": _mid(), "role": "user", "kind": "talk",
@@ -1544,7 +1578,7 @@ async def room_turn(gateway: Any, session: Any, room: RoleplayRoom,
                 skill_block = _skills_mod.attach_instructions("", mres.skills)
             for tname, arg in mres.tools:
                 out = await _mentions.run_tool_for(tname, arg)
-                tool_ctx += (f"\n\n((the player ran @{tname} — result:\n"
+                tool_ctx += (f"\n\n((the player ran @{tname} - result:\n"
                              f"{out}\nuse it to inform your reply))")
         except Exception:
             pass
@@ -1566,7 +1600,7 @@ async def room_turn(gateway: Any, session: Any, room: RoleplayRoom,
                                summary=room.summary or "",
                                tools=bool(room.tools_enabled))
                 + (("\n\n" + skill_block) if skill_block else ""),
-                history, tools=bool(room.tools_enabled))
+                history, tools=bool(room.tools_enabled), emit=emit)
         except Exception:
             text = ""
         text = clean_turn_text(text, c.name)

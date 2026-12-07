@@ -135,6 +135,7 @@ class KeyBulkTestItem(BaseModel):
     key_hint: str = ""
     enabled: bool = True
     ok: bool
+    skipped: bool = False
     status_code: int | None = None
     latency_ms: float | None = None
     error: str | None = None
@@ -145,6 +146,7 @@ class KeyBulkTestResult(BaseModel):
     tested: int
     ok: int
     failed: int
+    skipped: int = 0
     results: list[KeyBulkTestItem]
 
 class RawKeyTestIn(BaseModel):
@@ -308,7 +310,7 @@ class CharacterOut(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    # Rows created before the extended columns existed hold NULL — coerce
+    # Rows created before the extended columns existed hold NULL - coerce
     # to field defaults instead of failing validation.
     @field_validator(
         "background", "knowledge_domain", "motivations", "boundaries",

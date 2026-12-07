@@ -1,4 +1,4 @@
-/* The Stage — cinematic roleplay surface. Palette derives from the shared
+/* The Stage - cinematic roleplay surface. Palette derives from the shared
    ui-theme tokens so every app theme applies here too. */
 :root {
   --stage-bg: var(--bg-0);
@@ -12,7 +12,7 @@
   --stage-violet2: var(--accent-2);
   --stage-glow: var(--accent-soft);
   --stage-vline: var(--accent-line);
-  --stage-gold: var(--narration);             /* narration color — stage identity */
+  --stage-gold: var(--narration);             /* narration color - stage identity */
   --stage-rose: var(--error);
   --stage-teal: var(--success);
   --stage-font: "Georgia", "Times New Roman", serif;
@@ -452,7 +452,7 @@ body {
 #director .model-menu .mi-empty { padding: 10px; font-size: 12px; color: var(--text-3); text-align: center; }
 
 /* ==========================================================================
-   Worlds layer — scene strip, contextual choices, world state, dossier,
+   Worlds layer - scene strip, contextual choices, world state, dossier,
    relationship constellation, narrative timeline.
    ========================================================================== */
 .st-world{display:flex;align-items:center;gap:14px;padding:7px 18px;

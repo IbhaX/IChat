@@ -93,7 +93,7 @@ def main():
         help="The name you are redlining under. Passing it turns on the "
         "tracked-change check: any text differing from --original without a "
         "<w:ins>/<w:del> recording it is reported. Untracked edits carry no "
-        "author, so the check covers them whoever made them — the name marks "
+        "author, so the check covers them whoever made them - the name marks "
         "the run as redlining work and is not used to filter. Requires "
         "--original; docx only.",
     )

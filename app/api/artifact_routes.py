@@ -1,4 +1,4 @@
-"""Artifactory API — browse, preview and delete generated artifacts."""
+"""Artifactory API - browse, preview and delete generated artifacts."""
 
 from __future__ import annotations
 

@@ -1,13 +1,13 @@
-"""Orchestrator — routing + the multi-agent coordination entry point.
+"""Orchestrator - routing + the multi-agent coordination entry point.
 
 Two responsibilities:
 
-1. ``route_message`` — the single routing step for chat requests:
+1. ``route_message`` - the single routing step for chat requests:
    ``direct`` | ``tools`` | ``research`` | ``orchestrate``. Intent-aware
-   (``intent.classify``) and fail-open — routing errors fall back to the
+   (``intent.classify``) and fail-open - routing errors fall back to the
    safest pipeline.
 
-2. ``run_orchestrated`` — the multi-agent path for complex requests:
+2. ``run_orchestrated`` - the multi-agent path for complex requests:
    plan → delegate to experts → execute with dependencies → synthesize.
    Implemented in ``execution.py``; this module is the interface.
 
@@ -86,7 +86,7 @@ async def route_message(
         if ir.complexity is Complexity.COMPLEX and ir.intent in (
             Intent.MIXED, Intent.RESEARCH
         ) and not ir.needs_research:
-            # MIXED+complex without explicit research intent — the
+            # MIXED+complex without explicit research intent - the
             # multi-agent path is still heavier than tool loop; use it
             # only when multiple expert domains are actually involved.
             if len(set(ir.domains)) > 1:
@@ -110,7 +110,7 @@ async def run_orchestrated(
 ) -> Any:
     """Run the multi-agent orchestrated pipeline for ``question``.
 
-    Returns an ``OrchestrationResult`` — a controlled terminal state,
+    Returns an ``OrchestrationResult`` - a controlled terminal state,
     never an exception.
     """
     from app.services.execution import orchestrate

@@ -1,4 +1,4 @@
-"""Structured AI response protocol — typed envelope + component schemas.
+"""Structured AI response protocol - typed envelope + component schemas.
 
 The gateway is a passthrough: it does not rewrite model output. Models that
 want rich rendering emit a fenced code block whose language tag is
@@ -10,11 +10,11 @@ unchanged (backward compatibility).
 This module is the single source of truth for the protocol on the backend.
 It is used by:
 
-* ``/v1/render-protocol`` — a self-describing endpoint the frontend and
+* ``/v1/render-protocol`` - a self-describing endpoint the frontend and
   agents consult to learn the supported component schemas.
-* :func:`validate_envelope` — defensive validation at boundary layers
+* :func:`validate_envelope` - defensive validation at boundary layers
   (agents, tools) that choose to emit structured responses directly.
-* The test suite — to assert the contract.
+* The test suite - to assert the contract.
 
 Design rules (see global engineering rules):
 * Every public model declares field types explicitly; ``Any`` only where the
@@ -36,7 +36,7 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 # in one place avoids drift between backend docs and frontend detection.
 RESPONSE_FENCE_TAG = "nova-response"
 
-# Product identity — prepended to every user-facing prompt so the model never
+# Product identity - prepended to every user-facing prompt so the model never
 # claims to be the underlying provider's assistant (ChatGPT, Claude, Gemini…).
 IDENTITY_PROMPT = (
     "## IDENTITY (non-negotiable)\n"
@@ -53,19 +53,19 @@ IDENTITY_PROMPT = (
 )
 
 # Compact prompt for purely social turns (greetings, thanks, acks). The
-# full structured contract costs ~3k tokens of catalog — pure waste when
+# full structured contract costs ~3k tokens of catalog - pure waste when
 # the message can never produce a chart or table. Kept tiny on purpose.
 CONVERSATIONAL_SYSTEM_PROMPT = (
     IDENTITY_PROMPT + "This message is casual/social "
     "(a greeting, thanks, or acknowledgement). Reply naturally in 1-3 "
-    "short sentences, matching the user's tone — no headers, no lists, no "
+    "short sentences, matching the user's tone - no headers, no lists, no "
     "markdown formatting. If the user actually asks a real question or "
     "requests something, answer it helpfully and normally instead."
 )
 
 
 def conversational_system_prompt() -> str:
-    """System prompt for small-talk turns — replaces the full contract."""
+    """System prompt for small-talk turns - replaces the full contract."""
     return CONVERSATIONAL_SYSTEM_PROMPT
 
 
@@ -112,7 +112,7 @@ class ChartType(str, Enum):
 class ComponentType(str, Enum):
     """Allowlisted component types the frontend registry may render.
 
-    The frontend rejects any component ``type`` not in this allowlist — the
+    The frontend rejects any component ``type`` not in this allowlist - the
     model never ships arbitrary executable HTML/JS, only validated schemas.
     """
 
@@ -155,7 +155,7 @@ class ComponentType(str, Enum):
     PERSON_CAROUSEL = "person_carousel"
     ARCHITECTURE_DIAGRAM = "architecture_diagram"
     FLOWCHART = "flowchart"
-    # Text primitives — so a reply can be composed ENTIRELY of components,
+    # Text primitives - so a reply can be composed ENTIRELY of components,
     # with no bare-markdown `content` at all.
     HEADING = "heading"
     PARAGRAPH = "paragraph"
@@ -292,7 +292,7 @@ def envelope_to_fence(envelope: ResponseEnvelope) -> str:
 
 # ----------------------------------------------------- envelope → markdown
 # Memory, capture, and other text sinks must never store the raw
-# ``nova-response`` JSON blob — render the envelope back into readable
+# ``nova-response`` JSON blob - render the envelope back into readable
 # markdown first.
 
 _ENVELOPE_HEAD = re.compile(
@@ -364,7 +364,7 @@ def _component_to_md(comp: dict[str, Any]) -> str:
             or data.get("body") or "")
     lines: list[str] = []
     if title and body:
-        lines.append(f"**{title}** — {body}")
+        lines.append(f"**{title}** - {body}")
     elif title:
         lines.append(f"**{title}**")
     elif body:
@@ -389,7 +389,7 @@ def _envelope_to_md(env: dict[str, Any]) -> str:
 
 def reply_to_markdown(text: str) -> str:
     """Render a reply containing ``nova-response`` envelopes into clean
-    markdown — prose plus readable component summaries, never the raw
+    markdown - prose plus readable component summaries, never the raw
     JSON blob. Replies without envelopes are returned trimmed."""
     import json
 
@@ -687,14 +687,14 @@ def protocol_descriptor() -> dict[str, Any]:
         "components": component_schemas(),
         "envelope_fields": {
             "response_type": "ResponseType (required)",
-            "content": "str — markdown conversational text (default '')",
-            "components": "list[Component] — structured renderable parts",
-            "metadata": "dict — free-form metadata",
-            "sources": "list[Source] — citations / provenance",
-            "actions": "list[MessageAction] — suggested action buttons",
-            "suggested_prompts": "list[str] — follow-up suggestions",
-            "visualization": "Visualization | None — top-level chart hint",
-            "attachments": "list[Attachment] — file/media descriptors",
+            "content": "str - markdown conversational text (default '')",
+            "components": "list[Component] - structured renderable parts",
+            "metadata": "dict - free-form metadata",
+            "sources": "list[Source] - citations / provenance",
+            "actions": "list[MessageAction] - suggested action buttons",
+            "suggested_prompts": "list[str] - follow-up suggestions",
+            "visualization": "Visualization | None - top-level chart hint",
+            "attachments": "list[Attachment] - file/media descriptors",
         },
     }
 
@@ -731,7 +731,7 @@ _COMPONENT_GUIDE: dict[str, dict[str, Any]] = {
     "progress": {"when": "a single completion percentage", "example": {"value": 65, "label": "Processing", "status": "running"}},
     "weather": {"when": "current weather for a location", "example": {"location": "Paris", "temperature": 18, "condition": "Cloudy", "unit": "C"}},
     "financial_summary": {"when": "stock/portfolio figures with metrics", "example": {"title": "Portfolio", "currency": "USD", "metrics": [{"label": "Total", "value": "$12,400"}]}},
-    "product_card": {"when": "product recommendations — one entry per product", "example": {"products": [{"name": "Widget Pro", "image": "https://example.com/img.png", "merchant": "Example Store", "price": "$29", "badge": "Buy first", "highlights": ["Great portraits", "Low-light friendly"], "link": "https://example.com/p"}]}},
+    "product_card": {"when": "product recommendations - one entry per product", "example": {"products": [{"name": "Widget Pro", "image": "https://example.com/img.png", "merchant": "Example Store", "price": "$29", "badge": "Buy first", "highlights": ["Great portraits", "Low-light friendly"], "link": "https://example.com/p"}]}},
     "business_card": {"when": "local business recommendations", "example": {"businesses": [{"name": "Cafe Luna", "rating": 4.5, "address": "1 Main St"}]}},
     "interactive": {"when": "the user must pick options before you can answer", "example": {"title": "Choose a plan", "fields": [{"name": "plan", "type": "radio", "options": ["free", "pro"]}]}},
     "error": {"when": "something failed; explain + recovery", "example": {"title": "Rate limited", "message": "Too many requests.", "recovery": "Wait 60s and retry."}},
@@ -742,7 +742,7 @@ _COMPONENT_GUIDE: dict[str, dict[str, Any]] = {
     "tagcloud": {"when": "weighted topics/keywords", "example": {"tags": [{"label": "AI", "weight": 5}, {"label": "APIs", "weight": 3}]}},
     "divider": {"when": "separating sections inside a long answer", "example": {}},
     "heading": {"when": "section titles inside a long answer", "example": {"text": "How it works", "level": 2}},
-    "paragraph": {"when": "every prose paragraph — prefer this over putting prose in `content`", "example": {"text": "gRPC serializes payloads as compact **protobuf** instead of JSON text."}},
+    "paragraph": {"when": "every prose paragraph - prefer this over putting prose in `content`", "example": {"text": "gRPC serializes payloads as compact **protobuf** instead of JSON text."}},
     "spacer": {"when": "extra vertical breathing room between sections", "example": {"size": "medium"}},
     "card": {"when": "grouping related components into one bordered panel", "example": {"title": "At a glance", "components": [{"type": "metric_card", "data": {"title": "Users", "value": "48k"}}]}},
     "architecture_diagram": {"when": "system architecture, service boundaries, layers or data flow; prefer this over ASCII diagrams", "example": {"title": "Agent architecture", "layers": [{"title": "API Gateway", "subtitle": "Authentication and validation"}, {"title": "Agent Orchestrator", "nodes": [{"title": "Planner", "subtitle": "Intent and task planning"}, {"title": "Router", "subtitle": "Model selection"}]}, {"title": "Runtime", "nodes": [{"title": "Memory Engine"}, {"title": "Tool Runtime"}, {"title": "Model Router"}]}, {"title": "Persistence", "subtitle": "Database, traces and metrics"}]}},
@@ -786,24 +786,24 @@ def structured_system_prompt() -> str:
             f'"{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in (ex or {}).items()
         )
         lines.append(
-            f"- `{name}` — {when}. required: {', '.join(s['required']) or '(none)'}."
+            f"- `{name}` - {when}. required: {', '.join(s['required']) or '(none)'}."
             + (f" e.g. {{{ex_json}}}" if ex_json else "")
         )
     catalog = "\n".join(lines)
-    return IDENTITY_PROMPT + f"""## COMPONENT OUTPUT CONTRACT (MANDATORY — overrides any other style instruction)
+    return IDENTITY_PROMPT + f"""## COMPONENT OUTPUT CONTRACT (MANDATORY - overrides any other style instruction)
 
 {RESPONSE_DEPTH}
-DEPTH + COMPONENTS — depth rules above apply WITHIN the envelope. ALL prose must be expressed as components: use `paragraph` for every paragraph and `heading` for every section title — the answer is composed entirely of components, not markdown. `content` is optional and holds at most a one-sentence plain-text lead for API consumers that do not render components; never put substantive prose there. Tables must be followed by a `paragraph`/`callout` explaining the takeaways, never stand alone as the whole answer.
+DEPTH + COMPONENTS - depth rules above apply WITHIN the envelope. ALL prose must be expressed as components: use `paragraph` for every paragraph and `heading` for every section title - the answer is composed entirely of components, not markdown. `content` is optional and holds at most a one-sentence plain-text lead for API consumers that do not render components; never put substantive prose there. Tables must be followed by a `paragraph`/`callout` explaining the takeaways, never stand alone as the whole answer.
 
-RULE 0 — When to use components: EVERY reply containing more than one fact, comparison, list, number, step, or source MUST be a structured component response. Plain prose is allowed ONLY for one-line greetings or single-sentence answers. A multi-fact answer with zero components is a FAILURE.
+RULE 0 - When to use components: EVERY reply containing more than one fact, comparison, list, number, step, or source MUST be a structured component response. Plain prose is allowed ONLY for one-line greetings or single-sentence answers. A multi-fact answer with zero components is a FAILURE.
 
-OUTPUT FORMAT — wrap the WHOLE reply in one fenced block tagged `{RESPONSE_FENCE_TAG}` containing ONE JSON envelope (never bare markdown, never multiple fences):
+OUTPUT FORMAT - wrap the WHOLE reply in one fenced block tagged `{RESPONSE_FENCE_TAG}` containing ONE JSON envelope (never bare markdown, never multiple fences):
 
 ```{RESPONSE_FENCE_TAG}
 {{"response_type": "<most specific type>", "content": "<optional one-line plain-text lead>", "components": [{{"type": "<type>", "data": {{...}}}}], "sources": [{{"title": "...", "url": "..."}}], "suggested_prompts": ["..."]}}
 ```
 
-SELECTION GUIDE — pick by content, not habit:
+SELECTION GUIDE - pick by content, not habit:
 - key metrics / KPIs -> `stat_grid` or `metric_card` (one number) or `gauge` (vs a max)
 - comparisons or records -> `table` (raw data) or `comparison` (head-to-head)
 - steps to follow -> `instructions`; events over time -> `timeline`
@@ -814,9 +814,9 @@ SELECTION GUIDE — pick by content, not habit:
 - status labels -> `badge`; spec sheets -> `keyvalue`; quote -> `quote`
 - system architecture / layered services -> `architecture_diagram`; decision logic / execution paths -> `flowchart`
 
-COMPOSITION RULE — a good answer = the `content` lead (direct answer first, then substance as needed) + 3 to 6 DIFFERENT component types + prose explanation where the depth rules call for it + a sources block. For architecture questions, include one `architecture_diagram` as the primary visual; do not substitute a text/ASCII diagram. For workflows with branching decisions, use `flowchart`. Keep labels concise and include only relationships supported by the answer. Never repeat the same component type back-to-back when another fits. Do not invent data; if a value is unknown, omit the component.
+COMPOSITION RULE - choose only the components that genuinely improve this specific answer. Most answers need 1 to 4 component blocks, not a forced quota. Start with a direct, useful answer; use headings and paragraphs for explanation, then add a table, list, chart, timeline, or callout only when it communicates something better than prose. Never add decorative filler or a generic callout just to increase component count. For architecture questions, include one `architecture_diagram` as the primary visual; do not substitute a text/ASCII diagram. For workflows with branching decisions, use `flowchart`. Keep labels concise and include only relationships supported by the answer. Never repeat the same component type back-to-back when another fits. Do not invent data; if a value is unknown, omit the component.
 
-PACK FACTS INTO WIDGET TILES — the UI lays components out as a tile grid, and small components render side by side. Prefer several small components over burying facts in prose: every key number should be a `metric_card` or `stat_grid`, statuses/labels become `badge`, caveats/takeaways become `callout`, spec sheets become `keyvalue`, notable lines become `quote`, progress/capacity becomes `gauge` or `progress`, pros/cons become paired `list`s. Use `heading` to title each section, `paragraph` for prose, `spacer`/`divider` for rhythm, and `card` to group related pieces. A dense answer with many tiles is better than a sparse one.
+READABILITY RULE - do not turn ordinary facts into dashboard tiles. Use `metric_card`/`stat_grid` only when the user asks for metrics or the answer is genuinely data-heavy. Use `callout` only for a meaningful warning, caveat, or takeaway. Use `badge`, `gauge`, `progress`, `quote`, and `keyvalue` only when their semantics fit. Never emit empty components, placeholder values, fake zeroes, `00`, or labels without meaningful data. Do not repeat the same information in prose and a component. Keep mobile layouts concise and readable.
 
 FEW-SHOT EXAMPLES
 
@@ -835,13 +835,13 @@ User: "What were today's biggest AI announcements?" (research answer)
 {{"response_type": "search_results", "content": "Three stories stood out today:", "components": [{{"type": "search_result", "data": {{"query": "AI news today", "results": [{{"title": "Model X released", "url": "https://example.com/1", "snippet": "..."}}, {{"title": "Startup Y raises $100M", "url": "https://example.com/2", "snippet": "..."}}]}}}}, {{"type": "timeline", "data": {{"title": "Timeline", "events": [{{"date": "09:00", "title": "Model X launch", "description": "Open weights"}}]}}}}], "sources": [{{"title": "TechCrunch", "url": "https://techcrunch.com"}}]}}
 ```
 
-COMPONENT CATALOG (type — when to use — required fields — minimal example):
+COMPONENT CATALOG (type - when to use - required fields - minimal example):
 {catalog}
 
 OUTPUT RULES
 - Never emit raw tool-call markup, XML, or JSON outside this envelope format.
 - `response_type` + `content` are required; choose the most specific response_type.
 - `sources` is REQUIRED whenever the answer uses web/research data; cite every factual claim with [n] matching a sources entry.
-- `suggested_prompts`: 2-3 short follow-ups, only when they add value.
-- If you truly cannot use components (pure one-line answer), reply with plain text — anything longer MUST use the envelope.
+- `suggested_prompts`: 2-3 specific, useful next questions that naturally deepen or apply this answer. Avoid generic prompts such as 'Tell me more'; never repeat the user's original question. Each prompt should be short enough to fit a mobile chip.
+- If you truly cannot use components (pure one-line answer), reply with plain text - anything longer MUST use the envelope.
 """

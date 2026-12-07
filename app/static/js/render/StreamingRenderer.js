@@ -1,5 +1,5 @@
 /* ==========================================================================
-   StreamingRenderer — incremental rendering for SSE token streams.
+   StreamingRenderer - incremental rendering for SSE token streams.
 
    Goals (ChatGPT-like):
      - Render incoming tokens incrementally.

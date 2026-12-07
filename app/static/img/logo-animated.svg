@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="iChat">
   <title>iChat</title>
-  <desc>iChat — The dot is a speech bubble, and three typing dots inside it show the AI writing back.</desc>
+  <desc>iChat - The dot is a speech bubble, and three typing dots inside it show the AI writing back.</desc>
   <defs><linearGradient id="ichat-tile" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="64">
       <stop offset="0" stop-color="#119C8F"/><stop offset="1" stop-color="#0A6A62"/>
     </linearGradient>

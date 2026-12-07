@@ -259,7 +259,7 @@ async def test_orchestrate_single_expert_happy(session):
 
 
 async def test_orchestrate_parallel_levels(session, monkeypatch):
-    """Independent steps run concurrently — assert both executed."""
+    """Independent steps run concurrently - assert both executed."""
     gw = _FakeGateway({"verify": "verdicts: all supported"})
     res = await orchestrate(
         gw, session, "deep dive into quantum computing")

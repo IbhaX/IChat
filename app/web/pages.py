@@ -91,8 +91,8 @@ def render_page(
     # Every page links the legacy theme.css (some with a ?v= cache tag):
     # swap it for the theme registry + shared UI styles.
     markup = _LEGACY_THEME_CSS.sub(
-        '<link rel="stylesheet" href="/static/css/themes.css">'
-        '<link rel="stylesheet" href="/static/css/ui.css">',
+        '<link rel="stylesheet" href="https://icdn.ibhax.com/latest/ichat-theme.css?v=scrollbars-20261207">'
+        '',
         markup, count=1,
     )
     markup = _ASSET_ATTRIBUTE.sub(

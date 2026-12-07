@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Nova Textbook — illustrated educational-book design system.
+   Nova Textbook - illustrated educational-book design system.
    Cream paper, pastel panels, editorial type. Shared by the on-screen book
    view and the PDF exporter (one renderer, one stylesheet).
    ========================================================================== */
 
-/* standalone stylesheet — also loaded by the PDF exporter, so it owns its
+/* standalone stylesheet - also loaded by the PDF exporter, so it owns its
    own border-box reset rather than depending on ui.css */
 *,*::before,*::after{box-sizing:border-box}
 
@@ -21,13 +21,13 @@
   --tb-body:'Inter',system-ui,sans-serif;
 }
 
-/* Printed matter keeps the paper palette in every theme — the book is a
+/* Printed matter keeps the paper palette in every theme - the book is a
    document artifact; only the page chrome themes. */
 .tb-ch,.tb-tocpage,.tb-cover{
   --tb-ink:#273247; --tb-ink2:#5A6478; --tb-paper:#FFFDF6;
   --tb-line:rgba(36,59,100,.14);
 }
-/* inherited `color` must be pinned too — var() remaps alone don't stop
+/* inherited `color` must be pinned too - var() remaps alone don't stop
    white theme text bleeding onto paper panels */
 .tb-ch,.tb-tocpage{color:#273247}
 
@@ -135,7 +135,7 @@ body.tb{background:var(--tb-cream);color:var(--tb-ink);font-family:var(--tb-body
 .tb-ch.c-yellow .tb-ch-banner{background:linear-gradient(120deg,#E9BC4E,var(--tb-yellow));color:var(--tb-ink)}
 .tb-ch.c-coral .tb-ch-banner{background:linear-gradient(120deg,#E07F62,var(--tb-coral))}
 .tb-ch.c-lavender .tb-ch-banner{background:linear-gradient(120deg,#8B74C9,var(--tb-lav))}
-/* chapter panels tint to match their banner — literal pastels so the
+/* chapter panels tint to match their banner - literal pastels so the
    printed page stays readable in every app theme */
 .tb-ch{background:var(--tb-paper);border:1px solid var(--tb-line)}
 .tb-ch.c-navy{background:#EDF1F9}
@@ -177,7 +177,7 @@ body.tb{background:var(--tb-cream);color:var(--tb-ink);font-family:var(--tb-body
   width:22px;height:22px;border-radius:50%;background:var(--tb-navy);color:#fff;font:700 11px var(--tb-disp);
   display:grid;place-items:center}
 
-/* quick check — click to reveal */
+/* quick check - click to reveal */
 .tb-qc .ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.7);
   font-size:13px;display:none}
 .tb-qc .ans.show{display:block}
@@ -204,7 +204,7 @@ body.tb{background:var(--tb-cream);color:var(--tb-ink);font-family:var(--tb-body
 .tb-stat .d{font-size:11px;font-weight:700;margin-top:3px;color:#3D8A6D}
 .tb-stats .cap-top{grid-column:1/-1;font:800 12.5px var(--tb-disp);color:var(--tb-navy)}
 
-/* chart — inline SVG, prints perfectly */
+/* chart - inline SVG, prints perfectly */
 .tb-chart{background:var(--tb-paper);border:1px solid var(--tb-line);border-radius:16px;
   padding:18px 20px 12px;margin:0 0 20px;page-break-inside:avoid}
 .tb-chart .cap-top{font:800 13px var(--tb-disp);color:var(--tb-navy);margin-bottom:12px}
@@ -258,7 +258,7 @@ body.tb{background:var(--tb-cream);color:var(--tb-ink);font-family:var(--tb-body
 .tb-vocab .term{font:800 13.5px var(--tb-disp);color:var(--tb-navy);min-width:120px}
 .tb-vocab .def{font-size:13px;line-height:1.6;color:var(--tb-ink)}
 
-/* illustration plate — honest decorative placeholder, always prints */
+/* illustration plate - honest decorative placeholder, always prints */
 .tb-illus{margin:0 0 20px;border-radius:18px;overflow:hidden;border:1px solid var(--tb-line);
   page-break-inside:avoid;background:var(--tb-paper)}
 .tb-illus .art{position:relative;height:190px;overflow:hidden}

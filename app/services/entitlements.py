@@ -1,10 +1,10 @@
-"""Subscription entitlements — plan → capability map with partial rollout.
+"""Subscription entitlements - plan → capability map with partial rollout.
 
 Capabilities are the single source of truth for feature gating. Each one
 declares the minimum plan tier and a rollout percentage: at <100% the
 feature is granted to a deterministic slice of eligible users, so a plan
 gate and a gradual release compose cleanly. Bucketing is stable per
-(user, capability) via SHA-256 — a user in the rollout stays in.
+(user, capability) via SHA-256 - a user in the rollout stays in.
 """
 
 from __future__ import annotations
@@ -63,13 +63,13 @@ def has_cap(plan: str | None, capability: str,
 
 def caps_for(plan: str | None, user_id: int = 0,
              *, is_admin: bool = False) -> dict[str, bool]:
-    """Full capability map for a user — drives /api/entitlements."""
+    """Full capability map for a user - drives /api/entitlements."""
     return {cap: has_cap(plan, cap, user_id, is_admin=is_admin)
             for cap in CAPABILITIES}
 
 
 def upgrade_error(capability: str) -> dict[str, Any]:
-    """Standard 403 payload — carries what tier unlocks the feature."""
+    """Standard 403 payload - carries what tier unlocks the feature."""
     spec = CAPABILITIES[capability]
     return {"error": {
         "message": f"This feature requires the {spec['plan']} plan or "

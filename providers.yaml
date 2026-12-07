@@ -26,7 +26,7 @@ providers:
       (/api/tags) are discovered and become routable automatically; request
       them as ollama/<model> or by model name.
     verified_on: "2026-11-15"
-    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0, currency: USD, note: "local — free, no key"}
+    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0, currency: USD, note: "local - free, no key"}
 
   - name: gemini
     display_name: Google Gemini API (AI Studio)
@@ -148,7 +148,7 @@ providers:
     rotation_strategy: least_used
     auto_route_tags: [general, coding, fast]
     docs_url: https://docs.mistral.ai
-    notes: Free Experiment tier — rate-limited access to all models.
+    notes: Free Experiment tier - rate-limited access to all models.
     verified_on: "2026-11-10"
     pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0, currency: USD, note: "free tier"}
 
@@ -159,10 +159,9 @@ providers:
     auth_style: bearer
     default_env_key: NVIDIA_API_KEY
     default_models:
-      - deepseek-ai/deepseek-v4.1-flash
-      - moonshotai/kimi-k2.6
+      - nvidia/nemotron-3.5-bolt-e4b
       - z-ai/glm-5.3-flash
-      - openai/gpt-oss-120b
+      - moonshotai/kimi-k3.1-pro
     limits: {}
     requires_card: false
     commercial_ok: true
@@ -170,7 +169,7 @@ providers:
     auto_route_tags: [general, coding, fast]
     docs_url: https://build.nvidia.com
     notes: Free dev access ~40 RPM, 70+ models.
-    verified_on: "2026-11-10"
+    verified_on: "2026-12-06"
     pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0, currency: USD, note: "free tier"}
 
   - name: cerebras
@@ -234,7 +233,7 @@ providers:
       input_per_mtok: 0.27
       output_per_mtok: 1.10
       currency: USD
-      note: "paid API — deepseek-chat list price (cache miss); signup grants 5M free tokens"
+      note: "paid API - deepseek-chat list price (cache miss); signup grants 5M free tokens"
 
   - name: huggingface
     display_name: HuggingFace Inference Providers
@@ -625,7 +624,8 @@ providers:
     adapter: ai_horde
     base_url: https://oai.aihorde.net/v1
     auth_style: none
-    default_models: []
+    default_models:
+      - koboldcpp/Qwen3-0.6B
     limits: {request_timeout_s: 60}
     requires_card: false
     commercial_ok: false
@@ -636,7 +636,7 @@ providers:
       Free volunteer-hosted inference with live model discovery. Anonymous access
       uses the lowest queue priority, so worker availability and response latency
       vary. A registered Horde API key can optionally be added in Admin → Keys.
-    verified_on: "2026-11-21"
+    verified_on: "2026-12-06"
     pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0, currency: USD, note: "community-hosted; queue and availability vary"}
 
 fallback:

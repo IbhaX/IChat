@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="/static/img/ichat-mark-v4-192.png?v=b3">
-<link rel="stylesheet" href="/static/css/theme.css?v=2">
+<link rel="stylesheet" href="https://icdn.ibhax.com/latest/ichat-theme.css?v=scrollbars-20261207">
 <script>document.documentElement.dataset.theme=localStorage.getItem('ui-theme')||'dark';</script>
 <style>
 /* ==========================================================================
@@ -508,7 +508,7 @@ img{max-width:100%}
 .lp-foot-base{display:flex;justify-content:space-between;align-items:center;gap:16px;
   margin-top:56px;padding-top:24px;border-top:1px solid var(--ln-line);
   font-size:12px;color:var(--ln-text3);flex-wrap:wrap}
-.lp-foot-base .soc{display:flex;gap:14px}
+.lp-foot-base .soc{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
 .lp-foot-base .soc a{color:var(--ln-text3);transition:.2s}
 .lp-foot-base .soc a:hover{color:var(--ln-text)}
 
@@ -558,6 +558,258 @@ img{max-width:100%}
   background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--ln-acc) 50%,transparent),color-mix(in srgb,var(--ln-acc2) 16%,transparent) 45%,transparent 70%);
   filter:blur(30px)}
 .no-gl .lp-nogl-orb{display:block}
+/* Landing page light-theme readability: only site chrome and typography are
+   theme-aware; the animated terminal mock remains intentionally dark. */
+:root[data-theme="light"],
+:root[data-theme="apple"],
+:root[data-theme="bmw"],
+:root[data-theme="meta"],
+:root[data-theme="elevenlabs"],
+:root[data-theme="dji"],
+:root[data-theme="expo"],
+:root[data-theme="figma"],
+:root[data-theme="slack"],
+:root[data-theme="notion"] {
+  --ln-bg:var(--bg-0);
+  --ln-bg2:var(--bg-1);
+  --ln-surface:var(--surface-1);
+  --ln-surface2:var(--surface-2);
+  --ln-line:var(--border-1);
+  --ln-line2:var(--border-2);
+  --ln-text:var(--text-1);
+  --ln-text2:var(--text-2);
+  --ln-text3:var(--text-3);
+}
+:root[data-theme="light"] .lp-mmenu-panel,
+:root[data-theme="apple"] .lp-mmenu-panel,
+:root[data-theme="bmw"] .lp-mmenu-panel,
+:root[data-theme="meta"] .lp-mmenu-panel,
+:root[data-theme="elevenlabs"] .lp-mmenu-panel,
+:root[data-theme="dji"] .lp-mmenu-panel,
+:root[data-theme="expo"] .lp-mmenu-panel,
+:root[data-theme="figma"] .lp-mmenu-panel,
+:root[data-theme="slack"] .lp-mmenu-panel,
+:root[data-theme="notion"] .lp-mmenu-panel {
+  background:var(--surface-1);
+  box-shadow:var(--shadow-4);
+}
+:root[data-theme="light"] .lp-float,
+:root[data-theme="apple"] .lp-float,
+:root[data-theme="bmw"] .lp-float,
+:root[data-theme="meta"] .lp-float,
+:root[data-theme="elevenlabs"] .lp-float,
+:root[data-theme="dji"] .lp-float,
+:root[data-theme="expo"] .lp-float,
+:root[data-theme="figma"] .lp-float,
+:root[data-theme="slack"] .lp-float,
+:root[data-theme="notion"] .lp-float {
+  color:var(--text-1);
+  background:color-mix(in srgb,var(--surface-1) 90%,transparent);
+  box-shadow:var(--shadow-2);
+}
+:root[data-theme="light"] .lp-feat,
+:root[data-theme="apple"] .lp-feat,
+:root[data-theme="bmw"] .lp-feat,
+:root[data-theme="meta"] .lp-feat,
+:root[data-theme="elevenlabs"] .lp-feat,
+:root[data-theme="dji"] .lp-feat,
+:root[data-theme="expo"] .lp-feat,
+:root[data-theme="figma"] .lp-feat,
+:root[data-theme="slack"] .lp-feat,
+:root[data-theme="notion"] .lp-feat,
+:root[data-theme="light"] .lp-quote,
+:root[data-theme="apple"] .lp-quote,
+:root[data-theme="bmw"] .lp-quote,
+:root[data-theme="meta"] .lp-quote,
+:root[data-theme="elevenlabs"] .lp-quote,
+:root[data-theme="dji"] .lp-quote,
+:root[data-theme="expo"] .lp-quote,
+:root[data-theme="figma"] .lp-quote,
+:root[data-theme="slack"] .lp-quote,
+:root[data-theme="notion"] .lp-quote {
+  color:var(--text-1);
+  background:var(--surface-1);
+  border-color:var(--border-1);
+  box-shadow:var(--shadow-1);
+}
+:root[data-theme="light"] .lp-feat p,
+:root[data-theme="apple"] .lp-feat p,
+:root[data-theme="bmw"] .lp-feat p,
+:root[data-theme="meta"] .lp-feat p,
+:root[data-theme="elevenlabs"] .lp-feat p,
+:root[data-theme="dji"] .lp-feat p,
+:root[data-theme="expo"] .lp-feat p,
+:root[data-theme="figma"] .lp-feat p,
+:root[data-theme="slack"] .lp-feat p,
+:root[data-theme="notion"] .lp-feat p,
+:root[data-theme="light"] .lp-quote blockquote,
+:root[data-theme="apple"] .lp-quote blockquote,
+:root[data-theme="bmw"] .lp-quote blockquote,
+:root[data-theme="meta"] .lp-quote blockquote,
+:root[data-theme="elevenlabs"] .lp-quote blockquote,
+:root[data-theme="dji"] .lp-quote blockquote,
+:root[data-theme="expo"] .lp-quote blockquote,
+:root[data-theme="figma"] .lp-quote blockquote,
+:root[data-theme="slack"] .lp-quote blockquote,
+:root[data-theme="notion"] .lp-quote blockquote {
+  color:var(--text-2);
+}
+:root[data-theme="light"] .lp-step,
+:root[data-theme="apple"] .lp-step,
+:root[data-theme="bmw"] .lp-step,
+:root[data-theme="meta"] .lp-step,
+:root[data-theme="elevenlabs"] .lp-step,
+:root[data-theme="dji"] .lp-step,
+:root[data-theme="expo"] .lp-step,
+:root[data-theme="figma"] .lp-step,
+:root[data-theme="slack"] .lp-step,
+:root[data-theme="notion"] .lp-step {
+  color:var(--text-1);
+  border-color:var(--border-1);
+}
+:root[data-theme="light"] .lp-why-item,
+:root[data-theme="apple"] .lp-why-item,
+:root[data-theme="bmw"] .lp-why-item,
+:root[data-theme="meta"] .lp-why-item,
+:root[data-theme="elevenlabs"] .lp-why-item,
+:root[data-theme="dji"] .lp-why-item,
+:root[data-theme="expo"] .lp-why-item,
+:root[data-theme="figma"] .lp-why-item,
+:root[data-theme="slack"] .lp-why-item,
+:root[data-theme="notion"] .lp-why-item {
+  border-color:var(--border-1);
+}
+:root[data-theme="light"] .lp-mock,
+:root[data-theme="apple"] .lp-mock,
+:root[data-theme="bmw"] .lp-mock,
+:root[data-theme="meta"] .lp-mock,
+:root[data-theme="elevenlabs"] .lp-mock,
+:root[data-theme="dji"] .lp-mock,
+:root[data-theme="expo"] .lp-mock,
+:root[data-theme="figma"] .lp-mock,
+:root[data-theme="slack"] .lp-mock,
+:root[data-theme="notion"] .lp-mock {
+  color:#0f172a;background:#fff;border-color:var(--border-2);
+}
+:root[data-theme="light"] .lp-mock-side,
+:root[data-theme="apple"] .lp-mock-side,
+:root[data-theme="bmw"] .lp-mock-side,
+:root[data-theme="meta"] .lp-mock-side,
+:root[data-theme="elevenlabs"] .lp-mock-side,
+:root[data-theme="dji"] .lp-mock-side,
+:root[data-theme="expo"] .lp-mock-side,
+:root[data-theme="figma"] .lp-mock-side,
+:root[data-theme="slack"] .lp-mock-side,
+:root[data-theme="notion"] .lp-mock-side {
+  background:#f7f8fb;color:#334155;border-color:#e2e8f0;
+}
+:root[data-theme="light"] .lp-mock-side b,
+:root[data-theme="apple"] .lp-mock-side b,
+:root[data-theme="bmw"] .lp-mock-side b,
+:root[data-theme="meta"] .lp-mock-side b,
+:root[data-theme="elevenlabs"] .lp-mock-side b,
+:root[data-theme="dji"] .lp-mock-side b,
+:root[data-theme="expo"] .lp-mock-side b,
+:root[data-theme="figma"] .lp-mock-side b,
+:root[data-theme="slack"] .lp-mock-side b,
+:root[data-theme="notion"] .lp-mock-side b {
+  color:#64748b;
+}
+:root[data-theme="light"] .lp-mock-chat,
+:root[data-theme="apple"] .lp-mock-chat,
+:root[data-theme="bmw"] .lp-mock-chat,
+:root[data-theme="meta"] .lp-mock-chat,
+:root[data-theme="elevenlabs"] .lp-mock-chat,
+:root[data-theme="dji"] .lp-mock-chat,
+:root[data-theme="expo"] .lp-mock-chat,
+:root[data-theme="figma"] .lp-mock-chat,
+:root[data-theme="slack"] .lp-mock-chat,
+:root[data-theme="notion"] .lp-mock-chat {
+  color:#172033;background:#fff;
+}
+:root[data-theme="light"] .lp-mock-chat .lp-mq,
+:root[data-theme="apple"] .lp-mock-chat .lp-mq,
+:root[data-theme="bmw"] .lp-mock-chat .lp-mq,
+:root[data-theme="meta"] .lp-mock-chat .lp-mq,
+:root[data-theme="elevenlabs"] .lp-mock-chat .lp-mq,
+:root[data-theme="dji"] .lp-mock-chat .lp-mq,
+:root[data-theme="expo"] .lp-mock-chat .lp-mq,
+:root[data-theme="figma"] .lp-mock-chat .lp-mq,
+:root[data-theme="slack"] .lp-mock-chat .lp-mq,
+:root[data-theme="notion"] .lp-mock-chat .lp-mq {
+  color:#172033;background:#f1f5f9;
+}
+:root[data-theme="light"] .lp-final,
+:root[data-theme="apple"] .lp-final,
+:root[data-theme="bmw"] .lp-final,
+:root[data-theme="meta"] .lp-final,
+:root[data-theme="elevenlabs"] .lp-final,
+:root[data-theme="dji"] .lp-final,
+:root[data-theme="expo"] .lp-final,
+:root[data-theme="figma"] .lp-final,
+:root[data-theme="slack"] .lp-final,
+:root[data-theme="notion"] .lp-final {
+  color:var(--text-1);
+}
+:root[data-theme="light"] .lp-footer,
+:root[data-theme="apple"] .lp-footer,
+:root[data-theme="bmw"] .lp-footer,
+:root[data-theme="meta"] .lp-footer,
+:root[data-theme="elevenlabs"] .lp-footer,
+:root[data-theme="dji"] .lp-footer,
+:root[data-theme="expo"] .lp-footer,
+:root[data-theme="figma"] .lp-footer,
+:root[data-theme="slack"] .lp-footer,
+:root[data-theme="notion"] .lp-footer {
+  background:var(--bg-1);
+  color:var(--text-1);
+  border-top:1px solid var(--border-1);
+}
+:root[data-theme="light"] .lp-footer p,
+:root[data-theme="apple"] .lp-footer p,
+:root[data-theme="bmw"] .lp-footer p,
+:root[data-theme="meta"] .lp-footer p,
+:root[data-theme="elevenlabs"] .lp-footer p,
+:root[data-theme="dji"] .lp-footer p,
+:root[data-theme="expo"] .lp-footer p,
+:root[data-theme="figma"] .lp-footer p,
+:root[data-theme="slack"] .lp-footer p,
+:root[data-theme="notion"] .lp-footer p,
+:root[data-theme="light"] .lp-footer a,
+:root[data-theme="apple"] .lp-footer a,
+:root[data-theme="bmw"] .lp-footer a,
+:root[data-theme="meta"] .lp-footer a,
+:root[data-theme="elevenlabs"] .lp-footer a,
+:root[data-theme="dji"] .lp-footer a,
+:root[data-theme="expo"] .lp-footer a,
+:root[data-theme="figma"] .lp-footer a,
+:root[data-theme="slack"] .lp-footer a,
+:root[data-theme="notion"] .lp-footer a {
+  color:var(--text-2);
+}
+:root[data-theme="light"] .lp-footer h5,
+:root[data-theme="apple"] .lp-footer h5,
+:root[data-theme="bmw"] .lp-footer h5,
+:root[data-theme="meta"] .lp-footer h5,
+:root[data-theme="elevenlabs"] .lp-footer h5,
+:root[data-theme="dji"] .lp-footer h5,
+:root[data-theme="expo"] .lp-footer h5,
+:root[data-theme="figma"] .lp-footer h5,
+:root[data-theme="slack"] .lp-footer h5,
+:root[data-theme="notion"] .lp-footer h5,
+:root[data-theme="light"] .lp-footer .lp-brand,
+:root[data-theme="apple"] .lp-footer .lp-brand,
+:root[data-theme="bmw"] .lp-footer .lp-brand,
+:root[data-theme="meta"] .lp-footer .lp-brand,
+:root[data-theme="elevenlabs"] .lp-footer .lp-brand,
+:root[data-theme="dji"] .lp-footer .lp-brand,
+:root[data-theme="expo"] .lp-footer .lp-brand,
+:root[data-theme="figma"] .lp-footer .lp-brand,
+:root[data-theme="slack"] .lp-footer .lp-brand,
+:root[data-theme="notion"] .lp-footer .lp-brand {
+  color:var(--text-1);
+}
+
 </style>
 </head>
 <body>
@@ -969,6 +1221,11 @@ img{max-width:100%}
       <div class="soc">
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
+        <a href="/acceptable-use">Acceptable Use</a>
+        <a href="/cookies">Cookies</a>
+        <a href="/refunds">Refund Policy</a>
+        <a href="/security">Security</a>
+        <a href="/data-rights">GDPR &amp; Data Rights</a>
         <a href="https://github.com" aria-label="GitHub" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
@@ -981,6 +1238,12 @@ img{max-width:100%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/static/js/theme.js"></script>
 <script>
+/* Keep the tiny CRT demo, nav, and reveal effects functional in every theme. */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-theme-btn]').forEach(function (button) {
+    if (window.UITheme && !button.dataset.themeIco) window.UITheme.bind(button);
+  });
+});
 /* Hero TV: scripted mock of agent + tool calls (no network, purely decorative). */
 (function lpTV(){
   var tv=document.getElementById("lpTV"); if(!tv) return;

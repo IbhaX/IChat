@@ -34,7 +34,7 @@ def _clean_exhaustion_msg(msg: str) -> str:
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" :_")
     if not cleaned:
         cleaned = "provider error"
-    hint = (" — the provider may be out of credit; check your balance"
+    hint = (" - the provider may be out of credit; check your balance"
             if is_billing_failure(msg) else "")
     return f"All providers are unavailable right now (last error: {cleaned[:140]}{hint})"
 
@@ -42,7 +42,7 @@ def _clean_exhaustion_msg(msg: str) -> str:
 def _scrub_body(body: dict[str, Any]) -> dict[str, Any]:
     """Drop explicit ``null`` values and normalize ``content: null`` in
     messages. Strict OpenAI-compatible parsers (Ollama) reject the request
-    with a 400 on ``{"temperature": null}`` — a null carries no information
+    with a 400 on ``{"temperature": null}`` - a null carries no information
     versus an omitted key, so removing it is safe for every provider."""
     out = {k: v for k, v in body.items() if v is not None}
     msgs = out.get("messages")
@@ -56,7 +56,7 @@ def _scrub_body(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def _payload_input(payload: dict[str, Any]) -> str | None:
-    """Last user message text — the visible 'request input' for a log row."""
+    """Last user message text - the visible 'request input' for a log row."""
     for m in reversed(payload.get("messages") or []):
         if m.get("role") != "user":
             continue
@@ -151,7 +151,7 @@ class Gateway:
         if key.id in self._undecryptable:
             raise KeyUndecryptable(
                 f"{key.provider.name if key.provider else 'key'} · {key.label or key.id} "
-                "can't be decrypted — ENCRYPTION_KEY changed; re-enter it in Admin → Keys"
+                "can't be decrypted - ENCRYPTION_KEY changed; re-enter it in Admin → Keys"
             )
         try:
             return decrypt_key(key.encrypted_key)
@@ -159,7 +159,7 @@ class Gateway:
             self._undecryptable.add(key.id)
             raise KeyUndecryptable(
                 f"{key.provider.name if key.provider else 'key'} · {key.label or key.id} "
-                "can't be decrypted — ENCRYPTION_KEY changed; re-enter it in Admin → Keys"
+                "can't be decrypted - ENCRYPTION_KEY changed; re-enter it in Admin → Keys"
             ) from None
 
     async def _mark_model_dead(
@@ -402,7 +402,7 @@ class Gateway:
         ``on_event`` (optional sync callable) receives activity dicts so
         callers can show routing/failover progress like the stream path.
         After a fully exhausted sweep it resets breakers and retries once
-        — free tiers flake constantly, so the second pass usually lands.
+        - free tiers flake constantly, so the second pass usually lands.
         """
         emit = on_event or (lambda ev: None)
         request_id = self._request_id()
@@ -417,24 +417,24 @@ class Gateway:
         plan = await self._plan_attempts(session, requested, candidates)
         if not plan:
             # Every key cooling: when the soonest recovery is short, waiting
-            # beats erroring out or burning a weak backstop — emit a wait
+            # beats erroring out or burning a weak backstop - emit a wait
             # event so the UI can show the hold, then re-plan once.
             wait_s = await self._soonest_cooldown(session, candidates)
             remaining = t0 + self.settings.response_deadline_s - time.monotonic()
             if (wait_s is not None
                     and wait_s <= min(self._COOLDOWN_WAIT_S, remaining - 5)):
                 emit({"event": "wait",
-                      "text": f"All keys cooling — retrying in ~{wait_s}s"})
+                      "text": f"All keys cooling - retrying in ~{wait_s}s"})
                 await asyncio.sleep(wait_s + 1)
                 plan = await self._plan_attempts(session, requested, candidates)
             if (not plan and wait_s is not None and remaining > 2
                     and requested.startswith("auto")):
                 # Dead end: every candidate key is cooling for minutes. A
-                # bounded retry beats an error — release cooldowns once and
+                # bounded retry beats an error - release cooldowns once and
                 # re-plan; the response deadline still caps the cost.
                 await self._release_cooldowns(session)
                 emit({"event": "retry",
-                      "text": "All keys on cooldown — releasing early, retrying"})
+                      "text": "All keys on cooldown - releasing early, retrying"})
                 plan = await self._plan_attempts(session, requested, candidates)
         if not plan:
             raise GatewayExhausted(await self._no_route_reason(session), 503)
@@ -480,7 +480,7 @@ class Gateway:
     ) -> int | None:
         """Seconds until the soonest-expiring enabled key cooldown; None when
         nothing is cooling (or no keys exist). When ``candidates`` is given,
-        only keys of providers that can serve this request count — waiting
+        only keys of providers that can serve this request count - waiting
         on an unrelated provider's cooldown is wasted time."""
         q = select(func.min(ApiKey.cooldown_until)).where(
             ApiKey.enabled.is_(True),
@@ -512,7 +512,7 @@ class Gateway:
             wait = max(0, int((cd - datetime.now(timezone.utc)).total_seconds()))
             return (
                 f"All {n} provider key(s) are on cooldown after upstream "
-                f"errors — soonest retry in ~{wait // 60}m{wait % 60:02d}s")
+                f"errors - soonest retry in ~{wait // 60}m{wait % 60:02d}s")
         return "No providers are currently routable"
 
     @classmethod
@@ -520,13 +520,13 @@ class Gateway:
         """True when the upstream rejected the *model*, not the key.
 
         Model faults (dead model, unsupported tools, request too large for
-        that model's context/TPM) must not cool the key — the key is fine
+        that model's context/TPM) must not cool the key - the key is fine
         and can serve the provider's next model.
         """
         msg = err.message or ""
         if err.status_code == 404 and "model" in msg.lower():
             return True
-        # A 400 rejects the *request*, never the key — the same malformed
+        # A 400 rejects the *request*, never the key - the same malformed
         # payload would fail on every key, so cooling the key is wrong.
         if err.status_code == 400:
             return True
@@ -587,7 +587,7 @@ class Gateway:
     def _model_quality(cls, name: str) -> float:
         """Rough capability score for ordering *uncurated* model lists.
         Bigger parameter counts rank higher; reasoning-tuned variants
-        (r1/o*/think/qwq) are penalized for general chat — they burn tokens
+        (r1/o*/think/qwq) are penalized for general chat - they burn tokens
         on hidden chain-of-thought and routinely break structured output."""
         n = name.lower()
         m = cls._SIZE_RE.search(n)
@@ -636,7 +636,7 @@ class Gateway:
         if not sticky:
             return
         if requested.startswith("auto") and sticky.provider_name == "ollama":
-            # Local backstop is last resort only — never let it stick.
+            # Local backstop is last resort only - never let it stick.
             return
         for i, (p, models) in enumerate(plan):
             if p.name == sticky.provider_name and sticky.model in models:
@@ -670,12 +670,12 @@ class Gateway:
         release key cooldowns so cooled keys are retried instead of the
         request erroring out while free capacity is actually available."""
         emit({"event": "retry",
-              "text": "All providers busy — retrying in 4s"})
+              "text": "All providers busy - retrying in 4s"})
         await asyncio.sleep(4)
         await self._release_cooldowns(session)
 
     async def _release_cooldowns(self, session: AsyncSession) -> None:
-        """Clear key cooldowns/failure counts and reopen breakers — last
+        """Clear key cooldowns/failure counts and reopen breakers - last
         resort when every routable key is cooling."""
         self.breaker.reset_all()
         keys = (await session.execute(
@@ -698,15 +698,15 @@ class Gateway:
             return
         if budget is not None and attempts >= budget:
             emit({"event": "skip",
-                  "text": f"{provider.name} — retry budget reached, skipping"})
+                  "text": f"{provider.name} - retry budget reached, skipping"})
             return
         n = (await session.execute(
             select(func.count(ApiKey.id)).where(
                 ApiKey.provider_id == provider.id,
                 ApiKey.enabled.is_(True)))).scalar()
         emit({"event": "skip",
-              "text": (f"{provider.name} — {n} key(s) on cooldown or over quota, skipping"
-                       if n else f"{provider.name} — no key configured, skipping")})
+              "text": (f"{provider.name} - {n} key(s) on cooldown or over quota, skipping"
+                       if n else f"{provider.name} - no key configured, skipping")})
 
     async def _chat_sweep(
         self, session, request_id, t0, payload,
@@ -732,7 +732,7 @@ class Gateway:
             remaining = deadline - time.monotonic()
             if remaining <= 1.0:
                 emit({"event": "skip",
-                      "text": "Response deadline reached — stopping attempts"})
+                      "text": "Response deadline reached - stopping attempts"})
                 break
             if not self.breaker.allow(provider.name):
                 continue
@@ -777,9 +777,9 @@ class Gateway:
                         except asyncio.TimeoutError:
                             if key_remaining < prov_timeout:
                                 # Cut short by the global response deadline,
-                                # not provider slowness — don't cool the key.
+                                # not provider slowness - don't cool the key.
                                 emit({"event": "skip",
-                                      "text": "Response deadline reached — "
+                                      "text": "Response deadline reached - "
                                               "stopping attempts"})
                                 provider_done = True
                                 break
@@ -801,7 +801,7 @@ class Gateway:
                                     session, provider, model)
                             emit({"event": "fail",
                                   "text": f"{provider.name} · {model} rejected: "
-                                          f"{e.message[:70]} — next model"})
+                                          f"{e.message[:70]} - next model"})
                             break
                         await self._record_failure(session, key, provider, e)
                         emit({"event": "fail",
@@ -827,7 +827,7 @@ class Gateway:
                             retryable=True)
                         emit({"event": "fail",
                               "text": f"{provider.name} · {model} returned an "
-                                      "empty answer — next model"})
+                                      "empty answer - next model"})
                         break
                     usage = result.get("usage") or {}
                     tin = usage.get("prompt_tokens", 0)
@@ -876,17 +876,17 @@ class Gateway:
             if (wait_s is not None
                     and wait_s <= min(self._COOLDOWN_WAIT_S, remaining - 5)):
                 emit({"event": "wait",
-                      "text": f"All keys cooling — retrying in ~{wait_s}s"})
+                      "text": f"All keys cooling - retrying in ~{wait_s}s"})
                 await asyncio.sleep(wait_s + 1)
                 plan = await self._plan_attempts(session, requested, candidates)
             if (not plan and wait_s is not None and remaining > 2
                     and requested.startswith("auto")):
                 # Dead end: every candidate key is cooling for minutes. A
-                # bounded retry beats an error — release cooldowns once and
+                # bounded retry beats an error - release cooldowns once and
                 # re-plan; the response deadline still caps the cost.
                 await self._release_cooldowns(session)
                 emit({"event": "retry",
-                      "text": "All keys on cooldown — releasing early, retrying"})
+                      "text": "All keys on cooldown - releasing early, retrying"})
                 plan = await self._plan_attempts(session, requested, candidates)
         if not plan:
             raise GatewayExhausted(await self._no_route_reason(session), 503)
@@ -908,7 +908,7 @@ class Gateway:
                 break
             if deadline - time.monotonic() <= 1.0:
                 emit({"event": "skip",
-                      "text": "Response deadline reached — stopping attempts"})
+                      "text": "Response deadline reached - stopping attempts"})
                 break
             if not self.breaker.allow(provider.name):
                 continue
@@ -956,10 +956,10 @@ class Gateway:
                         )
                     except (asyncio.TimeoutError, TimeoutError):
                         if first_remaining < first_to:
-                            # Deadline-clamped wait — the provider never got
+                            # Deadline-clamped wait - the provider never got
                             # its full window; don't cool the key for it.
                             emit({"event": "skip",
-                                  "text": "Response deadline reached — "
+                                  "text": "Response deadline reached - "
                                           "stopping attempts"})
                             provider_done = True
                             break
@@ -968,13 +968,13 @@ class Gateway:
                             retryable=True,
                         )
                         await self._record_failure(session, key, provider, last_err)
-                        emit({"event": "retry", "text": f"{provider.name} · {key.label} — "
+                        emit({"event": "retry", "text": f"{provider.name} · {key.label} - "
                                 "no response, trying next"})
                         continue
                     except StopAsyncIteration:
                         last_err = ProviderError("empty stream", retryable=True)
                         await self._record_failure(session, key, provider, last_err)
-                        emit({"event": "retry", "text": f"{provider.name} · {key.label} — "
+                        emit({"event": "retry", "text": f"{provider.name} · {key.label} - "
                                 "empty stream, next key"})
                         continue
                     except ProviderError as e:
@@ -985,7 +985,7 @@ class Gateway:
                                     session, provider, model)
                             emit({"event": "retry",
                                   "text": f"{provider.name} · {model} rejected "
-                                          f"({e.status_code or 'err'}) — next model"})
+                                          f"({e.status_code or 'err'}) - next model"})
                             break
                         await self._record_failure(session, key, provider, e)
                         emit({"event": "retry", "text": f"{provider.name} · {key.label} failed "
@@ -997,7 +997,7 @@ class Gateway:
                     except Exception as e:
                         last_err = ProviderError(str(e), retryable=True)
                         await self._record_failure(session, key, provider, last_err)
-                        emit({"event": "retry", "text": f"{provider.name} · {key.label} — {e}, "
+                        emit({"event": "retry", "text": f"{provider.name} · {key.label} - {e}, "
                                 "retrying"})
                         continue
                     await self._sticky_set(session, requested, provider, model)
@@ -1079,7 +1079,7 @@ def _usage_event(provider: Provider | None, key: ApiKey | None, model: str,
 
     Cost is computed from ``provider.pricing`` ({input_per_mtok,
     output_per_mtok, currency, model_overrides}); ``None`` when no pricing
-    is configured — the UI hides the field rather than show a fake 0.
+    is configured - the UI hides the field rather than show a fake 0.
     """
     pricing = dict(provider.pricing or {}) if provider is not None else {}
     overrides = pricing.pop("model_overrides", None) or {}

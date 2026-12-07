@@ -72,6 +72,13 @@ PAGES: dict[str, PageSEO] = {
 SITEMAP_PAGES: tuple[tuple[str, str, str, str], ...] = (
     ("/", "landing.html", "weekly", "1.0"),
     ("/login", "login.html", "monthly", "0.5"),
+    ("/privacy", "landing.html", "yearly", "0.3"),
+    ("/terms", "landing.html", "yearly", "0.3"),
+    ("/acceptable-use", "landing.html", "yearly", "0.3"),
+    ("/cookies", "landing.html", "yearly", "0.3"),
+    ("/refunds", "landing.html", "yearly", "0.3"),
+    ("/security", "landing.html", "yearly", "0.3"),
+    ("/data-rights", "landing.html", "yearly", "0.3"),
 )
 
 

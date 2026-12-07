@@ -1,4 +1,4 @@
-/* Theme management — persisted in localStorage('ui-theme').
+/* Theme management - persisted in localStorage('ui-theme').
    Accent overrides persist as resolved CSS vars in
    localStorage('ui-theme-custom') so the inline <head> snippet can
    re-apply them without math (no FOUC). <html data-theme> is set by
@@ -25,7 +25,7 @@
   ].map(t=>Object.freeze({...t,swatch:Object.freeze(t.swatch)})));
   const THEMES=Object.freeze(registry.map(theme=>theme.id));
   const LABELS=Object.freeze(Object.fromEntries(registry.map(theme=>[theme.id,theme.label])));
-  // CSS vars an accent override touches — clearing must cover them all.
+  // CSS vars an accent override touches - clearing must cover them all.
   const CUSTOM_VARS=Object.freeze(['--accent','--accent-2','--on-accent',
     '--accent-soft','--accent-line','--ring']);
   const initialTheme=document.documentElement.dataset.theme;
@@ -177,7 +177,7 @@
       }
       document.querySelectorAll('[data-theme-ico]').forEach(el=>{
         el.innerHTML=ICONS.palette;
-        el.title='Theme: '+(LABELS[t]||t)+' — customize appearance';
+        el.title='Theme: '+(LABELS[t]||t)+' - customize appearance';
       });
     },
     setAccent(hex,persist=true){
@@ -271,7 +271,7 @@
     bind(btn){
       btn.dataset.themeIco='';
       btn.innerHTML=ICONS.palette;
-      btn.title='Theme: '+(LABELS[this.get()]||this.get())+' — customize appearance';
+      btn.title='Theme: '+(LABELS[this.get()]||this.get())+' - customize appearance';
       btn.setAttribute('aria-label','Customize appearance');
       btn.setAttribute('aria-haspopup','dialog');
       btn.onclick=()=>this.pick(btn);

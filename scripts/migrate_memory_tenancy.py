@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""AstraDB memory-tenancy migration — audit, backup, trace, assign, quarantine.
+"""AstraDB memory-tenancy migration - audit, backup, trace, assign, quarantine.
 
 Adds the mandatory ``user_id`` field to pre-tenancy documents so the
 application-enforced filters (see ``app/services/astra_memory.py``) can
@@ -23,7 +23,7 @@ Modes:
     --rollback FILE    restore the pre-apply state recorded in FILE
     --collection NAME  limit to one collection (repeatable)
 
-Writes require ``--apply`` plus ``NOVA_MIGRATION_ACK=1`` — belt and braces
+Writes require ``--apply`` plus ``NOVA_MIGRATION_ACK=1`` - belt and braces
 against accidental execution. Reports land under ``docs/migration/``.
 """
 
@@ -47,7 +47,7 @@ REPORT_DIR = Path("docs/migration")
 
 
 def _scan(col: Any) -> list[dict[str, Any]]:
-    """Full scan of a collection. Bounded by design — migrations are
+    """Full scan of a collection. Bounded by design - migrations are
     operator-run, not request-path."""
     return list(col.find(filter=None, limit=10_000))
 
@@ -55,7 +55,7 @@ def _scan(col: Any) -> list[dict[str, Any]]:
 async def _run_owner(run_id: str) -> tuple[bool, Optional[int]]:
     """Resolve a research run's owner from SQLite.
 
-    Returns ``(run_exists, owner_id)`` — owner_id None means legacy
+    Returns ``(run_exists, owner_id)`` - owner_id None means legacy
     single-tenant data; run_exists False means unresolvable."""
     from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -90,7 +90,7 @@ async def audit(collections: list[str]) -> dict[str, Any]:
     """Scan every target collection and classify each doc."""
     db = astra_memory.astra_db()
     if db is None:
-        return {"error": "Astra unavailable — check ASTRA_DB_* settings"}
+        return {"error": "Astra unavailable - check ASTRA_DB_* settings"}
     report: dict[str, Any] = {"generated_at": time.time(),
                               "collections": {}, "docs": []}
     for name in collections:
@@ -178,11 +178,11 @@ async def rollback(backup_file: str) -> dict[str, Any]:
         try:
             col = db.get_collection(doc["_collection"])
             if "user_id" in doc:
-                # was already stamped — restore the original value
+                # was already stamped - restore the original value
                 col.update_one({"_id": doc["_id"]},
                                {"$set": {"user_id": doc["user_id"]}})
             else:
-                # had no user_id — remove the migration stamp entirely
+                # had no user_id - remove the migration stamp entirely
                 col.update_one({"_id": doc["_id"]},
                                {"$unset": {"user_id": "", "migrated_at": ""}})
             restored += 1

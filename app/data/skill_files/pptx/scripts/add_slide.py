@@ -6,7 +6,7 @@ Does all of the package bookkeeping, so the deck stays valid:
   - registers it in [Content_Types].xml
   - adds a slide relationship with a fresh rId to presentation.xml.rels
   - inserts <p:sldId id="..." r:id="..."/> with a fresh id into
-    <p:sldIdLst> — at the end, or after --after SLIDE
+    <p:sldIdLst> - at the end, or after --after SLIDE
   - counts the new slide in docProps/app.xml
 
 Works on an unpacked directory (during an editing session) or directly on a
@@ -159,7 +159,7 @@ def duplicate_slide(unpacked_dir: Path, source: str, after: str | None = None) -
     if shared_parts:
         print(
             f"Note: {dest} shares its {', '.join(shared_parts)} part(s) with {source} "
-            f"(they are referenced, not copied) — editing those parts changes both slides"
+            f"(they are referenced, not copied) - editing those parts changes both slides"
         )
     return dest
 
@@ -193,7 +193,7 @@ def _with_own_tags_part(unpacked_dir: Path, relationship: str, slide_part: str) 
 def _precheck_registration(unpacked_dir: Path, after: str | None, dest: str) -> str | None:
     pres_path = unpacked_dir / "ppt" / "presentation.xml"
     if not pres_path.exists():
-        _die(f"{pres_path} not found — is this an unpacked PPTX?")
+        _die(f"{pres_path} not found - is this an unpacked PPTX?")
     xml = pres_path.read_text(encoding="utf-8")
 
     has_slot = (
@@ -215,7 +215,7 @@ def _precheck_registration(unpacked_dir: Path, after: str | None, dest: str) -> 
         stale.append("presentation.xml.rels")
     if stale:
         _die(
-            f"{dest} is still registered in {' and '.join(stale)} but absent from ppt/slides/ — "
+            f"{dest} is still registered in {' and '.join(stale)} but absent from ppt/slides/ - "
             f"run clean.py first"
         )
 
@@ -348,7 +348,7 @@ def _get_next_slide_id(unpacked_dir: Path) -> int:
     for i in range(SLIDE_ID_MIN, SLIDE_ID_MAX + 1):
         if i not in used:
             return i
-    _die("no slide id available in [256, 2147483647] — the deck is full")
+    _die("no slide id available in [256, 2147483647] - the deck is full")
 
 
 def _insert_into_sld_id_lst(
@@ -418,7 +418,7 @@ def add_slide_to_package(
             safe_extract(zf, tmp_path)
         dest = add_slide(tmp_path, source, after)
         rezip(tmp_path, out)
-    print(f"Wrote {out} — the new slide is ppt/slides/{dest} inside it (unpack to edit its content)")
+    print(f"Wrote {out} - the new slide is ppt/slides/{dest} inside it (unpack to edit its content)")
     return dest
 
 

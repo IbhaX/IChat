@@ -1,9 +1,9 @@
 /* ==========================================================================
-   SuggestedPrompts — contextual follow-up suggestions.
+   SuggestedPrompts - contextual follow-up suggestions.
 
    Renders a row of clickable prompt chips under a response. Only shown when
    the envelope supplies `suggested_prompts` (the backend decides when they
-   add value — not after every response). Clicking dispatches a
+   add value - not after every response). Clicking dispatches a
    `nova:suggest` CustomEvent that chat.js listens for to send the prompt.
    ========================================================================== */
 (function () {
@@ -28,7 +28,7 @@
 
   // Heuristic suggested prompts derived from response content, used only when
   // the backend did not supply explicit suggestions and the content clearly
-  // warrants them (code, data, research). Conservative — never spammy.
+  // warrants them (code, data, research). Conservative - never spammy.
   function infer(text) {
     if (!text || typeof text !== "string") return null;
     const t = text.toLowerCase();

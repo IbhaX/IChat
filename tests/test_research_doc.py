@@ -24,7 +24,7 @@ Early estimates came from astronomy.
 | Rømer | 1676 | ~220,000 |
 | Michelson | 1926 | ~299,796 |
 
-> The light speed is a universal constant. — common physics adage
+> The light speed is a universal constant. - common physics adage
 
 ```python
 c = 299_792_458  # m/s, exact by SI definition
@@ -112,7 +112,7 @@ def test_document_json_is_block_typed() -> None:
 
 def test_compose_degrades_when_agent_unavailable() -> None:
     """No gateway at all → every agent call fails internally, each section
-    falls back to the deterministic parser — a fallback-tagged document is
+    falls back to the deterministic parser - a fallback-tagged document is
     still produced rather than hard-failing."""
     doc = asyncio.run(compose_document(None, "q", MD, run_id=1))
     assert doc is not None

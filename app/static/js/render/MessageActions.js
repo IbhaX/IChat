@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MessageActions — contextual action bar for AI/user messages.
+   MessageActions - contextual action bar for AI/user messages.
 
    Actions: copy, regenerate, edit & resubmit, read aloud, like, dislike,
    share, retry. Actions are subtle; extra actions reveal on hover.

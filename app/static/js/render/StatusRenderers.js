@@ -1,5 +1,5 @@
 /* ==========================================================================
-   StatusRenderers — error / warning / success / progress components.
+   StatusRenderers - error / warning / success / progress components.
 
    Each is a contextual, themed component (not a plain bubble). Errors carry
    recovery options; success/warning may carry action buttons. Progress is a

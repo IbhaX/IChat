@@ -4,11 +4,11 @@ Models mostly return plain markdown even when the system prompt demands a
 ``nova-response`` envelope. This module is the safety net, applied to chat
 completions after the gateway returns:
 
-1. **Validate** — does the reply contain a valid envelope with at least one
+1. **Validate** - does the reply contain a valid envelope with at least one
    component? Trivially short replies (greetings, one-liners) are exempt.
-2. **Repair** — ONE automatic repair call ("Rewrite your previous answer
+2. **Repair** - ONE automatic repair call ("Rewrite your previous answer
    using the component format. Output only components.") with tools disabled.
-3. **Fallback** — if repair still fails, a deterministic markdown→components
+3. **Fallback** - if repair still fails, a deterministic markdown→components
    converter wraps headings/bullets/tables/numbers into an envelope so the
    user still gets rendered components instead of raw markdown.
 
@@ -105,7 +105,7 @@ def _try_json(inner: str) -> dict[str, Any] | None:
         return None
     if not isinstance(obj, dict) or "response_type" not in obj:
         return None
-    # Models invent response types ("definition", "answer") — coerce to
+    # Models invent response types ("definition", "answer") - coerce to
     # `general` instead of rejecting an otherwise valid envelope.
     if str(obj.get("response_type")) not in _VALID_RT:
         obj["response_type"] = "general"
@@ -147,7 +147,7 @@ _BULLET_RE = re.compile(r"^\s*[-*+]\s+(.*)$")
 _NUMBERED_RE = re.compile(r"^\s*\d+[.)]\s+(.*)$")
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 _STAT_RE = re.compile(r"^\s*(?:[-*+]\s*)?\*\*(.+?)\*\*\s*[:\-–]\s*(.+?)\s*$")
-# A trailing "--- \n **Sources** \n [1] title — pub (date) · url" block, as
+# A trailing "--- \n **Sources** \n [1] title - pub (date) · url" block, as
 # research answers produce, becomes envelope.sources instead of prose.
 _SOURCES_TAIL_RE = re.compile(
     r"\n?-{3,}\s*\n\s*\*\*\s*Sources\s*\*\*\s*\n"
@@ -270,7 +270,7 @@ def markdown_to_envelope(text: str) -> str | None:
                 continue
             label = m.group(2).strip()
             url = m.group(3) or ""
-            title = re.split(r"\s+·\s+|\s+—\s+|\s+-\s+", label)[0].strip()
+            title = re.split(r"\s+·\s+|\s+-\s+|\s+-\s+", label)[0].strip()
             env_sources.append({"title": title or label, "url": url})
         remaining_prose = "\n".join(remaining_prose).split(tail_src.group(0))[0].split("\n")
     if not lead and remaining_prose:
@@ -278,7 +278,7 @@ def markdown_to_envelope(text: str) -> str | None:
     if not components:
         return None
     # Remaining prose is emitted as paragraph components so nothing the
-    # model said is lost — never bare markdown content.
+    # model said is lost - never bare markdown content.
     extra_prose = "\n".join(remaining_prose).strip()
     if extra_prose:
         components.append({"type": "paragraph", "data": {"text": extra_prose}})
@@ -297,7 +297,7 @@ def markdown_to_envelope(text: str) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Person-card floor — real Wikipedia data for "who is X" questions
+# Person-card floor - real Wikipedia data for "who is X" questions
 # ---------------------------------------------------------------------------
 
 def _to_fence(env: dict[str, Any]) -> str:
@@ -338,7 +338,7 @@ async def _augment_person_card(
 
         person, people = await asyncio.gather(
             lookup_person(name), lookup_people(name))
-        # Opensearch is fuzzy — a weak title match ("Alvin Anthons" for
+        # Opensearch is fuzzy - a weak title match ("Alvin Anthons" for
         # "albin anthony") is the WRONG person. Strong match → single
         # dossier plus a carousel of every other public profile found.
         # Weak/no match → the carousel IS the answer.
@@ -419,7 +419,7 @@ async def _augment_people_carousel(
                 if synth is not None:
                     comp["data"]["synthesis"] = synth.model_dump(mode="json")
             except Exception:
-                pass  # synthesis is optional — the carousel stands alone
+                pass  # synthesis is optional - the carousel stands alone
         env = extract_envelope(text)
         if env is None:
             return _to_fence({
@@ -437,8 +437,8 @@ async def _augment_people_carousel(
                 if isinstance(d, dict) and not d.get("people"):
                     d["people"] = people
                 return _resplice(text, env)
-        # A leading person_card the lookup could not verify — no source,
-        # no URL — is a model guess, not a dossier. Drop it so the real
+        # A leading person_card the lookup could not verify - no source,
+        # no URL - is a model guess, not a dossier. Drop it so the real
         # candidates lead; cards citing a real source are kept.
         lead = comps[0] if comps else None
         ld = lead.get("data") if isinstance(lead, dict) else None

@@ -96,7 +96,7 @@ async def test_expired_lease_reclaimed(factory):
     async with factory() as s:
         j = await s.get(Job, job.id)
         assert j.status == "done" and ran["n"] == 1
-        # A reclaim does not spend an extra attempt — the dead one already did.
+        # A reclaim does not spend an extra attempt - the dead one already did.
         assert j.attempts == 1
 
 

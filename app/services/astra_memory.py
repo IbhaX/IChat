@@ -2,15 +2,15 @@
 
 Enabled when ASTRA_DB_APPLICATION_TOKEN and ASTRA_DB_API_ENDPOINT are set.
 Uses Astra's built-in ``$vectorize`` (NVIDIA NV-Embed, free) so no embedding
-model runs here. Every call degrades silently — if Astra is unreachable the
+model runs here. Every call degrades silently - if Astra is unreachable the
 gateway simply behaves as if memory were empty.
 
 Multi-tenant isolation
 ----------------------
-Every document carries ``user_id`` — the immutable tenant key produced by
+Every document carries ``user_id`` - the immutable tenant key produced by
 :func:`tenant_key` (``u<account id>`` for authenticated users, ``"anon"``
 for unauthenticated single-tenant mode). Every read, search, update and
-delete applies ``{"user_id": tenant}`` **inside** the Astra query — results
+delete applies ``{"user_id": tenant}`` **inside** the Astra query - results
 are never fetched globally and filtered afterwards. Callers pass the tenant
 they resolved from verified auth; this module never accepts one from a
 request body. A missing tenant fails closed (empty results / no write).
@@ -19,8 +19,8 @@ This is application-enforced isolation on a shared collection, not
 database-enforced row-level security.
 
 Collections (auto-created on first use):
-- ``mem_short`` — one doc per chat turn, filtered by user + conversation id.
-- ``mem_long``  — durable facts extracted from chats, recalled per-user.
+- ``mem_short`` - one doc per chat turn, filtered by user + conversation id.
+- ``mem_long``  - durable facts extracted from chats, recalled per-user.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ log = logging.getLogger("nova.memory")
 SHORT = "mem_short"
 LONG = "mem_long"
 _VECTORIZE = {"provider": "nvidia", "modelName": "NV-Embed-QA"}
-# NV-Embed-QA rejects inputs over 512 tokens with a 400 — and 1800 chars
+# NV-Embed-QA rejects inputs over 512 tokens with a 400 - and 1800 chars
 # already measured 645 tokens (~2.8 chars/token worst case). Cap well
 # under ~1430 chars while retaining the full text in the document body.
 _VECTORIZE_MAX_CHARS = 1200
@@ -48,7 +48,7 @@ _VECTORIZE_MAX_CHARS = 1200
 # tenant ("u<id>") and from legacy quarantined docs ("__legacy__").
 ANON_TENANT = "anon"
 # Marker the migration stamps on pre-tenancy docs whose owner could not be
-# traced. They match no real tenant filter, so no user ever sees them —
+# traced. They match no real tenant filter, so no user ever sees them -
 # they are preserved for audit, not deleted.
 LEGACY_TENANT = "__legacy__"
 
@@ -56,8 +56,8 @@ LEGACY_TENANT = "__legacy__"
 def tenant_key(user: Any | None) -> str:
     """Canonical tenant id for a resolved (or absent) user.
 
-    ``u<immutable account id>`` when authenticated — never an email or
-    display name — ``"anon"`` for single-tenant mode. Same shape as
+    ``u<immutable account id>`` when authenticated - never an email or
+    display name - ``"anon"`` for single-tenant mode. Same shape as
     ``deps.subject_for``. Never returns a falsy value.
     """
     uid = getattr(user, "id", None)
@@ -65,7 +65,7 @@ def tenant_key(user: Any | None) -> str:
 
 
 def _require_tenant(user_id: str | None) -> str:
-    """Validate a tenant key — fail closed on empty or explicitly forged
+    """Validate a tenant key - fail closed on empty or explicitly forged
     values. ``__legacy__`` is a valid tenant to query (returns nothing real
     users would own) but is blocked from writes below."""
     t = (user_id or "").strip()
@@ -128,7 +128,7 @@ _ensured = False
 def ensure_collections() -> None:
     """Create both collections with built-in vectorize. Idempotent.
 
-    Runs at most once per process — ``list_collection_names`` is a remote
+    Runs at most once per process - ``list_collection_names`` is a remote
     API call and every chat request used to pay that latency."""
     global _ensured
     if _ensured:
@@ -138,7 +138,7 @@ def ensure_collections() -> None:
         return
     try:
         existing = set(db.list_collection_names())
-        _ensured = True  # only cache success — transient failures retry
+        _ensured = True  # only cache success - transient failures retry
         for name in (SHORT, LONG):
             if name not in existing:
                 try:
@@ -198,7 +198,7 @@ def store_long(user_id: str, fact: str, source: str = "auto") -> None:
     except PermissionError:
         log.warning("mem store_long rejected: missing/invalid tenant")
         return
-    # Skip near-duplicates within THIS tenant only — never compare across
+    # Skip near-duplicates within THIS tenant only - never compare across
     # users (would both leak and wrongly dedupe).
     try:
         col = _collection(LONG)
@@ -243,7 +243,7 @@ def _recall(col_name: str, user_id: str, query: str, limit: int,
         )
         return [d.get("text", "") for d in docs if d.get("text")]
     except Exception:
-        # Collection without vectorize or transient error — fall back to
+        # Collection without vectorize or transient error - fall back to
         # most-recent docs IN THE SAME TENANT so something still works.
         try:
             docs = list(col.find(filter=flt, limit=limit,
@@ -342,8 +342,8 @@ async def extract_and_store(gateway, user_id: str, user_text: str,
                             assistant_text: str) -> None:
     """Ask the LLM for durable facts from this turn and store them long-term.
 
-    Facts are written under the *verified* tenant — the same one that owns
-    the conversation. Fire-and-forget — never raises.
+    Facts are written under the *verified* tenant - the same one that owns
+    the conversation. Fire-and-forget - never raises.
     """
     if _db() is None or not user_text:
         return
@@ -351,11 +351,11 @@ async def extract_and_store(gateway, user_id: str, user_text: str,
         tenant = _writable_tenant(user_id)
     except PermissionError:
         return
-    # Render any nova-response envelope before the extractor sees it —
+    # Render any nova-response envelope before the extractor sees it -
     # facts must be drawn from readable prose, not a JSON blob.
     from app.response_protocol import reply_to_markdown
     assistant_text = reply_to_markdown(assistant_text)
-    # Skip the extra LLM call only on truly trivial inputs — short
+    # Skip the extra LLM call only on truly trivial inputs - short
     # self-disclosures ("my name is Albin") are exactly the durable facts
     # this extractor exists for, so the bar is low on purpose.
     if len(user_text.strip()) < 8 or not assistant_text.strip():
@@ -363,7 +363,7 @@ async def extract_and_store(gateway, user_id: str, user_text: str,
     prompt = (
         "From this exchange, extract 0-5 durable facts worth remembering "
         "about the user long-term (names, preferences, projects, decisions). "
-        "Reply with a JSON array of short self-contained statements only — "
+        "Reply with a JSON array of short self-contained statements only - "
         "each must make sense on its own, e.g. \"the user's name is Albin\" "
         "or \"user prefers dark themes\". Bare fragments like \"Albin\" are "
         "wrong. [] if none.\n\n"
@@ -398,7 +398,7 @@ async def extract_and_store(gateway, user_id: str, user_text: str,
         facts = json.loads(content[start:end + 1])
         for f in facts[:5]:
             if isinstance(f, str):
-                # astrapy is synchronous — keep the event loop free.
+                # astrapy is synchronous - keep the event loop free.
                 await asyncio.to_thread(store_long, tenant, f)
     except Exception:
         pass

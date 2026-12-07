@@ -1,6 +1,6 @@
 /* ==========================================================================
-   TextbookRenderer — renders a ResearchDocument (see app/services/research_doc.py)
-   into the illustrated-textbook view. Pure vanilla JS, no framework, no CDN —
+   TextbookRenderer - renders a ResearchDocument (see app/services/research_doc.py)
+   into the illustrated-textbook view. Pure vanilla JS, no framework, no CDN -
    charts are inline SVG so the same markup prints identically into the PDF.
 
    window.NovaTextbook.render(doc, host) -> builds cover, TOC, chapters,
@@ -114,7 +114,7 @@
     return wrap;
   }
 
-  /* Inline SVG chart — bar, line, pie/donut, area, scatter. */
+  /* Inline SVG chart - bar, line, pie/donut, area, scatter. */
   function chart(b) {
     const d = b.data || {};
     const rows = Array.isArray(d.data) ? d.data : [];
@@ -264,7 +264,7 @@
       }));
     } else {
       /* Decorative generated plate: soft gradient + geometry. Honest
-         placeholder — labeled so it never pretends to be a real image. */
+         placeholder - labeled so it never pretends to be a real image. */
       const hues = [["#79C9ED", "#243B64"], ["#A9DCC8", "#3D8A6D"],
         ["#FFE49A", "#E9BC4E"], ["#C6B6EB", "#6D54A8"], ["#F4A58C", "#B45B42"]];
       const seed = (d.description || d.caption || "").length % hues.length;
@@ -403,7 +403,7 @@
 
   /* ---------------- document assembly ---------------- */
 
-  /* One chapter — same rich output as render(): banner, colored panel,
+  /* One chapter - same rich output as render(): banner, colored panel,
    * callouts, charts, tables, illustrations. Exported for progressive
    * per-chapter rendering during composition. */
   function renderChapter(ch, host, lightbox) {
@@ -531,7 +531,7 @@
     return { toc };
   }
 
-  /* TOC rail + scroll-spy + progress — screen only. */
+  /* TOC rail + scroll-spy + progress - screen only. */
   function chrome(doc, renderRes) {
     const rail = $(".tb-rail .tb-toc");
     if (rail) {

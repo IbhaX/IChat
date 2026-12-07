@@ -1,4 +1,4 @@
-"""Razorpay payment service — order creation and signature verification.
+"""Razorpay payment service - order creation and signature verification.
 
 The key secret never leaves this module's trust boundary: order creation
 uses it for HTTP basic auth, verification uses it as the HMAC key. Nothing
@@ -22,44 +22,39 @@ SUPPORTED_CURRENCIES = frozenset({"INR"})
 ORDER_TIMEOUT_S = 20.0
 USD_TO_INR_RATE = 83.0          # plan prices are USD; charges settle in INR
 
-# Subscription tiers. Prices are the trusted backend source of truth —
+# Subscription tiers. Prices are the trusted backend source of truth -
 # the client only ever sends a plan id.
 PLANS: dict[str, dict[str, Any]] = {
     "free": {
         "name": "Free", "usd_cents": 0,
-        "features": ["Chat, Research and Roleplay",
-                     "Community model pool",
-                     "1 seat"],
+        "features": ["Chat with community models", "Up to 100K AI tokens every 30 days",
+                     "5 research runs per day", "20 knowledge documents", "5 story rooms"],
     },
     "basic": {
         "name": "Basic", "usd_cents": 500,
-        "features": ["Everything in Free",
-                     "Priority failover queue",
-                     "Library captures"],
+        "features": ["Up to 500K AI tokens every 30 days", "Priority model failover",
+                     "Library captures", "300 chat requests per day", "50 knowledge documents"],
     },
     "plus": {
         "name": "Plus", "usd_cents": 1000,
-        "features": ["Everything in Basic",
-                     "Deep research runs",
-                     "Memory Explorer"],
+        "features": ["Up to 1.5M AI tokens every 30 days", "Everything in Basic",
+                     "Deep research", "Memory Explorer", "30 research runs per day"],
     },
     "pro": {
         "name": "Pro", "usd_cents": 2000,
-        "features": ["Everything in Plus",
-                     "Custom agents and skills",
-                     "Faster streaming"],
+        "features": ["Up to 4M AI tokens every 30 days", "Everything in Plus",
+                     "Custom AI agents and skills", "Faster streaming", "50 research runs per day"],
     },
     "ultra": {
         "name": "Ultra", "usd_cents": 5000,
-        "features": ["Everything in Pro",
-                     "Highest rate limits",
-                     "Early access features"],
+        "features": ["Up to 15M AI tokens every 30 days", "Everything in Pro",
+                     "Highest usage limits", "200 research runs per day", "Early access features"],
     },
 }
 PLAN_INTERVAL = "monthly"
 PLAN_TOTAL_COUNT = 12           # monthly subscription billed for a year
 
-# Lazily created Razorpay plan ids — disposable cache; plans are immutable
+# Lazily created Razorpay plan ids - disposable cache; plans are immutable
 # upstream so recreating after a restart is harmless.
 _plan_ids: dict[str, str] = {}
 
@@ -90,9 +85,12 @@ def key_id_for_client() -> str:
 
 
 def list_plans() -> list[dict[str, Any]]:
-    """Public plan catalogue — prices for display, never for charging."""
+    """Public plan catalogue - prices for display, never for charging."""
     out: list[dict[str, Any]] = []
+    from app.services.auth import plan_limits
     for pid, p in PLANS.items():
+        limits = plan_limits(pid)
+        credits = int(limits.get("credits_per_month", 0))
         out.append({
             "id": pid,
             "name": p["name"],
@@ -101,6 +99,10 @@ def list_plans() -> list[dict[str, Any]]:
             "currency": "INR",
             "interval": PLAN_INTERVAL,
             "features": p["features"],
+            "token_allowance": credits * 100,
+            "credits_per_month": credits,
+            "requests_per_day": limits.get("requests_per_day", 0),
+            "research_per_day": limits.get("research_per_day", 0),
         })
     return out
 
@@ -194,7 +196,7 @@ async def create_order(amount_paise: int, currency: str = "INR",
                        receipt: Optional[str] = None,
                        notes: Optional[dict[str, str]] = None) -> dict[str, Any]:
     """Create a Razorpay order. ``amount_paise`` is the smallest currency
-    unit — callers must have already validated it against the minimum."""
+    unit - callers must have already validated it against the minimum."""
     import razorpay
     from razorpay.errors import BadRequestError, ServerError
 
@@ -257,7 +259,7 @@ async def create_order(amount_paise: int, currency: str = "INR",
 async def fetch_subscription_tier(subscription_id: str) -> Optional[str]:
     """Authoritative plan tier for a subscription, read from Razorpay.
 
-    Notes are set server-side at creation — the client can never claim a
+    Notes are set server-side at creation - the client can never claim a
     tier it didn't pay for. Returns None when the fetch fails or the tier
     is unknown.
     """

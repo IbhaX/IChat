@@ -2,7 +2,7 @@
 
 Keeps a chat-completion generation running after the client disconnects,
 buffers every SSE frame, and persists the finished assistant reply into
-the Conversation row — so a page refresh can re-attach live
+the Conversation row - so a page refresh can re-attach live
 (``live/stream``) or pick up the completed answer (``live`` status).
 
 Registry state is in-memory and disposable (single-process scope); the
@@ -35,7 +35,7 @@ class ChatJob:
 
     ``frames`` is the append-only SSE buffer (replay source for late
     subscribers); ``reply`` is the best-effort extraction of the assistant
-    text — completed by `replace_content`/`research_answer` meta frames
+    text - completed by `replace_content`/`research_answer` meta frames
     and delta content alike.
     """
 
@@ -94,7 +94,7 @@ class ChatJob:
             self._task.cancel()
 
     def _mark_finished(self, _task: Any = None) -> None:
-        """Task completion hook — covers paths where _pump's finally can't
+        """Task completion hook - covers paths where _pump's finally can't
         run (task cancelled before its first tick)."""
         if self.done:
             return
@@ -187,7 +187,7 @@ async def _pump(job: ChatJob, agen: AsyncIterator[bytes],
             job.frames.append(frame)
             job._cond.notify_all()
     finally:
-        # Persist BEFORE marking done: ``done`` means fully settled —
+        # Persist BEFORE marking done: ``done`` means fully settled -
         # subscribers and status readers see the reply already stored.
         if job.reply:
             await _persist_reply(job.conv_id, job.reply, job.model)
@@ -203,7 +203,7 @@ async def _pump(job: ChatJob, agen: AsyncIterator[bytes],
 async def _persist_reply(conv_id: str, text: str, model: str) -> None:
     """Append the finished reply to the Conversation row (idempotent).
 
-    Uses its own short-lived session; any failure is swallowed —
+    Uses its own short-lived session; any failure is swallowed -
     persistence is observability, not the job itself.
     """
     from app.db import get_session_factory

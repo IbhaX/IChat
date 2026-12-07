@@ -1,10 +1,10 @@
-"""Knowledge capture — persist useful AI interactions into the library.
+"""Knowledge capture - persist useful AI interactions into the library.
 
 Every completed chat turn, agent reply, and research run appends a
 compact entry to a rolling per-day markdown document inside the
 owner's ``AI Captures`` collection. Entries become normal
 ``DocumentChunk`` rows, so they are immediately searchable via
-``/v1/knowledge/search`` and the agent document-search tool — no extra
+``/v1/knowledge/search`` and the agent document-search tool - no extra
 ingest pass required.
 
 Small talk is filtered out by :func:`worth_capturing`; exact duplicate
@@ -97,7 +97,7 @@ async def capture(owner_id: Optional[int], kind: str, question: str,
     """Append one interaction to today's capture document.
 
     Returns the document id, or None when the exchange was filtered or
-    deduplicated. Never raises for ordinary failures — a capture miss
+    deduplicated. Never raises for ordinary failures - a capture miss
     must not break a chat."""
     if not worth_capturing(question, answer):
         return None
@@ -144,7 +144,7 @@ async def capture(owner_id: Optional[int], kind: str, question: str,
 
 def schedule(owner_id: Optional[int], kind: str, question: str,
              answer: str, *, title: str = "") -> None:
-    """Fire-and-forget capture — never blocks or fails the caller."""
+    """Fire-and-forget capture - never blocks or fails the caller."""
     if not worth_capturing(question, answer):
         return
 
@@ -157,4 +157,4 @@ def schedule(owner_id: Optional[int], kind: str, question: str,
     try:
         asyncio.create_task(_bg())
     except RuntimeError:
-        pass  # no running loop — nothing to schedule on
+        pass  # no running loop - nothing to schedule on

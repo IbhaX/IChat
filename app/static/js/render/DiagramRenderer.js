@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DiagramRenderer — architecture and flowchart components.
+   DiagramRenderer - architecture and flowchart components.
    Data-only renderer: no model-supplied HTML, CSS or JavaScript is executed.
    ========================================================================== */
 (function () {

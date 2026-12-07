@@ -451,7 +451,7 @@ def test_scrub_body_strips_nulls():
 
 
 async def test_400_request_fault_does_not_cool_key(session):
-    """A 400 rejects the request, not the key — the key must stay usable."""
+    """A 400 rejects the request, not the key - the key must stay usable."""
     p = await _provider(session, "p1", "https://p1.example/v1", ["m1"])
     k = await make_key(session, p, "sk-aaa-1111", label="a")
 
@@ -473,7 +473,7 @@ async def test_400_request_fault_does_not_cool_key(session):
 
 
 async def test_no_route_reports_cooldowns(session):
-    """When every enabled key is cooling, the error must say so — not claim
+    """When every enabled key is cooling, the error must say so - not claim
     no keys exist."""
     from datetime import datetime, timedelta
 

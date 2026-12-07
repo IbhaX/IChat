@@ -1,13 +1,13 @@
-/* LiveRun — progressive agent-interaction renderer (findings / sources /
+/* LiveRun - progressive agent-interaction renderer (findings / sources /
  * answer draft) mounted beside the activity log and final answer.
  *
  * Contract: NovaRender.LiveRun.create(host, {scroller}) →
  *   { ingest(ev), finish(status), destroy() }
  *
  * Channels (set by services/activity.InteractionEmitter):
- *   activity — task lifecycle/tool/handoff (ActivityLog renders these)
- *   finding  — source-grounded intermediate results, PROVISIONAL
- *   answer   — progressive synthesis draft (answer_delta / answer_section)
+ *   activity - task lifecycle/tool/handoff (ActivityLog renders these)
+ *   finding  - source-grounded intermediate results, PROVISIONAL
+ *   answer   - progressive synthesis draft (answer_delta / answer_section)
  *
  * Dispatch uses the wire event name (ev.event), never the enriched
  * presentation kind. Dedupe is by stable event_id, scoped per run.
@@ -45,12 +45,12 @@
     const root = el('div', 'liverun');
     root.innerHTML =
       '<div class="lr-findings" hidden>' +
-        '<div class="lr-label">Findings so far — not yet verified</div>' +
+        '<div class="lr-label">Findings so far - not yet verified</div>' +
         '<div class="lr-flist"></div>' +
       '</div>' +
       '<details class="lr-srcwrap" hidden><summary>Sources</summary><div class="lr-slist"></div></details>' +
       '<div class="lr-draft" hidden>' +
-        '<div class="lr-label">Draft — updating</div>' +
+        '<div class="lr-label">Draft - updating</div>' +
         '<div class="lr-dbody"></div>' +
       '</div>';
     host.appendChild(root);
@@ -212,7 +212,7 @@
       const isFinding = ch === 'finding';
       const isAnswer = ch === 'answer';
       if (!isFinding && !isAnswer) return false;
-      // event_id dedupe — replays (resume/live stream) never double-render.
+      // event_id dedupe - replays (resume/live stream) never double-render.
       const eid = ev.event_id;
       if (eid && typeof eid === 'string') {
         if (seenEvents.has(eid)) return true;
@@ -251,8 +251,8 @@
         det.open = !ok;
         const label = ok
           ? 'Findings gathered during the run (' + findings.size + ')'
-          : 'Partial findings — run ' + (status || 'interrupted') + ' (' + findings.size + ')';
-        det.append(el('summary', 'lr-label', label + ' — not independently verified'));
+          : 'Partial findings - run ' + (status || 'interrupted') + ' (' + findings.size + ')';
+        det.append(el('summary', 'lr-label', label + ' - not independently verified'));
         // Move (not recreate) the existing finding nodes into the details.
         det.append(flist);
         findingsBox.innerHTML = '';

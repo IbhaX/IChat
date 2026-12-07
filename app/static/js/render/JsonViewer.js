@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JsonViewer — collapsible, syntax-highlighted JSON viewer.
+   JsonViewer - collapsible, syntax-highlighted JSON viewer.
 
    - Renders nested objects/arrays with collapsible nodes.
    - Syntax-highlighted keys, strings, numbers, booleans, null.

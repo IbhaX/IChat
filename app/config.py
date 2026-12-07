@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # Required token for /admin/* endpoints.
     admin_token: str = "admin-change-me"
-    # Comma-separated emails always granted the admin role — assigned on
+    # Comma-separated emails always granted the admin role - assigned on
     # registration and promoted on login. Env var: ADMIN_EMAILS.
     admin_emails: str = ""
     ibhax_sso_secret: str = ""
@@ -93,7 +93,7 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
-    # Astra DB vector memory (optional — memory is off when unset).
+    # Astra DB vector memory (optional - memory is off when unset).
     astra_db_application_token: Optional[str] = os.getenv("ASTRA_DB_APPLICATION_TOKEN")
     astra_db_api_endpoint: Optional[str] = os.getenv("ASTRA_DB_API_ENDPOINT")
     astra_db_keyspace: Optional[str] = os.getenv("ASTRA_DB_KEYSPACE")

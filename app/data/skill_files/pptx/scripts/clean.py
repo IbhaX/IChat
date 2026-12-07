@@ -86,7 +86,7 @@ def remove_orphaned_slides(unpacked_dir: Path) -> list[str]:
             raise RefusedToClean(
                 f"<p:sldIdLst> lists {len(listed)} slide(s) and none of the "
                 f"{len(on_disk)} slide(s) on disk match any of them. Refusing to "
-                f"delete them all — this is a parse failure, not an empty deck."
+                f"delete them all - this is a parse failure, not an empty deck."
             )
 
     removed = []

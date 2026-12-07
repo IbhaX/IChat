@@ -237,7 +237,7 @@ async def research_stream(
     async def run() -> None:
         # The run must outlive the HTTP request: it gets its OWN sessions
         # (the request-scoped one is closed as soon as this handler returns
-        # the streaming response — using it here is why refreshed research
+        # the streaming response - using it here is why refreshed research
         # silently died).
         try:
             async with factory() as rs:
@@ -332,7 +332,7 @@ async def research_stream(
 
 @router.get("/research/live/{conv_id}")
 async def research_live_status(conv_id: str) -> dict[str, Any]:
-    """Job status for a research run key — lets a refreshed page decide
+    """Job status for a research run key - lets a refreshed page decide
     whether to re-attach or show the run as interrupted."""
     from app.services import chat_jobs
 
@@ -525,7 +525,7 @@ async def _compose_task(run_id: int, gateway: Any) -> None:
         entry["err"] = str(exc) or "compose failed"
     finally:
         broadcast({"event": "_final"})
-        # Only pop if this task's entry is still the registered one — a
+        # Only pop if this task's entry is still the registered one - a
         # forced regenerate may have replaced it already.
         if _COMPOSE.get(run_id) is entry:
             _COMPOSE.pop(run_id, None)
@@ -538,7 +538,7 @@ async def research_document_stream(
 ):
     """SSE stream of real composition progress + finished chapters, then the
     composed document. Attaching to an in-flight compose replays the progress
-    snapshot — a page refresh resumes watching instead of restarting.
+    snapshot - a page refresh resumes watching instead of restarting.
     ``?force=1`` discards the cached document and any in-flight compose so the
     book is regenerated from the stored answer."""
     from app.services.research_doc import validate_document
@@ -624,8 +624,8 @@ async def research_pdf(
     session: AsyncSession = Depends(get_session),
 ):
     """Export the textbook as a print-faithful PDF. The headless browser
-    loads the same ``/textbook`` page users see — one renderer for screen
-    and paper — then prints it with backgrounds."""
+    loads the same ``/textbook`` page users see - one renderer for screen
+    and paper - then prints it with backgrounds."""
     r, doc = await _document_for_run(session, request, run_id)
     if r is None:
         return JSONResponse(status_code=404,
@@ -656,7 +656,7 @@ async def research_pdf(
                 await page.set_extra_http_headers(headers)
             await page.goto(f"{base}/textbook/{run_id}?print=1",
                             wait_until="networkidle", timeout=90000)
-            await page.wait_for_selector(".tb-cover, .tb-error",
+            await page.wait_for_selector(".research-book-cover, .research-chapter, .tb-error",
                                          timeout=45000)
             pdf = await page.pdf(format="A4", print_background=True,
                                  prefer_css_page_size=True)

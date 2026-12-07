@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MediaRenderer — image gallery, video, audio, file preview cards.
+   MediaRenderer - image gallery, video, audio, file preview cards.
 
    - Responsive image gallery with lightbox click-to-enlarge.
    - Video preview card (native <video> with poster).

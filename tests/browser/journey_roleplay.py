@@ -101,7 +101,7 @@ def run(base: str, out: Path) -> dict[str, Any]:
         A["code_contains_print"] = "print('baseline')" in page.locator(
             "#transcript .nova-codeblock").first.inner_text()
 
-        # ---- turn 3: dossier (deep research) — live findings + long report
+        # ---- turn 3: dossier (deep research) - live findings + long report
         prior_visible = page.evaluate(
             "() => [...document.querySelectorAll('#transcript .lr-finding')]"
             ".filter(e => e.offsetParent).length")

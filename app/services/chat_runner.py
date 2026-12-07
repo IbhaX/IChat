@@ -97,7 +97,7 @@ class _Ctx:
 
     async def apply_memory(self) -> None:
         """Await the prefetched memory block and append it to the system
-        prompt. Called right before generation — never replaces the
+        prompt. Called right before generation - never replaces the
         component contract."""
         payload = self.payload
         if self.mem_task is None or not isinstance(payload.get("messages"), list):
@@ -166,7 +166,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
     # @mentions in the last user message: @agent adopts that agent's persona
     # and model, @skill grafts the skill's instruction block, and
     # @tool <text> runs immediately with its result injected as context.
-    # These prepend to messages BEFORE the structured contract is merged —
+    # These prepend to messages BEFORE the structured contract is merged -
     # the contract stays first.
     sel_ctx: dict[str, Any] = {"agent": [], "skills": [], "tools": [],
                                "auto": False}
@@ -198,7 +198,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
             for tname, arg in mres.tools:
                 out = await _mentions.run_tool_for(tname, arg)
                 prepend.append({"role": "system", "content":
-                    f"## TOOL RESULT — @{tname}\n{out}\n"
+                    f"## TOOL RESULT - @{tname}\n{out}\n"
                     "Use this tool output to answer the user's request."})
                 sel_ctx["tools"].append(tname)
                 mention_tool_runs.append((tname, arg, out))
@@ -206,7 +206,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
                 payload["messages"] = prepend + payload["messages"]
         except Exception:
             pass  # mention failures never block the message itself
-    # No explicit @mention — auto-load skills/tools that clearly match the
+    # No explicit @mention - auto-load skills/tools that clearly match the
     # query (the model still chooses whether to invoke the suggested tools).
     if isinstance(payload.get("messages"), list) \
             and not sel_ctx["agent"] and not sel_ctx["skills"] \
@@ -227,7 +227,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
             sel_ctx["auto"] = True
         except Exception:
             pass
-    # Small talk ("hi", "thanks") can never produce components — skip the
+    # Small talk ("hi", "thanks") can never produce components - skip the
     # ~3k-token catalog entirely and use a compact conversational prompt.
     from app.services.intent import is_small_talk
 
@@ -272,7 +272,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
         from app.services import astra_memory
         from app.services.agents import get_memory_text
 
-        # astrapy calls are synchronous HTTP — fire them off-thread so a
+        # astrapy calls are synchronous HTTP - fire them off-thread so a
         # slow Astra round-trip never blocks the event loop.
         asyncio.ensure_future(
             asyncio.to_thread(astra_memory.ensure_collections))
@@ -285,7 +285,7 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
             get_memory_text(last_user, conv_id, user=user))
     except Exception:
         ctx.mem_task = None
-    # User-defined custom instructions (Settings page) — appended to the
+    # User-defined custom instructions (Settings page) - appended to the
     # system prompt so they shape every chat answer. Never replaces the
     # component contract; failure to load leaves chat unaffected.
     try:
@@ -307,9 +307,9 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
     if depth != "auto" and not small_talk and isinstance(payload.get("messages"), list):
         note = (
             "## DEPTH\nThe user chose QUICK depth: answer concisely and "
-            "directly — no preamble, minimal elaboration."
+            "directly - no preamble, minimal elaboration."
             if depth == "quick" else
-            "## DEPTH\nThe user chose DEEP depth: be thorough — cover "
+            "## DEPTH\nThe user chose DEEP depth: be thorough - cover "
             "nuances, trade-offs, edge cases and sources; use rich components."
             if depth == "deep" else
             "## DEPTH\nThe user chose STANDARD depth: a clear, complete but "
@@ -408,7 +408,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
 
     events: asyncio.Queue[dict] = asyncio.Queue()
     # Token metering: the gateway emits {"event": "usage", tokens_in/out}
-    # per upstream call — accumulate them here and settle the UsageEvent
+    # per upstream call - accumulate them here and settle the UsageEvent
     # row when the run finishes so credits/requests actually decrement.
     _tokens = {"in": 0, "out": 0}
 
@@ -431,9 +431,9 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
         events.put_nowait({
             "event": "route", "kind": "decide", "status": "done",
             "level": "normal", "actor": "auto-select",
-            "title": ("Auto-selected — " if sel_ctx["auto"] else "Using ")
+            "title": ("Auto-selected - " if sel_ctx["auto"] else "Using ")
                      + " · ".join(bits)})
-    # Mention-executed tools ran before the queue existed — log them as
+    # Mention-executed tools ran before the queue existed - log them as
     # real tool steps so the run's tool counter and timeline stay honest.
     for _tn, _arg, _out in ctx.mention_tool_runs:
         events.put_nowait({
@@ -460,7 +460,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
         except Exception:
             route = "tools"
 
-    # Routing decision is done — fold the prefetched memory into the
+    # Routing decision is done - fold the prefetched memory into the
     # payload before whichever generation path runs.
     await ctx.apply_memory()
 
@@ -503,7 +503,16 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                     break
             deps = AgentDeps(gateway, emit=metered_emit,
                              max_tool_calls=12)
-            names = builtin if isinstance(builtin, list) else ["*"]
+            # The UI's boolean builtin_tools flag requests the platform's
+            # native toolset, not every user-specific connector. In
+            # particular, never expose Tavily/GitHub/Slack/etc. unless the
+            # caller explicitly selected a connector tool by name.
+            names = builtin if isinstance(builtin, list) else [
+                "web_search", "exa_search", "http_get", "calculator",
+                "get_datetime", "python_exec", "wikipedia", "weather",
+                "currency_convert", "rss_feed", "text_transform",
+                "generate_image", "generate_audio", "qr_code",
+            ]
             agent = build_simple_agent(
                 str(payload.get("model") or "auto"), system, deps,
                 tools=names,
@@ -518,7 +527,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
         except Exception as e:
             if "output retries" in str(e).lower():
                 # pydantic-ai rejected an empty reply after its native
-                # retries — surface an empty completion so the route's
+                # retries - surface an empty completion so the route's
                 # "asking again without tools" fallback still engages.
                 return {"choices": [{"message": {
                     "role": "assistant", "content": ""}}]}
@@ -666,9 +675,9 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 while not events.empty():
                     yield _meta(events.get_nowait())
                 yield _meta({"event": "research_done",
-                             "text": ("Research unavailable — answered directly"
+                             "text": ("Research unavailable - answered directly"
                                       if _rescued else
-                                      "Research failed — partial answer")})
+                                      "Research failed - partial answer")})
                 for piece in _stream_pieces(answer):
                     chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
                     yield f"data: {_json.dumps(chunk)}\n\n".encode()
@@ -711,9 +720,9 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 while not events.empty():
                     yield _meta(events.get_nowait())
                 yield _meta({"event": "warn",
-                             "text": ("Tools unavailable — answered directly"
+                             "text": ("Tools unavailable - answered directly"
                                       if _rescued else
-                                      "Tool run failed — partial answer")})
+                                      "Tool run failed - partial answer")})
                 for piece in _stream_pieces(answer):
                     chunk = {"choices": [{"index": 0, "delta": {"content": piece}}]}
                     yield f"data: {_json.dumps(chunk)}\n\n".encode()
@@ -737,7 +746,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 # (only tool calls). One plain, tool-free completion is
                 # far better than an empty bubble.
                 yield _meta({"event": "retry",
-                             "text": "Model returned no answer — asking again without tools"})
+                             "text": "Model returned no answer - asking again without tools"})
                 try:
                     plain, *_ = await chat_or_auto(
                         gateway, session, {**payload, "stream": False},
@@ -819,7 +828,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
                 if not chunk.strip():
                     continue
             yield chunk
-            # Meta events (e.g. per-call usage) emitted while streaming —
+            # Meta events (e.g. per-call usage) emitted while streaming -
             # the main drain loop above already exited once `task` was done.
             while not events.empty():
                 yield _meta(events.get_nowait())
@@ -831,7 +840,7 @@ async def _stream(ctx: _Ctx, session: AsyncSession,
             # model that only produced hidden reasoning). Never leave an
             # empty bubble: answer through the fallback chain instead.
             yield _meta({"event": "retry",
-                         "text": f"{model} returned an empty answer — "
+                         "text": f"{model} returned an empty answer - "
                                  "trying other models"})
             _box = {}
             async for _c in _awaiting(answer_or_last_resort(

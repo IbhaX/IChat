@@ -30,7 +30,7 @@ def test_protected_endpoints_reject_anonymous(auth_on):
 
 
 def test_auth_endpoints_stay_reachable(auth_on):
-    """Login/register must remain open — they are the way in."""
+    """Login/register must remain open - they are the way in."""
     with TestClient(app) as c:
         r = c.get("/v1/auth/me")
         assert r.status_code == 200
@@ -66,7 +66,7 @@ async def _revoke(token: str) -> None:
 
 
 def test_public_share_route_stays_open(auth_on):
-    """Share links are capabilities — deliberately unauthenticated."""
+    """Share links are capabilities - deliberately unauthenticated."""
     with TestClient(app) as c:
         r = c.get("/v1/share/does-not-exist")
         assert r.status_code == 404  # not 401
@@ -96,7 +96,7 @@ async def _set_role(username: str, role: str) -> None:
 
 
 def test_admin_endpoints_accept_admin_role_user(auth_on):
-    """An admin-role user's session satisfies /admin without ADMIN_TOKEN —
+    """An admin-role user's session satisfies /admin without ADMIN_TOKEN -
     the UI needs no second password."""
     with TestClient(app) as c:
         token = _register(c, "site-admin")
@@ -108,7 +108,7 @@ def test_admin_endpoints_accept_admin_role_user(auth_on):
 
 def test_admin_endpoints_reject_regular_user(auth_on):
     """A signed-in non-admin user may read dashboard data but writes get
-    403 admin_required — the UI routes them to a usable page instead of
+    403 admin_required - the UI routes them to a usable page instead of
     looping /login."""
     with TestClient(app) as c:
         token = _register(c, "plain-user")
@@ -126,7 +126,7 @@ def test_admin_endpoints_reject_regular_user(auth_on):
 
 def test_user_session_is_the_only_credential(auth_on):
     """User sessions unlock /v1; anonymous and arbitrary bearer tokens do
-    not — there is no shared gateway key anymore."""
+    not - there is no shared gateway key anymore."""
     with TestClient(app) as c:
         token = _register(c, "session-user")
         r = c.get("/v1/models", headers={"X-User-Token": token})
@@ -177,7 +177,7 @@ def test_admin_emails_env_grants_admin_role(
             "email": "late@example.com"})
         assert r.status_code == 201, r.text
         if r.json()["user"]["role"] != "user":
-            pytest.skip("first-account install admin — no plain user to test")
+            pytest.skip("first-account install admin - no plain user to test")
     monkeypatch.setattr(get_settings(), "admin_emails", "late@example.com")
     with TestClient(app) as c:
         r = c.post("/v1/auth/login", json={
@@ -215,7 +215,7 @@ def test_register_open_when_referral_unset(auth_on):
 
 def _stub_google(monkeypatch: pytest.MonkeyPatch,
                  email: str = "Goog@Example.com") -> None:
-    """Bypass the remote tokeninfo call — unit-scope only."""
+    """Bypass the remote tokeninfo call - unit-scope only."""
     import app.api.auth_routes as ar
 
     async def _claims(token: str, cid: str) -> dict:

@@ -1,4 +1,4 @@
-"""Reliability layer — bounded retries, graceful degradation, last resort.
+"""Reliability layer - bounded retries, graceful degradation, last resort.
 
 The mission-critical guarantee: every request terminates in a controlled,
 user-readable state. ``reliable_call`` wraps a gateway call with bounded
@@ -65,7 +65,7 @@ async def reliable_call(
 
     ``call`` is a zero-arg coroutine returning an OpenAI-style completion
     dict (the caller closes over gateway/session/payload). Retries happen
-    only on exceptions or empty completions — a valid answer returns
+    only on exceptions or empty completions - a valid answer returns
     immediately. Never raises.
     """
     emit = emit or (lambda ev: None)
@@ -90,11 +90,11 @@ async def reliable_call(
             wait = backoff_base_s * (2 ** (attempt - 1))
             emit({"event": "retry",
                   "text": f"{label} attempt {attempt} failed "
-                          f"({last_err or 'empty'}) — retrying in {wait:.0f}s"})
+                          f"({last_err or 'empty'}) - retrying in {wait:.0f}s"})
             await asyncio.sleep(wait)
     emit({"event": "fail",
           "text": f"{label} failed after {retries + 1} attempt(s)"
-                  + (f" — {last_err}" if last_err else "")})
+                  + (f" - {last_err}" if last_err else "")})
     return CallResult(text="", attempts=retries + 1,
                       degraded=True, error=last_err)
 
@@ -127,7 +127,7 @@ def last_resort_answer(
 ) -> str:
     """An honest terminal answer when execution could not complete.
 
-    States what was completed, what failed, and what remains unavailable —
+    States what was completed, what failed, and what remains unavailable -
     never fabricates content to satisfy the response guarantee.
     """
     parts = [
@@ -151,7 +151,7 @@ def last_resort_answer(
         parts.append("")
     parts.append(
         "**To retry effectively:** rephrase the question, pick a specific "
-        "model from the picker instead of `auto`, or try again shortly — "
+        "model from the picker instead of `auto`, or try again shortly - "
         "transient provider limits usually clear within a minute."
     )
     return "\n".join(parts)
@@ -165,8 +165,8 @@ _RESCUE_MODELS: tuple[str, ...] = ("auto:paid", "auto")
 def _plain_messages(messages: list[dict[str, Any]] | None,
                     question: str = "") -> list[dict[str, Any]]:
     """Tool-free copy of a conversation: first system prompt plus the last
-    turns as plain text. Tool calls/results are dropped so any provider —
-    including ones without tool support — can answer."""
+    turns as plain text. Tool calls/results are dropped so any provider -
+    including ones without tool support - can answer."""
     out: list[dict[str, Any]] = []
     system = ""
     turns: list[dict[str, Any]] = []
@@ -202,7 +202,7 @@ async def rescue_answer(
 
     Tries paid providers, then the full auto sweep (free tiers), then the
     full sweep again with every key cooldown released. Uses its own DB
-    session unless one is given — the caller's may be in a failed state.
+    session unless one is given - the caller's may be in a failed state.
     Returns the answer text, or "" when truly nothing could respond.
     Never raises (except cancellation).
     """
@@ -211,7 +211,7 @@ async def rescue_answer(
     if not plain:
         return ""
     emit({"event": "retry",
-          "text": "No answer yet — trying every available model directly"})
+          "text": "No answer yet - trying every available model directly"})
 
     async def _run(s: Any) -> str:
         for rnd in range(2):

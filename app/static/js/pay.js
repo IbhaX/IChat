@@ -1,4 +1,4 @@
-/* Razorpay subscriptions — plan cards → create-subscription → modal →
+/* Razorpay subscriptions - plan cards → create-subscription → modal →
    server-side signature verify. Prices always come from the backend. */
 (function(){
 'use strict';
@@ -48,7 +48,7 @@ function render(plans){
         n.className='free-note';n.textContent='Current plan';
         card.appendChild(n);
       }else if(curRank>=0&&RANK.indexOf(p.id)<curRank){
-        /* Lower tiers are already covered by the current plan — offer
+        /* Lower tiers are already covered by the current plan - offer
            upgrades only, no downgrade checkout. */
         const n=document.createElement('div');
         n.className='free-note';n.textContent='Included';
@@ -81,7 +81,7 @@ async function verifyPayment(resp){
   const out=await v1Api('/api/verify-payment',{method:'POST',
     body:JSON.stringify(body)});
   if(out&&out.success){
-    setState('ok','Payment verified — '+
+    setState('ok','Payment verified - '+
       (out.plan?out.plan[0].toUpperCase()+out.plan.slice(1)+' plan active.'
                :'subscription active.'));
     if(out.plan){currentPlan=out.plan;}
@@ -97,7 +97,7 @@ async function subscribe(p){
   if(busy)return;
   setRef('');state.hidden=true;
   if(!sdkOk()){
-    setState('err','The payment SDK failed to load — check your '+
+    setState('err','The payment SDK failed to load - check your '+
       'connection and reload.');
     return;
   }
@@ -115,7 +115,7 @@ async function subscribe(p){
       key:keyId,
       subscription_id:sub.subscription_id,
       name:'iChat '+p.name,
-      description:p.name+' plan — '+usd(p.usd_cents)+'/mo ('+
+      description:p.name+' plan - '+usd(p.usd_cents)+'/mo ('+
         inr(sub.amount)+' INR)',
       handler:async function(resp){
         try{await verifyPayment(resp);}
@@ -123,7 +123,7 @@ async function subscribe(p){
         finally{setBusy(false);}
       },
       modal:{ondismiss:function(){
-        setState('','Checkout cancelled — nothing was charged.');
+        setState('','Checkout cancelled - nothing was charged.');
         setBusy(false);
       }},
     });
@@ -135,7 +135,7 @@ async function subscribe(p){
     rzp.open();
   }catch(e){
     if(!navigator.onLine)
-      setState('err','You are offline — reconnect and try again.');
+      setState('err','You are offline - reconnect and try again.');
     else
       setState('err',e.message||'Could not start checkout.');
     setBusy(false);

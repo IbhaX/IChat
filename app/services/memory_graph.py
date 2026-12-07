@@ -1,12 +1,12 @@
-"""Memory graph builder — turns Astra DB memory collections into a
+"""Memory graph builder - turns Astra DB memory collections into a
 node/edge structure for the Memory Explorer visualization.
 
 Nodes are real documents from ``mem_short`` (per-turn context) and
 ``mem_long`` (durable extracted facts). Two edge kinds are emitted:
 
-- ``conversation`` — explicit stored relation: short-term memories that
+- ``conversation`` - explicit stored relation: short-term memories that
   share ``conversation_id`` are chained by timestamp.
-- ``similarity`` — computed relation: cosine similarity over the stored
+- ``similarity`` - computed relation: cosine similarity over the stored
   ``$vector`` embeddings (Astra ``$vectorize`` / NV-Embed), kept only for
   the top-K neighbors per node above a threshold. Clearly distinguished
   from stored relations so the UI never presents them as factual links.
@@ -23,7 +23,7 @@ from typing import Any
 
 from app.services import astra_memory
 
-# Keep the graph bounded — the browser can't reasonably render more,
+# Keep the graph bounded - the browser can't reasonably render more,
 # and each fetch is a remote Astra call.
 MAX_SHORT_DOCS = 140
 MAX_LONG_DOCS = 80
@@ -32,7 +32,7 @@ MAX_LONG_DOCS = 80
 # sit well below 0.5, so 0.55 keeps genuinely related pairs.
 SIM_TOP_K = 3
 SIM_THRESHOLD = 0.55
-# In-process cache — a page refresh shouldn't re-scan Astra every time.
+# In-process cache - a page refresh shouldn't re-scan Astra every time.
 # Keyed by tenant: one user's cached graph must never serve another user.
 _CACHE_TTL = 60.0
 _cache: dict[str, dict[str, Any]] = {}
@@ -61,21 +61,21 @@ def _label(text: str) -> str:
 
 
 def _fetch_docs(col_name: str, tenant: str, limit: int) -> list[dict[str, Any]]:
-    """Fetch ONLY the requesting tenant's documents — the user_id filter
+    """Fetch ONLY the requesting tenant's documents - the user_id filter
     is applied inside Astra, never post-hoc. Returns [] when the tenant is
     empty or on any failure (fail closed, never fail open)."""
     if not tenant:
         return []
-    col = astra_memory._collection(col_name)  # noqa: SLF001 — same package
+    col = astra_memory._collection(col_name)  # noqa: SLF001 - same package
     if col is None:
         return []
     flt = {"user_id": tenant}
     try:
         return list(col.find(filter=flt, limit=limit, projection=_PROJ))
     except Exception:
-        # Some collections lack $vector projection support on old plans —
+        # Some collections lack $vector projection support on old plans -
         # retry without the vector so nodes still appear (edge-less). The
-        # tenant filter is applied identically — never relaxed on fallback.
+        # tenant filter is applied identically - never relaxed on fallback.
         try:
             proj = {k: v for k, v in _PROJ.items() if k != "$vector"}
             return list(col.find(filter=flt, limit=limit, projection=proj))
@@ -152,7 +152,7 @@ def _cosine_edges_py(vecs: list[list[float]], ids: list[str],
 
 
 def _conversation_edges(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Chain same-conversation short-term memories by timestamp —
+    """Chain same-conversation short-term memories by timestamp -
     an explicit stored relation (shared ``conversation_id``)."""
     by_conv: dict[str, list[dict[str, Any]]] = {}
     for n in nodes:
@@ -199,7 +199,7 @@ def build_graph(tenant: str) -> dict[str, Any]:
                 "ts": doc.get("ts"),
             })
             # astrapy returns DataAPIVector (not a `list`, and its truth
-            # value is ambiguous) — coerce so downstream numpy sees
+            # value is ambiguous) - coerce so downstream numpy sees
             # plain float lists; has_vector derives from that.
             try:
                 nodes[-1]["_vec"] = ([float(x) for x in vec]
@@ -222,7 +222,7 @@ def build_graph(tenant: str) -> dict[str, Any]:
         except Exception:
             pass
 
-    # Degree = number of incident edges — the only honest "importance"
+    # Degree = number of incident edges - the only honest "importance"
     # signal available; surfaced to the UI as `degree`, not a fake weight.
     degree: dict[str, int] = {}
     for e in edges:
@@ -257,7 +257,7 @@ def build_graph(tenant: str) -> dict[str, Any]:
 
 
 def graph_cached(tenant: str) -> dict[str, Any]:
-    """TTL-cached graph per tenant — the build is a remote Astra scan +
+    """TTL-cached graph per tenant - the build is a remote Astra scan +
     matmul. Each tenant gets an independent cache slot; serving a cached
     graph to another tenant is impossible by construction."""
     if not (tenant or "").strip():

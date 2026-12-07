@@ -1,4 +1,4 @@
-"""Razorpay Standard Web Checkout — order + signature verification routes.
+"""Razorpay Standard Web Checkout - order + signature verification routes.
 
 The publishable key id is exposed via ``GET /api/razorpay/config``; the
 key secret stays server-side (order auth + HMAC verification only).
@@ -40,7 +40,7 @@ class SubscriptionIn(BaseModel):
 
 @router.get("/razorpay/config")
 async def razorpay_config() -> dict[str, str]:
-    """Publishable checkout config — never includes the key secret."""
+    """Publishable checkout config - never includes the key secret."""
     key_id = payments.key_id_for_client()
     return {"key_id": key_id, "currency": "INR"}
 
@@ -59,10 +59,12 @@ async def my_entitlements(
     from app.api.deps import entitled
     from app.services.auth import plan_limits
     plan = user.plan if user else "free"
+    limits = {key: value for key, value in plan_limits(plan).items()
+              if key != "cost_budget_microusd"}
     return {"plan": plan,
             "capabilities": {cap: entitled(user, cap)
                              for cap in entitlements.CAPABILITIES},
-            "limits": plan_limits(plan)}
+            "limits": limits}
 
 
 @router.post("/create-subscription")
@@ -112,7 +114,7 @@ async def create_order(body: OrderIn,
 @router.post("/verify-payment")
 async def verify_payment(body: VerifyIn,
                          user: User | None = Depends(require_user)):
-    """Verify the checkout callback signature — the only success proof."""
+    """Verify the checkout callback signature - the only success proof."""
     if not body.razorpay_subscription_id and not body.razorpay_order_id:
         raise HTTPException(400, detail={
             "success": False,

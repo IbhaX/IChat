@@ -1,8 +1,8 @@
-# AI Agent Workflows — step-by-step system map
+# AI Agent Workflows - step-by-step system map
 
 This document maps every workflow an AI agent goes through in Nova,
 from the moment a user sends a message to the moment a rendered answer
-appears — and what gets recorded along the way.
+appears - and what gets recorded along the way.
 
 ---
 
@@ -34,7 +34,7 @@ USER MESSAGE
  agent_events (each step)                          services/experts.py
 ```
 
-Four pipelines exist. Routing is **fail-open** — if classification
+Four pipelines exist. Routing is **fail-open** - if classification
 crashes, the request falls back to the safest pipeline and still
 answers.
 
@@ -60,14 +60,14 @@ answers.
 
 ## 2. Workflow: TOOL LOOP
 
-*Used for: questions needing live data — weather, prices, "who is X".*
+*Used for: questions needing live data - weather, prices, "who is X".*
 
 | Step | What happens |
 |---|---|
 | 1 | `route_message` returns `tools` (default workhorse) |
 | 2 | `run_tool_loop(gateway, session, payload, builtin_tools=True)` starts |
 | 3 | Model emits a tool call (`web_search`, `http_get`, …) |
-| 4 | `services/tools.py` executes the real tool — HTTP fetch + search, result JSON injected back as a tool message |
+| 4 | `services/tools.py` executes the real tool - HTTP fetch + search, result JSON injected back as a tool message |
 | 5 | Loop repeats until the model answers or `max_rounds` hits |
 | 6 | Same sanitization + component enforcement as direct |
 | 7 | Every tool call is streamed to the UI as a `tool` activity event |
@@ -86,7 +86,7 @@ question
   │      comparisons, "everything about", ≥25 words → deep)
   │
   ├─ 2. PLANNER ─► research plan
-  │     sub-questions: standard ≤8, deep ≤14 — one worker per aspect
+  │     sub-questions: standard ≤8, deep ≤14 - one worker per aspect
   │     (e.g. person → identity / education / career / projects /
   │      presence / publications / news / controversies)
   │
@@ -97,7 +97,7 @@ question
   │        confidence, verdict}
   │
   ├─ 4. FOLLOW-UP ROUNDS ─► gap checker finds weak spots
-  │     standard 1 round, deep up to 3 — targeted re-searches
+  │     standard 1 round, deep up to 3 - targeted re-searches
   │
   ├─ 5. VERIFIER ─► cross-checks claims against sources
   │     verdicts: supported / partially supported / unverified /
@@ -129,7 +129,7 @@ Researchers use the *general* role. `auto` is always the last resort.
 
 ## 4. Workflow: MULTI-AGENT ORCHESTRATION
 
-*Used for: complex multi-domain tasks — "build X and research Y and write Z".*
+*Used for: complex multi-domain tasks - "build X and research Y and write Z".*
 
 ```
 question + history
@@ -154,12 +154,12 @@ question + history
   │       e. validate output → StepResult{ok, text, model, ms, err}
   │
   ├─ 5. VALIDATE + AGGREGATE
-  │     failed/empty steps marked degraded — never abort the run
+  │     failed/empty steps marked degraded - never abort the run
   │
   ├─ 6. SYNTHESIZE (reasoning-role model)
   │     merges surviving step results into the final answer
   │
-  └─ 7. TERMINAL STATE — OrchestrationResult
+  └─ 7. TERMINAL STATE - OrchestrationResult
         {answer, intent, strategy, steps[], trace[], degraded, meta}
         all-fail path → honest last-resort answer (never empty)
 ```
@@ -172,13 +172,13 @@ header of kind `orchestrate`.
 
 ## 5. Workflow: SINGLE AGENT CHAT
 
-*Used for: `/v1/agents/{id}/chat` — one configured agent.*
+*Used for: `/v1/agents/{id}/chat` - one configured agent.*
 
 | Step | What happens |
 |---|---|
 | 1 | `AgentConfig` loaded (system prompt, model, tools, output format) |
 | 2 | `run_agent` or `stream_agent` builds messages: system + history + user |
-| 3 | Tool loop if `enable_tools` — same built-in tool execution |
+| 3 | Tool loop if `enable_tools` - same built-in tool execution |
 | 4 | Streaming variant wraps the SSE generator; ledger closes when stream ends |
 | 5 | Recorded as `agent_runs` kind `agent` with meta `{agent_id, agent}` |
 
@@ -186,7 +186,7 @@ header of kind `orchestrate`.
 
 ## 6. Workflow: ROLEPLAY ROOM
 
-*Used for: `/v1/roleplay/rooms/{id}/message` — multi-character scenes.*
+*Used for: `/v1/roleplay/rooms/{id}/message` - multi-character scenes.*
 
 ```
 user message
@@ -199,19 +199,19 @@ user message
   │       → internal_chat (general-role model candidates)
   │       → reply appended {speaker, character_id, text}
   ├─ 3. transcript capped at 400 messages / 60 turns sent to model
-  └─ 4. persisted on the room row — no separate ledger needed
+  └─ 4. persisted on the room row - no separate ledger needed
         (the room IS the record)
 ```
 
 Each character keeps a distinct voice because every turn is generated
-with that character's own system prompt — they cannot collapse into
+with that character's own system prompt - they cannot collapse into
 one generic assistant.
 
 ---
 
 ## 7. Workflow: KNOWLEDGE RETRIEVAL
 
-*Used for: `/v1/knowledge/search` — answering from your documents.*
+*Used for: `/v1/knowledge/search` - answering from your documents.*
 
 | Step | What happens |
 |---|---|
@@ -221,7 +221,7 @@ one generic assistant.
 
 ---
 
-## 8. The recording layer — `services/agent_log.py`
+## 8. The recording layer - `services/agent_log.py`
 
 Every agentic execution writes two tables:
 
@@ -231,7 +231,7 @@ Every agentic execution writes two tables:
 | `agent_events` | one step | seq, stage, actor, event, detail, status (`ok`/`fail`/`skip`), duration_ms |
 
 **Design rules:**
-- Each write opens its own short session and commits immediately —
+- Each write opens its own short session and commits immediately -
   the ledger survives client disconnects and request timeouts.
 - Observability is fire-and-forget: recording errors are swallowed,
   never allowed to break the request it describes.
@@ -239,23 +239,23 @@ Every agentic execution writes two tables:
   trace you see streaming is exactly what gets stored.
 
 **Inspect:**
-- `GET /v1/agents/runs?kind=&limit=` — recent runs
-- `GET /v1/agents/runs/{id}` — full ordered event trace
+- `GET /v1/agents/runs?kind=&limit=` - recent runs
+- `GET /v1/agents/runs/{id}` - full ordered event trace
 - Agents page → **Run history** table → click `trace` for the timeline
 
 ---
 
 ## 9. Reliability guarantees (every workflow)
 
-1. **Routing never raises** — classification failure → `tools`/`direct`.
-2. **Every provider call is bounded** — timeout + retries + candidate
+1. **Routing never raises** - classification failure → `tools`/`direct`.
+2. **Every provider call is bounded** - timeout + retries + candidate
    failover through the model policy list.
-3. **Components degrade gracefully** — malformed envelope → renderer
+3. **Components degrade gracefully** - malformed envelope → renderer
    repair → deterministic component floor → plain markdown.
-4. **Empty answers impossible** — `reliable.py` last-resort responder.
-5. **Partial failure is honest** — `degraded` flag + named failed steps
+4. **Empty answers impossible** - `reliable.py` last-resort responder.
+5. **Partial failure is honest** - `degraded` flag + named failed steps
    in the trace; verified findings still delivered.
-6. **Rate limits + quotas enforced** — slowapi middleware + per-plan
+6. **Rate limits + quotas enforced** - slowapi middleware + per-plan
    daily counters in `usage_events`.
 
 ---
@@ -272,26 +272,26 @@ The platform is a **gateway + agent runtime**, not a chat wrapper:
 │ → all consume the same /v1 API surface + SSE activity feed  │
 ├────────────────────────────────────────────────────────────┤
 │ ROUTING LAYER                                               │
-│ orchestrator.route_message — one decision:                  │
+│ orchestrator.route_message - one decision:                  │
 │ direct | tools | research | orchestrate                     │
 ├────────────────────────────────────────────────────────────┤
 │ AGENT RUNTIME                                               │
-│ execution.py  — plan → dependency levels → parallel steps   │
-│ research.py  — planner → workers → verifier → sectioned     │
+│ execution.py  - plan → dependency levels → parallel steps   │
+│ research.py  - planner → workers → verifier → sectioned     │
 │                synthesis → component envelope               │
-│ tools.py     — model↔tool loop                             │
-│ agents.py    — single-agent configs                         │
-│ roleplay.py  — persona-locked multi-character turns         │
+│ tools.py     - model↔tool loop                             │
+│ agents.py    - single-agent configs                         │
+│ roleplay.py  - persona-locked multi-character turns         │
 ├────────────────────────────────────────────────────────────┤
 │ INTELLIGENCE LAYER                                          │
-│ intent.py    — classify request (intent/complexity/domains) │
-│ experts.py   — specialist registry + prompts + tools        │
-│ skills.py    — reusable instruction blocks (built-in+custom)│
-│ model_policy — per-role model selection + failover order    │
-│ reliable.py  — bounded retries + never-empty answers        │
+│ intent.py    - classify request (intent/complexity/domains) │
+│ experts.py   - specialist registry + prompts + tools        │
+│ skills.py    - reusable instruction blocks (built-in+custom)│
+│ model_policy - per-role model selection + failover order    │
+│ reliable.py  - bounded retries + never-empty answers        │
 ├────────────────────────────────────────────────────────────┤
 │ PROVIDER LAYER                                              │
-│ gateway.py — health-aware sequential failover, sticky       │
+│ gateway.py - health-aware sequential failover, sticky       │
 │ routing, cooldowns; providers/*.py adapters; ollama local    │
 ├────────────────────────────────────────────────────────────┤
 │ PERSISTENCE / OBSERVABILITY                                 │
@@ -304,13 +304,13 @@ The platform is a **gateway + agent runtime**, not a chat wrapper:
 
 Design invariants:
 
-- **Fail-open everywhere** — routing, classification, components,
+- **Fail-open everywhere** - routing, classification, components,
   observability all degrade instead of erroring.
-- **Concrete models by role** — internal stages never default to `auto`;
+- **Concrete models by role** - internal stages never default to `auto`;
   candidate lists go strong→weak with `auto` last.
-- **Everything is recorded** — requests log, usage events, research
+- **Everything is recorded** - requests log, usage events, research
   runs, agent run/event ledger, room transcripts.
-- **Free-first** — groq → openrouter → other free providers → ollama
+- **Free-first** - groq → openrouter → other free providers → ollama
   local as the final backstop; BYOK supported throughout.
 
 ---
@@ -319,7 +319,7 @@ Design invariants:
 
 ### 11.1 The delegation contract
 
-An "agent" in this system is **not** a process — it is a *prompt +
+An "agent" in this system is **not** a process - it is a *prompt +
 permissions + model hint*, executed as one LLM call inside the
 orchestrator's engine:
 
@@ -346,14 +346,14 @@ StepResult(ok, text, model, attempts, duration_ms, error)
 
 | Strategy | When | How |
 |---|---|---|
-| `single` | simple/low-confidence intent | one expert, one call — no plan overhead |
+| `single` | simple/low-confidence intent | one expert, one call - no plan overhead |
 | `template` | research/multi-domain but shallow | deterministic step list (researcher → verifier → writer) |
 | `llm` | complex multi-domain | reasoning model emits JSON steps; unknown experts and dangling deps are sanitized; a verifier step is appended |
 
 ### 11.3 Parallelism model
 
 `ExecutionPlan.levels()` topologically sorts steps into dependency
-levels. All steps in a level run via `asyncio.gather` — true
+levels. All steps in a level run via `asyncio.gather` - true
 concurrency. A step that depends on another's output only runs in a
 later level. Cycles are broken by running remaining steps together.
 
@@ -361,7 +361,7 @@ later level. Cycles are broken by running remaining steps together.
 
 1. `reliable_call` retries with exponential backoff (bounded).
 2. Model-policy candidate list iterates on empty/failed responses.
-3. A failed step becomes `StepResult(ok=False)` — the run continues.
+3. A failed step becomes `StepResult(ok=False)` - the run continues.
 4. Synthesis receives only successful outputs; if all fail, the
    last-resort responder answers honestly with the failure summary.
 5. `degraded=True` propagates to `meta` and the UI badge.
@@ -370,10 +370,10 @@ later level. Cycles are broken by running remaining steps together.
 
 Two verifier layers exist:
 
-- **Research verifier** — checks each finding's claim against its
+- **Research verifier** - checks each finding's claim against its
   cited source content (supported / partially / unverified /
   unsupported / contradicted).
-- **Orchestration verifier step** — a template-plan expert that reviews
+- **Orchestration verifier step** - a template-plan expert that reviews
   sibling steps' outputs for gaps and contradictions before synthesis.
 
 ---
@@ -382,10 +382,10 @@ Two verifier layers exist:
 
 ### 12.1 System-prompt layering
 
-Prompts are composed, never overwritten — most specific wins:
+Prompts are composed, never overwritten - most specific wins:
 
 ```
-[1] structured-output contract   (component envelope rules — FIRST,
+[1] structured-output contract   (component envelope rules - FIRST,
                                   so provider-agnostic rules aren't
                                   diluted by persona text)
 [2] pipeline prompt              (planner/verifier/section writer)
@@ -408,10 +408,10 @@ emit a `nova-response` fenced JSON envelope:
 
 Enforcement is three-layered:
 
-1. **Prompt** — the contract itself.
-2. **Repair** — `component_enforce` tries a dedicated renderer-model
+1. **Prompt** - the contract itself.
+2. **Repair** - `component_enforce` tries a dedicated renderer-model
    call to fix malformed envelopes.
-3. **Deterministic floor** — markdown→components fallback guarantees
+3. **Deterministic floor** - markdown→components fallback guarantees
    *something* renders; research adds a state-derived component floor
    (person_card, key-findings list, timeline, search_result carousel,
    conflict callout) built only from verified run state.
@@ -434,17 +434,17 @@ Enforcement is three-layered:
 - "You are {name}. Stay in character… never mention being an AI"
 - structured fields: role, description, background, personality,
   motivations, knowledge domain, speaking style
-- `Boundaries (never cross)` — explicit negative constraints
-- `Example of your voice` — few-shot dialogue
+- `Boundaries (never cross)` - explicit negative constraints
+- `Example of your voice` - few-shot dialogue
 - scene + cast roster so characters react to *each other*, not generics
 
 ### 12.5 Reliability prompting
 
 - `temperature` tuned per role: planners/verifiers 0.2 (deterministic),
   roleplay 0.8 (personality), synthesis default.
-- **Never-empty guarantee** — `reliable.py` last-resort responder when
+- **Never-empty guarantee** - `reliable.py` last-resort responder when
   every candidate fails; honest degradation messages, not apologies.
-- **No fabrication clauses** — every research/section prompt states
+- **No fabrication clauses** - every research/section prompt states
   "use only the findings provided; never invent facts, numbers, dates
   or sources"; uncertainty is surfaced as a first-class section.
 

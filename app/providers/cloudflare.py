@@ -1,4 +1,4 @@
-"""Cloudflare Workers AI adapter — expands {account_id} in base_url."""
+"""Cloudflare Workers AI adapter - expands {account_id} in base_url."""
 
 from __future__ import annotations
 

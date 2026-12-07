@@ -4,7 +4,7 @@
 Measures real Astra round-trips for the tenant-scoped query shapes the
 application now issues: filtered $vectorize recall, filtered plain find
 (graph scan), and filtered delete. Uses a throwaway ``__bench__`` tenant
-namespace — writes a handful of docs, times, then deletes them.
+namespace - writes a handful of docs, times, then deletes them.
 
 Usage:  python -X utf8 scripts/benchmark_memory.py [--iterations 5]
 """
@@ -42,7 +42,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if not astra_memory.enabled():
-        print("Astra unavailable — set ASTRA_DB_* env vars")
+        print("Astra unavailable - set ASTRA_DB_* env vars")
         return 1
     astra_memory.ensure_collections()
     col = astra_memory._collection(astra_memory.SHORT)  # noqa: SLF001
