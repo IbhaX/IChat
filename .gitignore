@@ -23,3 +23,7 @@ server_pay.log
 !app/data/
 chat.log
 nohup.out
+
+# Runtime data
+app.db
+*.db
