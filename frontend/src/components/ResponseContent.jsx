@@ -6,6 +6,38 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 const mdPlugins=[remarkGfm,remarkMath],htmlPlugins=[rehypeKatex,rehypeHighlight];
 const safeUrl=v=>{try{const u=new URL(String(v||''));return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
+
+// Repair near-valid JSON from models: raw newlines/tabs inside strings, trailing commas,
+// text after the closing brace, and truncated output (unterminated string/array/object).
+function repairJson(src){
+ const start=src.indexOf('{');if(start<0)return null;
+ let out='',inStr=false,esc=false;const stack=[];
+ for(let i=start;i<src.length;i++){
+  const ch=src[i];
+  if(inStr){
+   if(esc){out+=ch;esc=false;continue}
+   if(ch==='\\'){out+=ch;esc=true;continue}
+   if(ch==='"'){out+=ch;inStr=false;continue}
+   if(ch==='\n'){out+='\\n';continue}
+   if(ch==='\r'){continue}
+   if(ch==='\t'){out+='\\t';continue}
+   out+=ch;continue;
+  }
+  if(ch==='"'){inStr=true;out+=ch;continue}
+  if(ch==='{'||ch==='['){stack.push(ch==='{'?'}':']');out+=ch;continue}
+  if(ch==='}'||ch===']'){
+   out=out.replace(/,\s*$/,'');
+   if(stack.length&&stack[stack.length-1]===ch){stack.pop();out+=ch;if(!stack.length)break;continue}
+   continue;
+  }
+  out+=ch;
+ }
+ if(inStr){if(esc)out=out.slice(0,-1);out+='"'}
+ out=out.replace(/,\s*$/,'').replace(/:\s*$/,':null');
+ while(stack.length){out=out.replace(/,\s*$/,'');out+=stack.pop()}
+ return out;
+}
+const tryJson=c=>{try{return JSON.parse(c)}catch{}const r=repairJson(c);if(r){try{return JSON.parse(r)}catch{}}return undefined};
 function parseEnvelope(value){
  if(value&&typeof value==='object'&&!Array.isArray(value)){
   const parsed={...value};
@@ -17,6 +49,7 @@ function parseEnvelope(value){
  let raw=value.trim();
  if(raw.charCodeAt(0)===0xFEFF)raw=raw.slice(1);
  const candidates=[raw];
+ const firstBrace=raw.indexOf('{');if(firstBrace>0&&raw.includes('response_type'))candidates.push(raw.slice(firstBrace));
  // Research answers can contain explanatory prose followed by a fenced
  // nova-response/JSON envelope. Extract that envelope without losing prose.
  const fenced=[...raw.matchAll(/```(?:nova[-_ ]?response|json)?\s*\n([\s\S]*?)```/gi)];
@@ -26,9 +59,9 @@ function parseEnvelope(value){
   if(first>=0&&last>first)candidates.unshift(raw.slice(first+1,last).trim());
  }
  for(const candidate of candidates){
-  let parsed;
-  try{parsed=JSON.parse(candidate)}catch{continue}
-  if(typeof parsed==='string'){try{parsed=JSON.parse(parsed)}catch{continue}}
+  let parsed=tryJson(candidate);
+  if(parsed===undefined)continue;
+  if(typeof parsed==='string'){parsed=tryJson(parsed);if(parsed===undefined)continue}
   if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){
    if(typeof parsed.components==='string'){try{parsed.components=JSON.parse(parsed.components)}catch{parsed.components=[]}}
    if(typeof parsed.response==='string'){try{parsed.response=JSON.parse(parsed.response)}catch{}}
