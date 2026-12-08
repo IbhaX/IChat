@@ -1,79 +1,348 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import ResponseContent from '../components/ResponseContent';
-import ActivityPanel from '../components/ActivityPanel';
-import {api,stream,streamGet,json} from '../lib/api';
-import {Send,Plus,Paperclip,Mic,Square,PanelLeft,ChevronDown,Copy,RefreshCw,Trash2,MessageSquare,Image as ImageIcon,Brain,Globe,Search,MoreHorizontal,X,Share2,Download,Users} from 'lucide-react';
-import {PageTitle,Empty,Loading,ErrorState} from '../components/ui';
-function id(){return crypto.randomUUID().replaceAll('-','').slice(0,24)}
-function parseSSE(buffer,onEvent){const frames=buffer.split(/\r?\n\r?\n/);const rest=frames.pop()||'';for(const frame of frames){const data=frame.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trim()).join(String.fromCharCode(10));if(!data||data==='[DONE]')continue;try{onEvent(JSON.parse(data))}catch{}}return rest}
-export default function ChatPage(){
- const [models,setModels]=useState([]),[model,setModel]=useState('auto'),[agents,setAgents]=useState([]),[agent,setAgent]=useState(''),[depth,setDepth]=useState('standard'),[conversations,setConversations]=useState([]),[current,setCurrent]=useState(()=>localStorage.getItem('ichat_current_conversation')||id()),[messages,setMessages]=useState([]),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState('chat'),[files,setFiles]=useState([]),[sidebar,setSidebar]=useState(false),[historyQuery,setHistoryQuery]=useState(''),[voiceListening,setVoiceListening]=useState(false),[sharing,setSharing]=useState(false),[groupMode,setGroupMode]=useState(()=>localStorage.getItem('ichat_group_mode')==='1'),[groupAgents,setGroupAgents]=useState(()=>{try{return JSON.parse(localStorage.getItem('ichat_group_agents')||'[]')}catch{return[]}}),[multiMode,setMultiMode]=useState(()=>localStorage.getItem('ichat_group_strategy')||'parallel'),[mentionOptions,setMentionOptions]=useState([]),[mentionOpen,setMentionOpen]=useState(false),[characters,setCharacters]=useState([]),[roleplayId,setRoleplayId]=useState(()=>localStorage.getItem('ichat_roleplay_character')||''),[resumeAvailable,setResumeAvailable]=useState(false);
- const abort=useRef(null),scroll=useRef(null),input=useRef(null);
- const selectedModel=useMemo(()=>models.find(m=>(m.id||m.name)===model),[models,model]);
- const visibleConversations=useMemo(()=>conversations.filter(c=>(c.name||'').toLowerCase().includes(historyQuery.toLowerCase())),[conversations,historyQuery]);
- const refresh=async()=>{try{const [m,c,a,ch]=await Promise.all([api('/v1/models?usable=1'),api('/v1/conversations'),api('/v1/agents').catch(()=>[]),api('/v1/characters').catch(()=>[])]);setModels(m.data||m.models||m||[]);setConversations(c||[]);setCurrent(curr=>(c||[]).some(x=>x.client_id===curr)?curr:((c||[])[0]?.client_id||curr));setAgents(Array.isArray(a)?a:(a.data||a.agents||[]));setCharacters(Array.isArray(ch)?ch:[])}catch(e){setError(e.message)}};
- useEffect(()=>{refresh()},[]);
- const toggleGroupAgent=id=>setGroupAgents(prev=>prev.includes(id)?prev.filter(x=>x!==id):prev.length<6?[...prev,id]:prev);
- const autoAgentForQuery=q=>{const words=(q.toLowerCase().match(/[a-z][a-z0-9]{2,}/g)||[]);let best=null,score=0,second=0;for(const a of agents){if(a.enabled===false)continue;const name=(a.name||'').toLowerCase();if(!words.some(w=>name.includes(w)))continue;const hay=(name+' '+(a.description||'')+' '+((a.config||{}).category||'')).toLowerCase();const n=words.reduce((v,w)=>v+(name.includes(w)?3:hay.includes(w)?1:0),0);if(n>score){second=score;score=n;best=a}else if(n>second)second=n}return best&&score>=5&&score>=second*1.4?best:null};
- const loadMentions=async value=>{const match=value.match(/@(?:(agent|skill|tool)s?:)?([\w-]*)$/);if(!match){setMentionOpen(false);return}try{const [a,k,t]=await Promise.all([api('/v1/agents'),api('/v1/skills').catch(()=>({skills:[]})),api('/admin/tools').catch(()=>[])]);const agentsList=Array.isArray(a)?a:(a.data||a.agents||[]);const defs=[...agentsList.filter(x=>x.enabled!==false).map(x=>({name:x.name,kind:'agent'})),...(k.skills||k||[]).map(x=>({name:x.name,kind:'skill'})),...(Array.isArray(t)?t:[]).map(x=>({name:x.name,kind:'tool'}))];setMentionOptions(defs.filter(x=>(!match[1]||x.kind===match[1].replace(/s$/,''))&&x.name.toLowerCase().includes(match[2].toLowerCase())).slice(0,8));setMentionOpen(true)}catch{setMentionOpen(false)}};
- useEffect(()=>{const update=()=>document.documentElement.style.setProperty('--ichat-vh',(window.visualViewport?.height||window.innerHeight)+'px');update();window.visualViewport?.addEventListener('resize',update);window.addEventListener('resize',update);return()=>{window.visualViewport?.removeEventListener('resize',update);window.removeEventListener('resize',update)}},[]);
- useEffect(()=>{localStorage.setItem('ichat_current_conversation',current)},[current]);
- useEffect(()=>{localStorage.setItem('ichat_group_mode',groupMode?'1':'0')},[groupMode]);
- useEffect(()=>{localStorage.setItem('ichat_group_agents',JSON.stringify(groupAgents))},[groupAgents]);
- useEffect(()=>{localStorage.setItem('ichat_group_strategy',multiMode)},[multiMode]);
- useEffect(()=>{if(roleplayId)localStorage.setItem('ichat_roleplay_character',roleplayId);else localStorage.removeItem('ichat_roleplay_character')},[roleplayId]);
- useEffect(()=>{if(characters.length&&roleplayId&&!characters.some(c=>String(c.id)===roleplayId))setRoleplayId('')},[characters,roleplayId]);
- useEffect(()=>{let alive=true;(async()=>{setResumeAvailable(false);try{const c=await api('/v1/conversations/'+current);if(!alive)return;setMessages(c.messages||[]);const status=await api('/v1/conversations/'+current+'/live').catch(()=>({}));if(!alive)return;if(status.running){setBusy(true);let response=await streamGet('/v1/conversations/'+current+'/live/stream');if(!response.body)throw new Error('Could not reconnect to the active response.');let buffer='',answer='',reasoning='',reader=response.body.getReader(),decoder=new TextDecoder();const base=c.messages||[];while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});buffer=parseSSE(buffer,event=>{const ev=event.nova||event;if(ev.event==='replace_content'||ev.event==='research_answer')answer=ev.content||ev.answer||answer;else if(ev.event==='agent_message')answer+=(answer?'\n\n':'')+'### '+(ev.agent||'Agent')+'\n\n'+(ev.content||'');else if(ev.event==='answer_delta')answer+=ev.text||ev.delta||'';else if(event.choices?.[0]?.delta?.content)answer+=event.choices[0].delta.content;else if(event.choices?.[0]?.delta?.reasoning)reasoning+=event.choices[0].delta.reasoning});if(alive)setMessages([...base,{role:'assistant',text:answer,reasoning,t:Date.now(),model:status.model||'Recovered response'}])}if(alive){const final=[...base,{role:'assistant',text:answer||status.reply||'(No response returned)',reasoning,t:Date.now(),model:status.model||'Recovered response'}];setMessages(final);await api('/v1/conversations/'+current,json('PUT',{name:final.find(m=>m.role==='user')?.text?.slice(0,34)||'Conversation',messages:final})).catch(()=>{})}}else if(status.interrupted){setResumeAvailable(true);setError('The previous response was interrupted before completion. You can retry the last message.')}}catch(e){if(alive)setError(e.message)}finally{if(alive)setBusy(false)}})();return()=>{alive=false}},[current]);
- useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight},[messages,busy]);
- const persist=async(next)=>{try{await api('/v1/conversations/'+current,json('PUT',{name:next.find(m=>m.role==='user')?.text?.slice(0,34)||'New conversation',messages:next}));setConversations(await api('/v1/conversations'))}catch(e){console.warn('conversation persistence',e)}};
- const newChat=()=>{if(busy)return;setCurrent(id());setMessages([]);setError('');setSidebar(false);input.current?.focus()};
- const runSlash=async prompt=>{
-  if(prompt==='/clear'){setMessages([]);await persist([]);setError('');return true}
-  if(prompt==='/summary'){const recent=messages.slice(-8).map(m=>`${m.role}: ${(m.text||'').slice(0,180)}`).join('\n');const next=[...messages,{role:'assistant',text:messages.length?`Conversation summary\n\n${recent}`:'There are no messages to summarize.',t:Date.now()}];setMessages(next);await persist(next);return true}
-  if(prompt==='/export'){const body=messages.map(m=>`## ${m.role==='user'?'You':'iChat'}\n\n${m.text||''}`).join('\n\n---\n\n');const blob=new Blob([body],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ichat-conversation.md';a.click();URL.revokeObjectURL(url);return true}
-  if(prompt.startsWith('/remember')){const fact=prompt.slice(9).trim();if(!fact){setError('Usage: /remember <fact>');return true}try{await api('/admin/memories',json('POST',{content:fact}));const next=[...messages,{role:'assistant',text:`Saved to long-term memory: “${fact}”`,t:Date.now()}];setMessages(next);await persist(next)}catch(e){setError(e.message)}return true}
-  if(prompt==='/memories'){try{const list=await api('/admin/memories');const next=[...messages,{role:'assistant',text:Array.isArray(list)&&list.length?'Saved memories\n\n'+list.map(m=>`- [${m.id}] ${m.content}`).join('\n'):'No saved memories yet. Use /remember <fact>.',t:Date.now()}];setMessages(next);await persist(next)}catch(e){setError(e.message)}return true}
-  if(prompt.startsWith('/forget')){const mid=prompt.slice(7).trim();if(!/^\d+$/.test(mid)){setError('Usage: /forget <memory id>');return true}try{await api('/admin/memories/'+mid,{method:'DELETE'});const next=[...messages,{role:'assistant',text:`Memory ${mid} deleted.`,t:Date.now()}];setMessages(next);await persist(next)}catch(e){setError(e.message)}return true}
-  if(prompt.startsWith('/')){setError('Unknown command. Try /summary, /export, /clear, /remember, /memories or /forget.');return true}return false;
- };
- const editMessage=(index)=>{if(busy)return;const target=messages[index];if(!target||target.role!=='user')return;setMessages(messages.slice(0,index));setText(target.text||'');setFiles([]);input.current?.focus()};
- const regenerateMessage=(index)=>{if(busy)return;let userIndex=messages[index]?.role==='user'?index:index-1;while(userIndex>=0&&messages[userIndex]?.role!=='user')userIndex--;if(userIndex<0)return;const prompt=messages[userIndex].text||'';const history=messages.slice(0,userIndex);setMessages(history);send(prompt,history)};
- const speakMessage=(value)=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setError('Read aloud is not supported by this browser.');return}if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();return}window.speechSynthesis.speak(new SpeechSynthesisUtterance(value||''))};
- const shareMessage=async(value)=>{try{if(navigator.share)await navigator.share({text:value});else{await navigator.clipboard.writeText(value);setError('Message copied to clipboard.')}}catch(e){if(e.name!=='AbortError')setError('Could not share this message: '+e.message)}};
- const shareConversation=async()=>{if(!messages.length||sharing)return;setSharing(true);setError('');try{const items=messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,name:m.role==='user'?'You':'iChat',text:m.text||''}));const d=await api('/v1/share',json('POST',{title:conversations.find(c=>c.client_id===current)?.name||'Shared conversation',messages:items}));const url=location.origin+d.url;try{await navigator.clipboard.writeText(url)}catch{}window.open(url,'_blank','noopener');setError('Share link: '+url)}catch(e){setError('Share failed: '+e.message)}finally{setSharing(false)}};
- const startVoice=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setError('Voice input is not supported by this browser.');return}const rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;setVoiceListening(true);rec.onresult=e=>{const value=Array.from(e.results).map(x=>x[0]?.transcript||'').join('');setText(value)};rec.onerror=e=>setError('Microphone: '+(e.error||'recognition failed'));rec.onend=()=>setVoiceListening(false);try{rec.start()}catch(e){setVoiceListening(false);setError(e.message)}};
- const send=async(promptOverride=null,historyOverride=null)=>{
-  const prompt=promptOverride===null?text.trim():String(promptOverride||'').trim();const baseMessages=historyOverride||messages;if((!prompt&&!files.length)||busy)return;if(prompt.startsWith('/')&&!files.length){setText('');await runSlash(prompt);return}
-  let content=prompt;const images=[];for(const file of files){if(file.type.startsWith('image/')){images.push(await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)}));}else if(file.size<=200000){content+='\n\n--- file: '+file.name+' ---\n'+(await file.text()).slice(0,20000)}}if(files.length)content+='\n\nAttachments: '+files.map(f=>f.name).join(', ');
-  const next=[...baseMessages,{role:'user',text:content,images,t:Date.now()}];setMessages(next);setText('');setFiles([]);setBusy(true);setError('');
-  const controller=new AbortController();abort.current=controller;
-  const roleplay=characters.find(c=>String(c.id)===roleplayId);const visionNeeded=images.length>0&&(!selectedModel||!/vision|\bvl-|vlm|llava|pixtral|gemini|qwen.*vl|moondream/i.test(selectedModel.id||selectedModel.name||''));const visionModel=visionNeeded?models.find(m=>/vision|\bvl-|vlm|llava|pixtral|gemini|qwen.*vl|moondream/i.test(m.id||m.name||'')&&!/embed|whisper|tts|guard/i.test(m.id||m.name||'')):null;const activeModel=visionModel?.id||model;const roleplayPrompt=roleplay?`You are ${roleplay.name}. ${roleplay.description||''} Personality: ${roleplay.personality||'warm and engaging'}. ${roleplay.background||''} ${roleplay.motivations||''} ${roleplay.knowledge_domain||''} Boundaries: ${roleplay.boundaries||''} Speaking style: ${roleplay.speaking_style||roleplay.style||''} Example dialogue: ${roleplay.example_dialogue||''}. Stay in character, speak in first person, and never describe yourself as an AI.`:'';
-  try{
-   const mentionTokens=[...content.matchAll(/@(?:(agent|skill|tool):)?([A-Za-z][\w-]*)/gi)];const agentMention=mentionTokens.find(m=>(!m[1]||m[1].toLowerCase()==='agent')&&agents.some(a=>a.enabled!==false&&a.name.toLowerCase()===m[2].toLowerCase()));const delegatedAgent=agentMention?agents.find(a=>a.enabled!==false&&a.name.toLowerCase()===agentMention[2].toLowerCase()):null;const skillNames=mentionTokens.filter(m=>m[1]?.toLowerCase()==='skill').map(m=>m[2]);const toolNames=mentionTokens.filter(m=>m[1]?.toLowerCase()==='tool').map(m=>m[2]);const skillDefs=await api('/v1/skills').catch(()=>({skills:[]}));const skillInstructions=(skillDefs.skills||[]).filter(k=>skillNames.some(n=>n.toLowerCase()===k.name.toLowerCase())).map(k=>k.instructions).filter(Boolean).join('\n\n');const mentionToolNote=toolNames.length?'Use the available built-in tools where appropriate; the user explicitly requested these tools: '+toolNames.join(', ')+'.':'';const autoAgent=!delegatedAgent&&!agent&& !groupMode&&mode==='chat'&&content.trim().split(/\s+/).length>=3?autoAgentForQuery(content):null;const agentConfig=agents.find(a=>String(a.id)===agent)||delegatedAgent||autoAgent;const routedContent=mentionTokens.length?content.replace(/@(?:(?:agent|skill|tool):)?[A-Za-z][\w-]*/gi,'').trim()||'Help with this request':content;const skillPrompt=[roleplayPrompt,skillInstructions,mentionToolNote].filter(Boolean).join('\n\n');const payload={model:activeModel,messages:[...(skillPrompt?[{role:'system',content:skillPrompt}]:[]),...next.map(m=>({role:m.role,content:m.images?.length?[{type:'text',text:m.text},...m.images.map(url=>({type:'image_url',image_url:{url}}))]:m.text}))],stream:true,conversation_id:current,builtin_tools:['*'],depth};const useGroup=groupMode&&groupAgents.length>0&&mode==='chat'&&!agentConfig;const target=useGroup?'/v1/groupchat/stream':mode==='research'?'/v1/research/stream':agentConfig?'/v1/agents/'+agentConfig.id+'/chat':'/v1/chat/completions';const body=useGroup?{message:skillPrompt?skillPrompt+'\n\n'+content:content,history:next.slice(0,-1).map(m=>({role:m.role,name:m.role==='user'?'You':'iChat',content:m.text})),agent_ids:groupAgents,conversation_id:current,mode:multiMode}:mode==='research'?{message:prompt,model,depth,conversation_id:current}:agentConfig?{message:routedContent,history:[...(skillPrompt?[{role:'system',content:skillPrompt}]:[]),...next.slice(0,-1).map(m=>({role:m.role,content:m.text}))],conversation_id:current,stream:true,...(activeModel==='auto'?{}:{model:activeModel})}:payload;const response=await stream(target,body,controller.signal);
-   if(!response.ok||!response.body)throw new Error('Request failed ('+response.status+'): '+(await response.text()).slice(0,220));
-   let buffer='',answer='',reasoning='',activity=[],reader=response.body.getReader(),decoder=new TextDecoder();const inputChars=next.reduce((n,m)=>n+String(m.text||'').length,0);
-   const assistant={role:'assistant',text:'',t:Date.now(),model:models.find(m=>(m.id||m.name)===activeModel)?.name||activeModel,activity:[],liveInputChars:inputChars,liveOutputChars:0};
-   const withAssistant=[...next,assistant];setMessages(withAssistant);
-   while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});buffer=parseSSE(buffer,event=>{
-     const ev=event.nova||event;
-     if(ev&&ev.event){if(['usage','connected','tool','tool_start','route','routing','try','next','skip','note','source_discovered','handoff','finding','retry','fail','error','degraded','orchestration_done','research_done','warn'].includes(ev.event))activity.push(ev);if(ev.event==='replace_content'||ev.event==='research_answer')answer=ev.content||ev.answer||answer;else if(ev.event==='agent_message'){const speaker=ev.agent||'Agent';answer+=(answer?'\n\n':'')+'### '+speaker+'\n\n'+(ev.content||'')}else if(ev.event==='answer_delta')answer+=ev.text||ev.delta||'';return}
-     const delta=event.choices?.[0]?.delta||{};if(delta.content)answer+=delta.content;if(delta.reasoning||delta.reasoning_content)reasoning+=delta.reasoning||delta.reasoning_content;
-   });setMessages([...next,{...assistant,text:answer,reasoning,activity:[...activity],liveInputChars:inputChars,liveOutputChars:answer.length}]);}
-   const final=[...next,{...assistant,text:answer||'(No response returned)',reasoning,activity:[...activity],liveInputChars:inputChars,liveOutputChars:answer.length}];setMessages(final);await persist(final);
-  }catch(e){if(e.name!=='AbortError'){setError(e.message);setMessages([...next,{role:'assistant',text:'Request failed: '+e.message,failed:true,t:Date.now()}])}}
-  finally{setBusy(false);abort.current=null;input.current?.focus()}
- };
- const stop=()=>{abort.current?.abort();api('/v1/conversations/'+current+'/live',{method:'DELETE'}).catch(()=>{})};
- const remove=async(id)=>{await api('/v1/conversations/'+id,{method:'DELETE'});setConversations(await api('/v1/conversations'));if(current===id)newChat()};
- const attach=e=>setFiles(a=>[...a,...Array.from(e.target.files||[])]);
- useEffect(()=>{if(!sidebar)return;const onKey=e=>{if(e.key==='Escape')setSidebar(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[sidebar]);
- return <div className="chat-workspace">
-  {sidebar&&<button className="chat-history-backdrop" aria-label="Close conversations" onClick={()=>setSidebar(false)}/>}<aside id="chat-history" aria-label="Conversations" className={'chat-history '+(sidebar?'show':'')}><div className="history-top"><b>Conversations</b><div className="history-actions"><button className="btn small" onClick={newChat}>＋ New</button><button className="icon-btn history-close" aria-label="Close conversations" onClick={()=>setSidebar(false)}><X size={19}/></button></div></div><input className="field" placeholder="Search conversations…" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/>{visibleConversations.map(c=><div className={'history-item '+(c.client_id===current?'active':'')} key={c.client_id}><button onClick={()=>{setCurrent(c.client_id);setSidebar(false)}}><MessageSquare size={15}/><span>{c.name||'Untitled conversation'}</span></button><button className="icon-btn" onClick={()=>remove(c.client_id)}><Trash2 size={14}/></button></div>)}</aside>
-  <section className="chat-panel"><div className="chat-toolbar"><button className="icon-btn mobile-only" aria-label="Toggle conversations" aria-expanded={sidebar} aria-controls="chat-history" onClick={()=>setSidebar(v=>!v)}><PanelLeft size={18}/></button><div className="mode-switch">{[['chat','Chat'],['research','Research']].map(([v,l])=><button key={v} className={mode===v?'selected':''} onClick={()=>setMode(v)}>{l}</button>)}</div><div className="model-select"><select value={model} onChange={e=>setModel(e.target.value)}><option value="auto">Auto · Best available</option>{models.map(m=><option key={m.id||m.name} value={m.id||m.name}>{m.name||m.id}</option>)}</select><ChevronDown size={14}/></div><div className="model-select agent-select"><select value={agent} onChange={e=>setAgent(e.target.value)}><option value="">Default assistant</option>{agents.map(a=><option key={a.id} value={a.id}>Agent · {a.name}</option>)}</select></div><div className="model-select depth-select"><select value={depth} onChange={e=>setDepth(e.target.value)}><option value="quick">Quick</option><option value="standard">Standard</option><option value="deep">Deep</option></select></div><div className="model-select roleplay-select"><select aria-label="Roleplay character" value={roleplayId} onChange={e=>{setRoleplayId(e.target.value);if(e.target.value)setGroupMode(false)}}><option value="">Roleplay · Off</option>{characters.map(c=><option key={c.id} value={c.id}>{c.emoji||'🎭'} {c.name}</option>)}</select></div><button className={'icon-btn '+(groupMode?'selected':'')} title="Multi-agent group" onClick={()=>{setGroupMode(v=>!v);setMode('chat')}}><Users size={16}/></button><button className="icon-btn" title="Share conversation" onClick={shareConversation} disabled={!messages.length||sharing}><Share2 size={16}/></button></div>
-   {groupMode&&<div className="group-controls"><div className="group-controls-head"><b>Multi-agent group</b><span>{groupAgents.length} selected</span></div><div className="group-agent-list">{agents.filter(a=>a.enabled!==false).map(a=><label key={a.id}><input type="checkbox" checked={groupAgents.includes(a.id)} onChange={()=>toggleGroupAgent(a.id)}/><span>{groupAgents.includes(a.id)?(groupAgents.indexOf(a.id)+1)+'. ':''}{a.name}</span>{groupAgents.includes(a.id)&&<><button type="button" title="Move earlier" disabled={groupAgents.indexOf(a.id)===0} onClick={e=>{e.preventDefault();e.stopPropagation();setGroupAgents(v=>{const n=[...v],i=n.indexOf(a.id);[n[i-1],n[i]]=[n[i],n[i-1]];return n})}}>↑</button><button type="button" title="Move later" disabled={groupAgents.indexOf(a.id)===groupAgents.length-1} onClick={e=>{e.preventDefault();e.stopPropagation();setGroupAgents(v=>{const n=[...v],i=n.indexOf(a.id);[n[i+1],n[i]]=[n[i],n[i+1]];return n})}}>↓</button></>}</label>)}</div><select value={multiMode} onChange={e=>setMultiMode(e.target.value)}><option value="parallel">Parallel · synthesize answers</option><option value="pipeline">Pipeline · ordered stages</option><option value="debate">Debate · rebuttal and verdict</option><option value="roundtable">Roundtable · moderated discussion</option><option value="brainstorm">Brainstorm · rank ideas</option></select></div>}
-   <div className="message-scroll" ref={scroll}>{messages.length===0?<div className="chat-welcome"><div className="welcome-mark"><img src="/static/img/ichat-mark-v4-192.png"/></div><h1>What can I help you with?</h1><p>One workspace for models, agents, research and ideas.</p><div className="prompt-grid">{['Explain a difficult concept with examples','Build a Python API step by step','Research a topic with reliable sources','Review my code and find bugs'].map((p,i)=><button key={p} onClick={()=>{setText(p);input.current?.focus()}}><span className="prompt-card-index">0{i+1}</span><span>{p}</span><ChevronDown size={14}/></button>)}</div></div>:<div className="messages">{messages.map((m,i)=><article className={'message '+m.role} key={i}><div className="message-role">{m.role==='user'?'You':(m.agentName||'iChat')}{m.model&&<small>{m.model}</small>}</div><div className="message-body markdown-content">{m.role==='assistant'?<ResponseContent text={m.text|| (busy&&i===messages.length-1?'':'')} onPrompt={p=>{setText(p);input.current?.focus()}}/>:<>{m.text||''}{m.images?.map((src,j)=><img className="chat-attachment-image" key={j} src={src} alt="Uploaded attachment"/>)}</>}</div>{m.role==='assistant'&&<ActivityPanel events={m.activity||[]} busy={busy&&i===messages.length-1} inputChars={m.liveInputChars||0} outputChars={m.liveOutputChars||0} model={m.model||''}/>} {m.reasoning&&<details><summary>Reasoning</summary><pre>{m.reasoning}</pre></details>}<div className="message-actions"><button onClick={()=>navigator.clipboard.writeText(m.text||'')}><Copy size={14}/> Copy</button>{m.role==='user'?<button disabled={busy} onClick={()=>editMessage(i)}><MoreHorizontal size={14}/> Edit & resend</button>:<><button disabled={busy} onClick={()=>regenerateMessage(i)}><RefreshCw size={14}/> Regenerate</button><button onClick={()=>speakMessage(m.text)}><Mic size={14}/> Read aloud</button><button onClick={()=>shareMessage(m.text||'')}><Share2 size={14}/> Share</button></>}</div></article>)}</div>}</div>
-   {resumeAvailable&&<div className="inline-error">Previous generation was interrupted.<button onClick={()=>{const last=[...messages].reverse().find(m=>m.role==='user');if(last){setText(last.text||'');setResumeAvailable(false);setError('')}}}>Restore last message to composer</button></div>}{error&&<div className="inline-error">{error}<button onClick={()=>setError('')}>Dismiss</button></div>}
-   <div className="composer"><div className="attachment-list">{files.map((f,i)=><span key={i}>{f.name}<button onClick={()=>setFiles(a=>a.filter((_,j)=>j!==i))}>×</button></span>)}</div><div className="composer-input-wrap"><textarea ref={input} value={text} onChange={e=>{setText(e.target.value);loadMentions(e.target.value)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Message iChat…" rows={2}/>{mentionOpen&&mentionOptions.length>0&&<div className="mention-suggestions">{mentionOptions.map(m=><button key={m.kind+m.name} onClick={()=>{setText(v=>v.replace(/@(?:(?:agent|skill|tool):)?[\w-]*$/i, '@'+(m.kind==='agent'?'agent:':m.kind==='skill'?'skill:':'tool:')+m.name+' '));setMentionOpen(false);input.current?.focus()}}><b>@{m.name}</b><small>{m.kind}</small></button>)}</div>}<div className="composer-actions"><button type="button" className={'icon-btn '+(voiceListening?'voice-active':'')} title="Voice input" onClick={startVoice}><Mic size={17}/></button><label className="icon-btn" title="Attach files"><Paperclip size={17}/><input type="file" multiple hidden onChange={attach}/></label><span className="composer-hint">Enter to send · Shift + Enter for newline</span>{busy?<button className="send-button stop" onClick={stop}><Square size={16}/></button>:<button className="send-button" onClick={()=>send()} disabled={!text.trim()&&!files.length}><Send size={17}/></button>}</div></div></div>
-  </section>
- </div>
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { api, stream, streamGet, json } from '../lib/api';
+import { newId, readSSE, createStreamState, applyStreamEvent } from './chat/sse';
+import { usePersistedState } from './chat/storage';
+import { runSlash } from './chat/slash';
+import {
+  resolveModel, parseMentions, buildSkillPrompt, autoAgentForQuery, buildRequest, readAttachments,
+} from './chat/request';
+import ChatSidebar from './chat/ChatSidebar';
+import ChatToolbar from './chat/ChatToolbar';
+import GroupControls from './chat/GroupControls';
+import MessageList from './chat/MessageList';
+import Composer from './chat/Composer';
+
+const asList = (v, key) => (Array.isArray(v) ? v : (v?.data || v?.[key] || []));
+const conversationName = (msgs, fallback) => msgs.find((m) => m.role === 'user')?.text?.slice(0, 34) || fallback;
+
+export default function ChatPage() {
+  // ---- server data
+  const [models, setModels] = useState([]);
+  const [agents, setAgents] = useState([]);
+  const [characters, setCharacters] = useState([]);
+  const [conversations, setConversations] = useState([]);
+
+  // ---- persisted preferences
+  const [current, setCurrent] = usePersistedState('ichat_current_conversation', { initial: newId });
+  const [groupMode, setGroupMode] = usePersistedState('ichat_group_mode', { initial: false, parse: (v) => v === '1', serialize: (v) => (v ? '1' : '0') });
+  const [groupAgents, setGroupAgents] = usePersistedState('ichat_group_agents', {
+    initial: [], parse: (v) => { try { return JSON.parse(v); } catch { return []; } }, serialize: JSON.stringify,
+  });
+  const [multiMode, setMultiMode] = usePersistedState('ichat_group_strategy', { initial: 'parallel' });
+  const [roleplayId, setRoleplayId] = usePersistedState('ichat_roleplay_character', { initial: '', serialize: (v) => v });
+
+  // ---- chat state
+  const [model, setModel] = useState('auto');
+  const [agent, setAgent] = useState('');
+  const [depth, setDepth] = useState('standard');
+  const [mode, setMode] = useState('chat');
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState('');
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [resumeAvailable, setResumeAvailable] = useState(false);
+
+  // ---- ui state
+  const [sidebar, setSidebar] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [mentionOptions, setMentionOptions] = useState([]);
+  const [mentionOpen, setMentionOpen] = useState(false);
+
+  const abort = useRef(null);
+  const scroll = useRef(null);
+  const input = useRef(null);
+  const focusInput = () => input.current?.focus();
+
+  const selectedModel = useMemo(() => models.find((m) => (m.id || m.name) === model), [models, model]);
+  const visibleConversations = useMemo(
+    () => conversations.filter((c) => (c.name || '').toLowerCase().includes(historyQuery.toLowerCase())),
+    [conversations, historyQuery],
+  );
+
+  // ---- loading
+  const refresh = async () => {
+    try {
+      const [m, c, a, ch] = await Promise.all([
+        api('/v1/models?usable=1'),
+        api('/v1/conversations'),
+        api('/v1/agents').catch(() => []),
+        api('/v1/characters').catch(() => []),
+      ]);
+      const convs = c || [];
+      setModels(m.data || m.models || m || []);
+      setConversations(convs);
+      setCurrent((curr) => (convs.some((x) => x.client_id === curr) ? curr : (convs[0]?.client_id || curr)));
+      setAgents(asList(a, 'agents'));
+      setCharacters(Array.isArray(ch) ? ch : []);
+    } catch (e) { setError(e.message); }
+  };
+  useEffect(() => { refresh(); }, []);
+
+  // keep the composer above the mobile keyboard
+  useEffect(() => {
+    const update = () => document.documentElement.style.setProperty('--ichat-vh', (window.visualViewport?.height || window.innerHeight) + 'px');
+    update();
+    window.visualViewport?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    return () => {
+      window.visualViewport?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (characters.length && roleplayId && !characters.some((c) => String(c.id) === roleplayId)) setRoleplayId('');
+  }, [characters, roleplayId]);
+
+  useEffect(() => { if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight; }, [messages, busy]);
+
+  useEffect(() => {
+    if (!sidebar) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSidebar(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sidebar]);
+
+  const persist = async (next) => {
+    try {
+      await api('/v1/conversations/' + current, json('PUT', { name: conversationName(next, 'New conversation'), messages: next }));
+      setConversations(await api('/v1/conversations'));
+    } catch (e) { console.warn('conversation persistence', e); }
+  };
+
+  // Load the selected conversation; if a response is still generating server-side, re-attach to it.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      setResumeAvailable(false);
+      try {
+        const c = await api('/v1/conversations/' + current);
+        if (!alive) return;
+        const base = c.messages || [];
+        setMessages(base);
+        const status = await api('/v1/conversations/' + current + '/live').catch(() => ({}));
+        if (!alive) return;
+        if (status.running) {
+          setBusy(true);
+          const response = await streamGet('/v1/conversations/' + current + '/live/stream');
+          if (!response.body) throw new Error('Could not reconnect to the active response.');
+          const state = createStreamState();
+          const label = status.model || 'Recovered response';
+          const snapshot = (textOverride) => [...base, { role: 'assistant', text: textOverride ?? state.answer, reasoning: state.reasoning, activity: [...state.activity], t: Date.now(), model: label }];
+          await readSSE(response, (ev) => applyStreamEvent(state, ev), () => { if (alive) setMessages(snapshot()); });
+          if (alive) {
+            const final = snapshot(state.answer || status.reply || '(No response returned)');
+            setMessages(final);
+            await api('/v1/conversations/' + current, json('PUT', { name: conversationName(base, 'Conversation'), messages: final })).catch(() => {});
+          }
+        } else if (status.interrupted) {
+          setResumeAvailable(true);
+          setError('The previous response was interrupted before completion. You can retry the last message.');
+        }
+      } catch (e) {
+        if (alive) setError(e.message);
+      } finally {
+        if (alive) setBusy(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [current]);
+
+  // ---- @mention suggestions
+  const loadMentions = async (value) => {
+    const match = value.match(/@(?:(agent|skill|tool)s?:)?([\w-]*)$/);
+    if (!match) { setMentionOpen(false); return; }
+    try {
+      const [a, k, t] = await Promise.all([
+        api('/v1/agents'),
+        api('/v1/skills').catch(() => ({ skills: [] })),
+        api('/admin/tools').catch(() => []),
+      ]);
+      const options = [
+        ...asList(a, 'agents').filter((x) => x.enabled !== false).map((x) => ({ name: x.name, kind: 'agent' })),
+        ...(k.skills || k || []).map((x) => ({ name: x.name, kind: 'skill' })),
+        ...(Array.isArray(t) ? t : []).map((x) => ({ name: x.name, kind: 'tool' })),
+      ];
+      const kind = match[1]?.replace(/s$/, '');
+      const needle = match[2].toLowerCase();
+      setMentionOptions(options.filter((x) => (!kind || x.kind === kind) && x.name.toLowerCase().includes(needle)).slice(0, 8));
+      setMentionOpen(true);
+    } catch { setMentionOpen(false); }
+  };
+  const onText = (value) => { setText(value); loadMentions(value); };
+  const pickMention = (replacer) => { setText(replacer); setMentionOpen(false); focusInput(); };
+
+  // ---- conversation actions
+  const newChat = () => {
+    if (busy) return;
+    setCurrent(newId()); setMessages([]); setError(''); setSidebar(false); focusInput();
+  };
+  const removeConversation = async (id) => {
+    await api('/v1/conversations/' + id, { method: 'DELETE' });
+    setConversations(await api('/v1/conversations'));
+    if (current === id) newChat();
+  };
+  const selectConversation = (id) => { setCurrent(id); setSidebar(false); };
+
+  const editMessage = (index) => {
+    if (busy) return;
+    const target = messages[index];
+    if (!target || target.role !== 'user') return;
+    setMessages(messages.slice(0, index)); setText(target.text || ''); setFiles([]); focusInput();
+  };
+  const regenerateMessage = (index) => {
+    if (busy) return;
+    let userIndex = messages[index]?.role === 'user' ? index : index - 1;
+    while (userIndex >= 0 && messages[userIndex]?.role !== 'user') userIndex--;
+    if (userIndex < 0) return;
+    const history = messages.slice(0, userIndex);
+    setMessages(history);
+    send(messages[userIndex].text || '', history);
+  };
+
+  const speakMessage = (value) => {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { setError('Read aloud is not supported by this browser.'); return; }
+    if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(value || ''));
+  };
+  const shareMessage = async (value) => {
+    try {
+      if (navigator.share) await navigator.share({ text: value });
+      else { await navigator.clipboard.writeText(value); setError('Message copied to clipboard.'); }
+    } catch (e) { if (e.name !== 'AbortError') setError('Could not share this message: ' + e.message); }
+  };
+  const shareConversation = async () => {
+    if (!messages.length || sharing) return;
+    setSharing(true); setError('');
+    try {
+      const items = messages.filter((m) => m.role === 'user' || m.role === 'assistant')
+        .map((m) => ({ role: m.role, name: m.role === 'user' ? 'You' : 'iChat', text: m.text || '' }));
+      const d = await api('/v1/share', json('POST', { title: conversations.find((c) => c.client_id === current)?.name || 'Shared conversation', messages: items }));
+      const url = location.origin + d.url;
+      try { await navigator.clipboard.writeText(url); } catch { /* clipboard blocked */ }
+      window.open(url, '_blank', 'noopener');
+      setError('Share link: ' + url);
+    } catch (e) { setError('Share failed: ' + e.message); }
+    finally { setSharing(false); }
+  };
+  const startVoice = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setError('Voice input is not supported by this browser.'); return; }
+    const rec = new SR();
+    rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
+    setVoiceListening(true);
+    rec.onresult = (e) => setText(Array.from(e.results).map((x) => x[0]?.transcript || '').join(''));
+    rec.onerror = (e) => setError('Microphone: ' + (e.error || 'recognition failed'));
+    rec.onend = () => setVoiceListening(false);
+    try { rec.start(); } catch (e) { setVoiceListening(false); setError(e.message); }
+  };
+
+  // ---- sending (chat, research, agent and group all share this path)
+  const send = async (promptOverride = null, historyOverride = null) => {
+    const prompt = promptOverride === null ? text.trim() : String(promptOverride || '').trim();
+    const baseMessages = historyOverride || messages;
+    if ((!prompt && !files.length) || busy) return;
+    if (prompt.startsWith('/') && !files.length) {
+      setText('');
+      await runSlash(prompt, { messages, setMessages, persist, setError });
+      return;
+    }
+
+    const { content, images } = await readAttachments(prompt, files);
+    const next = [...baseMessages, { role: 'user', text: content, images, t: Date.now() }];
+    setMessages(next); setText(''); setFiles([]); setBusy(true); setError('');
+    const controller = new AbortController();
+    abort.current = controller;
+
+    try {
+      const activeModel = resolveModel({ images, selectedModel, models, model });
+      const roleplay = characters.find((c) => String(c.id) === roleplayId);
+      const mentions = parseMentions(content, agents);
+      const skillDefs = await api('/v1/skills').catch(() => ({ skills: [] }));
+      const skillPrompt = buildSkillPrompt({ roleplay, mentions, skills: skillDefs.skills || [] });
+      const wantsAutoAgent = !mentions.delegatedAgent && !agent && !groupMode && mode === 'chat' && content.trim().split(/\s+/).length >= 3;
+      const agentConfig = agents.find((a) => String(a.id) === agent) || mentions.delegatedAgent || (wantsAutoAgent ? autoAgentForQuery(content, agents) : null);
+
+      const { target, body } = buildRequest({
+        mode, groupMode, groupAgents, multiMode, agentConfig, skillPrompt, content, prompt,
+        routedContent: mentions.routedContent, next, model, activeModel, depth, conversationId: current,
+      });
+      const response = await stream(target, body, controller.signal);
+      if (!response.ok || !response.body) throw new Error('Request failed (' + response.status + '): ' + (await response.text()).slice(0, 220));
+
+      const state = createStreamState();
+      const inputChars = next.reduce((n, m) => n + String(m.text || '').length, 0);
+      const assistantBase = {
+        role: 'assistant', t: Date.now(), liveInputChars: inputChars,
+        model: models.find((m) => (m.id || m.name) === activeModel)?.name || activeModel,
+      };
+      const snapshot = (answerText) => [...next, {
+        ...assistantBase, text: answerText, reasoning: state.reasoning,
+        activity: [...state.activity], liveOutputChars: state.answer.length,
+      }];
+      setMessages(snapshot(''));
+      await readSSE(response, (ev) => applyStreamEvent(state, ev), () => setMessages(snapshot(state.answer)));
+      const final = snapshot(state.answer || '(No response returned)');
+      setMessages(final);
+      await persist(final);
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        setError(e.message);
+        setMessages([...next, { role: 'assistant', text: 'Request failed: ' + e.message, failed: true, t: Date.now() }]);
+      }
+    } finally {
+      setBusy(false); abort.current = null; focusInput();
+    }
+  };
+
+  const stop = () => {
+    abort.current?.abort();
+    api('/v1/conversations/' + current + '/live', { method: 'DELETE' }).catch(() => {});
+  };
+
+  const restoreLastMessage = () => {
+    const last = [...messages].reverse().find((m) => m.role === 'user');
+    if (last) { setText(last.text || ''); setResumeAvailable(false); setError(''); }
+  };
+
+  const messageActions = {
+    onPrompt: (p) => { setText(p); focusInput(); },
+    onEdit: editMessage, onRegenerate: regenerateMessage, onSpeak: speakMessage, onShare: shareMessage,
+  };
+
+  return (
+    <div className="chat-workspace">
+      <ChatSidebar
+        open={sidebar} onClose={() => setSidebar(false)} conversations={visibleConversations}
+        query={historyQuery} onQuery={setHistoryQuery} current={current}
+        onSelect={selectConversation} onNew={newChat} onRemove={removeConversation}
+      />
+      <section className="chat-panel">
+        <ChatToolbar
+          sidebarOpen={sidebar} onToggleSidebar={() => setSidebar((v) => !v)}
+          mode={mode} onMode={setMode} model={model} onModel={setModel} models={models}
+          agent={agent} onAgent={setAgent} agents={agents} depth={depth} onDepth={setDepth}
+          roleplayId={roleplayId} onRoleplay={(v) => { setRoleplayId(v); if (v) setGroupMode(false); }} characters={characters}
+          groupMode={groupMode} onToggleGroup={() => { setGroupMode((v) => !v); setMode('chat'); }}
+          onShare={shareConversation} canShare={messages.length > 0 && !sharing}
+        />
+        {groupMode && <GroupControls agents={agents} selected={groupAgents} onChange={setGroupAgents} strategy={multiMode} onStrategy={setMultiMode} />}
+        <MessageList ref={scroll} messages={messages} busy={busy} actions={messageActions} />
+        {resumeAvailable && (
+          <div className="inline-error">Previous generation was interrupted.<button onClick={restoreLastMessage}>Restore last message to composer</button></div>
+        )}
+        {error && <div className="inline-error">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
+        <Composer
+          inputRef={input} text={text} onText={onText} onSend={() => send()} onStop={stop} busy={busy}
+          files={files} onAttach={(e) => setFiles((a) => [...a, ...Array.from(e.target.files || [])])}
+          onRemoveFile={(i) => setFiles((a) => a.filter((_, j) => j !== i))}
+          voiceListening={voiceListening} onVoice={startVoice}
+          mentionOptions={mentionOptions} mentionOpen={mentionOpen} onPickMention={pickMention}
+        />
+      </section>
+    </div>
+  );
 }
