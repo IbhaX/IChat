@@ -58,6 +58,8 @@ function parseEnvelope(value){
   const first=raw.indexOf(String.fromCharCode(10)),last=raw.lastIndexOf('```');
   if(first>=0&&last>first)candidates.unshift(raw.slice(first+1,last).trim());
  }
+  const openFence=raw.match(/^```[a-z_\- ]*\r?\n/i);
+ if(openFence&&!/```\s*$/.test(raw.slice(openFence[0].length)))candidates.unshift(raw.slice(openFence[0].length).trim());
  for(const candidate of candidates){
   let parsed=tryJson(candidate);
   if(parsed===undefined)continue;

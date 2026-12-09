@@ -34,7 +34,7 @@ function Message({ m, index, isLast, busy, actions }) {
       <div className="message-role">{m.role === 'user' ? 'You' : (m.agentName || 'iChat')}{m.model && <small>{m.model}</small>}</div>
       <div className="message-body markdown-content">
         {m.role === 'assistant'
-          ? <ResponseContent text={m.text || ''} onPrompt={onPrompt} />
+          ? <><ResponseContent text={m.text || ''} onPrompt={onPrompt} />{busy && isLast && <span className="live-caret" aria-label="Generating" />}</>
           : <>{m.text || ''}{m.images?.map((src, j) => <img className="chat-attachment-image" key={j} src={src} alt="Uploaded attachment" />)}</>}
       </div>
       {m.role === 'assistant' && <ActivityPanel events={m.activity || []} busy={busy && isLast} inputChars={m.liveInputChars || 0} outputChars={m.liveOutputChars || 0} model={m.model || ''} />}
