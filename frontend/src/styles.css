@@ -237,3 +237,9 @@
 /* Send / stop button always at the far right of the composer */
 .composer-actions .send-button{margin-left:auto}
 .composer-actions .composer-hint~.send-button{margin-left:0}
+
+/* Tables: never break words letter-by-letter; scroll sideways instead */
+.structured-table-wrap table{width:max-content;min-width:100%}
+.structured-table-wrap th,.structured-table-wrap td{min-width:120px;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.structured-table-wrap th:first-child,.structured-table-wrap td:first-child{min-width:110px}
+@media(max-width:680px){.structured-response .structured-table-wrap table{font-size:14px}.structured-table-wrap th,.structured-table-wrap td{min-width:130px;padding:10px}}
