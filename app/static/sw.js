@@ -1,4 +1,4 @@
-const VERSION = 'ichat-agent-tools-selector-20261207';
+const VERSION = 'ichat-ui-20261209-2';
 const SHELL = [
   '/',
   '/chat',
