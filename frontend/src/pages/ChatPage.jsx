@@ -143,7 +143,9 @@ export default function ChatPage() {
           setError('The previous response was interrupted before completion. You can retry the last message.');
         }
       } catch (e) {
-        if (alive) setError(e.message);
+        // A brand-new or deleted conversation has nothing saved yet: treat 404 as empty, not an error.
+        if (alive && e.status === 404) setMessages([]);
+        else if (alive) setError(e.message);
       } finally {
         if (alive) setBusy(false);
       }
