@@ -233,3 +233,7 @@
 .structured-response .structured-callout{font-size:17px}.structured-response .structured-callout strong{font-size:17px}
 .structured-response .structured-prompts button{font-size:15px;padding:9px 14px}
 }
+
+/* Send / stop button always at the far right of the composer */
+.composer-actions .send-button{margin-left:auto}
+.composer-actions .composer-hint~.send-button{margin-left:0}
