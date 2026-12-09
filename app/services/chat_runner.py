@@ -231,7 +231,10 @@ async def _prepare(spec: dict[str, Any], session: AsyncSession) -> _Ctx:
     # ~3k-token catalog entirely and use a compact conversational prompt.
     from app.services.intent import is_small_talk
 
-    small_talk = bool(payload.get("nova_structured", True)) and is_small_talk(last_user)
+    from app.services.component_enforce import ALWAYS_COMPONENTS
+
+    small_talk = (bool(payload.get("nova_structured", True)) and not ALWAYS_COMPONENTS
+                  and is_small_talk(last_user))
     # Requested depth/effort (Devin-style): quick → concise + skip the
     # tool-gate probe, deep → thorough. Never forwarded upstream.
     depth = str(payload.pop("depth", "auto") or "auto").lower()

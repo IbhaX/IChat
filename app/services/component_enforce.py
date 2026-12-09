@@ -61,6 +61,11 @@ COMPONENT_REMINDER = (
 # the component requirement (greetings, yes/no answers, one-liners).
 _TRIVIAL_MAX_CHARS = 160
 
+# Rich components for EVERY reply (greetings and one-liners included).
+# Set ICHAT_ALWAYS_COMPONENTS=0 to restore the old plain-text exemption.
+import os as _os
+ALWAYS_COMPONENTS = _os.getenv("ICHAT_ALWAYS_COMPONENTS", "1") != "0"
+
 _TRIVIAL_STRUCTURE_RE = re.compile(
     r"(^|\n)\s*(#{1,6}\s|[-*+]\s+\S|\d+[.)]\s+\S|\|.+\||\$\$|\`\`\`)",
     re.MULTILINE,
@@ -132,6 +137,8 @@ def is_trivial(text: str) -> bool:
     t = text.strip()
     if not t:
         return True
+    if ALWAYS_COMPONENTS:
+        return False
     if len(t) <= _TRIVIAL_MAX_CHARS and not _TRIVIAL_STRUCTURE_RE.search(t):
         return True
     return False
