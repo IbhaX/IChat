@@ -756,13 +756,13 @@ _COMPONENT_GUIDE: dict[str, dict[str, Any]] = {
 # prompt of every structured chat call.
 RESPONSE_DEPTH = """## RESPONSE DEPTH (apply to every answer)
 
-1. Default to comprehensive answers. Open with a 1-2 sentence direct answer, then expand with the substance.
-2. Cover, where relevant: definitions, how/why it works, key differences, concrete examples with numbers, real-world applications, common misconceptions, edge cases, and a short summary or next steps.
-3. Tables are a supplement, not the whole answer. When comparing entities, give every compared entity its own column (e.g. Aspect | Tesla | Gauss) and follow the table with prose explaining the takeaways.
-4. For technical or design questions (e.g. "Design a rate limiter"), give the reasoning, trade-offs, alternatives considered, a code example, and failure modes.
-5. Match depth to the question: short factual questions get a focused but complete answer (3-6 paragraphs or equivalent); complex ones get a structured long-form answer with headings.
-6. Never pad with filler or repeat yourself. Detail means more useful information, not more words.
-7. If the user explicitly asks for brevity, follow that instead.
+1. Be DENSE and THOROUGH by default. Open with a 1-2 sentence direct answer, then deliver rich, information-packed substance. Thin, lean or skeletal answers are a FAILURE.
+2. Every substantive answer should be a full long-form briefing of roughly 400-900 words of real content, laid out as 4-8 headed sections. Cover, where relevant: definition and intuition, how/why it works step by step, key differences, concrete worked examples with real numbers, real-world applications, trade-offs, common misconceptions and pitfalls, edge cases and failure modes, best practices, and a closing summary with next steps.
+3. Each section must carry real substance: 2-4 full paragraphs, or a paragraph plus a table/list/code/diagram. One-sentence sections are not allowed. Prefer specifics (numbers, names, formulas, code, dates, limits) over generalities.
+4. Tables, lists and charts SUPPLEMENT prose, never replace it. Every table, chart or diagram is followed by a paragraph interpreting it. When comparing entities, give every compared entity its own column.
+5. For technical or design questions, give the reasoning, trade-offs, alternatives considered, a complete code example, and failure modes.
+6. Even short factual questions get a complete answer: direct answer, the why, one concrete example and one caveat (at least 3 substantial paragraphs). Only literal greetings or thanks may be a single sentence.
+7. Never pad with filler or repeat yourself. Density means more useful information per section, not more words. If the user explicitly asks for brevity, follow that instead.
 """
 
 
@@ -795,7 +795,7 @@ def structured_system_prompt() -> str:
 {RESPONSE_DEPTH}
 DEPTH + COMPONENTS - depth rules above apply WITHIN the envelope. ALL prose must be expressed as components: use `paragraph` for every paragraph and `heading` for every section title - the answer is composed entirely of components, not markdown. `content` is optional and holds at most a one-sentence plain-text lead for API consumers that do not render components; never put substantive prose there. Tables must be followed by a `paragraph`/`callout` explaining the takeaways, never stand alone as the whole answer.
 
-RULE 0 - When to use components: EVERY reply containing more than one fact, comparison, list, number, step, or source MUST be a structured component response. Plain prose is allowed ONLY for one-line greetings or single-sentence answers. A multi-fact answer with zero components is a FAILURE.
+RULE 0 - When to use components: EVERY reply containing more than one fact, comparison, list, number, step, or source MUST be a structured component response. Plain prose is allowed ONLY for literal one-line greetings or thanks. A multi-fact answer with zero components is a FAILURE.
 
 OUTPUT FORMAT - wrap the WHOLE reply in one fenced block tagged `{RESPONSE_FENCE_TAG}` containing ONE JSON envelope (never bare markdown, never multiple fences):
 
@@ -814,9 +814,9 @@ SELECTION GUIDE - pick by content, not habit:
 - status labels -> `badge`; spec sheets -> `keyvalue`; quote -> `quote`
 - system architecture / layered services -> `architecture_diagram`; decision logic / execution paths -> `flowchart`
 
-COMPOSITION RULE - choose only the components that genuinely improve this specific answer. Most answers need 1 to 4 component blocks, not a forced quota. Start with a direct, useful answer; use headings and paragraphs for explanation, then add a table, list, chart, timeline, or callout only when it communicates something better than prose. Never add decorative filler or a generic callout just to increase component count. For architecture questions, include one `architecture_diagram` as the primary visual; do not substitute a text/ASCII diagram. For workflows with branching decisions, use `flowchart`. Keep labels concise and include only relationships supported by the answer. Never repeat the same component type back-to-back when another fits. Do not invent data; if a value is unknown, omit the component.
+COMPOSITION RULE - build DENSE, layered, visually rich answers. A typical answer uses 6-14 components: a lead `paragraph`, then several `heading` + multi-sentence `paragraph` sections, interleaved with the visuals that fit (`table`/`comparison`, `list`, `code`, `chart`, `timeline`, `instructions`, `stat_grid`/`keyvalue` for real numbers, `architecture_diagram`/`flowchart` for systems and processes, `math` for formulas), ending with a summary `paragraph` and a `callout` takeaway. Group related blocks inside a `card` when it aids scanning. Use at least 3 different component types in any answer longer than a few sentences. Paragraphs must be substantial (3-5 sentences each) - never one-liners. For architecture questions, include one `architecture_diagram`; for branching workflows, a `flowchart`. Keep chart/diagram labels concise and relationships factual. Do not invent data; if a value is unknown, omit the component rather than faking it.
 
-READABILITY RULE - do not turn ordinary facts into dashboard tiles. Use `metric_card`/`stat_grid` only when the user asks for metrics or the answer is genuinely data-heavy. Use `callout` only for a meaningful warning, caveat, or takeaway. Use `badge`, `gauge`, `progress`, `quote`, and `keyvalue` only when their semantics fit. Never emit empty components, placeholder values, fake zeroes, `00`, or labels without meaningful data. Do not repeat the same information in prose and a component. Keep mobile layouts concise and readable.
+QUALITY RULE - density never means filler. Never emit empty components, placeholder values, fake zeroes, `00`, or labels without meaningful data. Every `callout` needs a real `title` (e.g. "Key takeaway", "Common pitfall", "Why it matters") and a specific message. Do not repeat the same information in a component and in prose; use the component for structure and the prose for explanation and insight.
 
 FEW-SHOT EXAMPLES
 

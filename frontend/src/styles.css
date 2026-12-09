@@ -221,3 +221,15 @@
 .chat-activity.done:not(.open) .chat-activity-title{display:none}
 .chat-activity.done:not(.open) .chat-activity-summary{text-align:left}
 .chat-activity.done.open{display:block}
+
+/* Readable, denser rich responses on tablets/desktops */
+@media(min-width:681px){
+.structured-response{gap:18px}
+.structured-response .structured-paragraph,.structured-response .structured-paragraph p,.structured-response .structured-prose,.structured-response .markdown-content,.structured-response .markdown-content p{font-size:18px;line-height:1.75;color:var(--text)}
+.structured-response .structured-heading{font-size:25px;font-family:inherit;margin-top:14px}
+.structured-response h2.structured-heading{font-size:25px}.structured-response h3.structured-heading{font-size:21px}
+.structured-response .structured-list li,.structured-response .structured-instructions li span{font-size:17px;line-height:1.7}
+.structured-response .structured-table-wrap table{font-size:16px}
+.structured-response .structured-callout{font-size:17px}.structured-response .structured-callout strong{font-size:17px}
+.structured-response .structured-prompts button{font-size:15px;padding:9px 14px}
+}
