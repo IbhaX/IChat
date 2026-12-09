@@ -173,32 +173,32 @@
 .group-agent-list label button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:0 2px;cursor:pointer}.group-agent-list label button:disabled{opacity:.25;cursor:default}
 .cast-order{display:grid;gap:5px;margin:12px 0}.cast-order> b{font-size:11px;color:var(--muted);margin-bottom:4px}.cast-order .resource-row{padding:7px 9px;border:1px solid var(--line);border-radius:8px}.cast-order .resource-row>span{font-size:11px;color:var(--muted);width:18px}
 
-/* Larger UI on tablets/desktops (>=681px): base sizes above are tuned for phones */
+/* Larger UI (scaled up) on tablets/desktops (>=681px): base sizes above are tuned for phones */
 @media(min-width:681px){
-.brand{font-size:21px}.brand small{font-size:12px}
-.nav-label{font-size:12px}.nav-item{font-size:15px;padding:12px 12px}
-.account-name b{font-size:14px}.account-name small{font-size:12px}
-.page-heading{font-size:17px}.header-actions{font-size:13px}
-.page-title h1{font-size:28px}.page-title p{font-size:14px}
-.panel-head h2{font-size:16px}.panel-head p{font-size:13px}
-.btn{font-size:14px;padding:11px 16px}.btn.small{font-size:13px;padding:8px 11px}
-.field{font-size:15px;padding:12px 14px}label{font-size:13px}
-.muted,.empty-state,.loading-state,.error-state,.inline-error,.inline-success{font-size:13px}
-.resource-copy b{font-size:14px}.resource-copy small,.resource-meta{font-size:12px}
-.history-top b{font-size:15px}.chat-history{width:290px}
-.history-item>button:first-child{font-size:14px;padding:11px}
-.chat-toolbar{height:60px}
-.mode-switch button{font-size:14px;padding:8px 14px}
-.model-select select,.chat-toolbar select{font-size:14px;padding-top:10px;padding-bottom:10px}
-.chat-toolbar button{font-size:14px}
-.message-role{font-size:14px}.message-role small{font-size:12px}
-.message-body,.structured-paragraph{font-size:16px}
-.markdown-content{font-size:15px}.structured-list li{font-size:15px}
-.structured-heading{font-size:21px}
-.message-actions button{font-size:13px}
-.composer textarea{font-size:16px;min-height:56px}
-.composer-hint{font-size:12px}.send-button{width:42px;height:42px}
-.chat-activity-title{font-size:14px}.chat-activity-summary{font-size:13px}
-.chat-activity-toggle{min-height:48px}
-.chat-welcome h1{font-size:30px}.chat-welcome>p{font-size:15px}.prompt-grid button{font-size:14px}
+.brand{font-size:25px}.brand small{font-size:14px}
+.nav-label{font-size:14px}.nav-item{font-size:18px;padding:14px 14px}
+.account-name b{font-size:17px}.account-name small{font-size:14px}
+.page-heading{font-size:20px}.header-actions{font-size:16px}
+.page-title h1{font-size:34px}.page-title p{font-size:17px}
+.panel-head h2{font-size:19px}.panel-head p{font-size:16px}
+.btn{font-size:17px;padding:13px 18px}.btn.small{font-size:16px;padding:8px 11px}
+.field{font-size:18px;padding:14px 16px}label{font-size:16px}
+.muted,.empty-state,.loading-state,.error-state,.inline-error,.inline-success{font-size:16px}
+.resource-copy b{font-size:17px}.resource-copy small,.resource-meta{font-size:14px}
+.history-top b{font-size:18px}.chat-history{width:330px}
+.history-item>button:first-child{font-size:17px;padding:13px}
+.chat-toolbar{height:68px}
+.mode-switch button{font-size:17px;padding:10px 16px}
+.model-select select,.chat-toolbar select{font-size:17px;padding-top:12px;padding-bottom:12px}
+.chat-toolbar button{font-size:17px}
+.message-role{font-size:17px}.message-role small{font-size:14px}
+.message-body,.structured-paragraph{font-size:19px}
+.markdown-content{font-size:18px}.structured-list li{font-size:18px}
+.structured-heading{font-size:25px}
+.message-actions button{font-size:16px}
+.composer textarea{font-size:19px;min-height:64px}
+.composer-hint{font-size:14px}.send-button{width:48px;height:48px}
+.chat-activity-title{font-size:17px}.chat-activity-summary{font-size:16px}
+.chat-activity-toggle{min-height:54px}
+.chat-welcome h1{font-size:36px}.chat-welcome>p{font-size:18px}.prompt-grid button{font-size:17px}
 }
