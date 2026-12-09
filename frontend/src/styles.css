@@ -236,7 +236,7 @@
 
 /* Send / stop button always at the far right of the composer */
 .composer-actions .send-button{margin-left:auto}
-.composer-actions .composer-hint~.send-button{margin-left:0}
+.composer-actions .composer-hint{flex:1;text-align:right;margin-left:auto;margin-right:10px}
 
 /* Tables: never break words letter-by-letter; scroll sideways instead */
 .structured-table-wrap table{width:max-content;min-width:100%}
