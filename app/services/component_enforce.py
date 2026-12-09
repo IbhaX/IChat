@@ -100,6 +100,14 @@ def extract_envelope(text: str) -> dict[str, Any] | None:
             env = _try_json(inner[: last + 1])
             if env is not None:
                 return env
+    # Models sometimes emit the bare JSON envelope with no fence at all (or
+    # prose followed by raw JSON). Accept it so it is not "converted" again.
+    t = text.strip()
+    first, last = t.find("{"), t.rfind("}")
+    if first >= 0 and last > first and '"response_type"' in t:
+        env = _try_json(t[first: last + 1])
+        if env is not None:
+            return env
     return None
 
 
@@ -534,6 +542,12 @@ async def enforce_components(
 
         if has_renderable_components(text):
             metrics["component_used"] = True
+            if not _FENCE_RE.search(text):
+                # Normalise bare/other-fenced JSON into the canonical fence.
+                _env = extract_envelope(text)
+                if _env is not None:
+                    text = _to_fence(_env)
+                    _set_message_content(result, text)
             fixed = await _person_floor(text)
             if fixed != text:
                 _set_message_content(result, fixed)
