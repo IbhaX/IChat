@@ -568,7 +568,22 @@ class Gateway:
         # providers go first and free ones follow (stable within each
         # tier). Providers with no live key are already filtered above.
         if requested.startswith("auto"):
-            scored.sort(key=lambda t: (0 if self.is_paid(t[2]) else 1, t[1]))
+            last = {n.strip() for n in (self.settings.paid_last or "").split(",")
+                    if n.strip()}
+            limit = int(self.settings.free_try_limit or 0)
+            ranked: list[tuple[int, int, Any]] = []
+            free_seen = 0
+            for t in sorted(scored, key=lambda t: t[1]):
+                if t[2].name in last:
+                    r = 2                      # paid fallback, after the quick free tries
+                elif self.is_paid(t[2]):
+                    r = 0                      # paid-first (unchanged behaviour)
+                else:
+                    free_seen += 1
+                    r = 1 if (not last or not limit or free_seen <= limit) else 3
+                ranked.append((r, t[1], t))
+            ranked.sort(key=lambda x: (x[0], x[1]))
+            scored = [x[2] for x in ranked]
         else:
             scored.sort(key=lambda t: t[1])
 

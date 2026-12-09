@@ -81,8 +81,11 @@ providers:
       HTTP-Referer: http://localhost:8000
       X-Title: Nova Gateway
     default_models:
+      - google/gemini-2.5-flash
+      - openai/gpt-4o-mini
+      - meta-llama/llama-3.3-70b-instruct
       - openrouter/free
-    limits: {}
+    limits: {request_timeout_s: 45}
     requires_card: false
     commercial_ok: false
     rotation_strategy: round_robin

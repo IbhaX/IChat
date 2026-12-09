@@ -81,6 +81,10 @@ class Settings(BaseSettings):
     # provider is paid if providers.yaml gives it `pricing.tier: paid` or a
     # non-zero per-token price.
     paid_providers: str = Field(default="", validation_alias="NOVA_PAID_PROVIDERS")
+    # Paid providers tried only AFTER the first ``free_try_limit`` free ones
+    # (instead of first): free fast, then the paid fallback (e.g. openrouter).
+    paid_last: str = Field(default="", validation_alias="NOVA_PAID_LAST")
+    free_try_limit: int = Field(default=0, validation_alias="NOVA_FREE_TRY_LIMIT")
 
     model_cache_ttl_s: int = 3600
     circuit_breaker_failures: int = 5
